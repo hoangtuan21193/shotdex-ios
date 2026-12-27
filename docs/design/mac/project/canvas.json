@@ -23,7 +23,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Mac · Thư viện: chọn 6 ảnh, inspector tóm tắt lựa chọn + Compare/Edit/Add to Album/Export; kéo 6 ảnh lên album Kyoto Autumn ở sidebar: hàng amber + huy hiệu 6 (AC-26)",
+   "title": "Mac · Thư viện: chọn 6 ảnh, inspector tóm tắt lựa chọn + Compare/Add to Album/Export; kéo 6 ảnh lên album Kyoto Autumn ở sidebar: hàng amber + huy hiệu 6 (AC-26)",
    "radius": 16
   },
   "MAC_LibraryList.dc.html": {
@@ -186,128 +186,24 @@
    "title": "Mac · Cài đặt › Cameras: bảng máy 720, popup Sensor Format sửa tại chỗ; tab AI mới sau General (FS-23, 14/10)",
    "radius": 16
   },
-  "MAC_Edit.dc.html": {
+  "MAC_Export.dc.html": {
    "x": 0,
    "y": 4110,
    "w": 1440,
    "h": 900,
-   "title": "Mac · Chỉnh ảnh thư mục: tự lưu, Edited · Saved + Revert, inspector 320, filmstrip",
-   "radius": 16
-  },
-  "MAC_EditColor.dc.html": {
-   "x": 3040,
-   "y": 4110,
-   "w": 1440,
-   "h": 900,
-   "title": "Mac · Sửa ảnh — Màu: Tone Curve, Color Mixer, Point Color, Grading",
-   "radius": 16
-  },
-  "MAC_EditCrop.dc.html": {
-   "x": 4560,
-   "y": 4110,
-   "w": 1440,
-   "h": 900,
-   "title": "Mac · Sửa ảnh — Cắt & nắn: khung cắt, Aspect, Straighten, Upright, Geometry",
-   "radius": 16
-  },
-  "MAC_EditMask.dc.html": {
-   "x": 6080,
-   "y": 4110,
-   "w": 1440,
-   "h": 900,
-   "title": "Mac · Sửa ảnh — Mask: danh sách mask, lớp phủ, cọ, Add Area ▸",
-   "radius": 16
-  },
-  "MAC_EditHeal.dc.html": {
-   "x": 7600,
-   "y": 4110,
-   "w": 1440,
-   "h": 900,
-   "title": "Mac · Sửa ảnh — Heal/Clone/Red Eye, con trỏ cọ",
-   "radius": 16
-  },
-  "MAC_EditMarkup.dc.html": {
-   "x": 9120,
-   "y": 4110,
-   "w": 1440,
-   "h": 900,
-   "title": "Mac · Sửa ảnh — Markup: lớp chữ có tay nắm, công cụ thêm lớp",
-   "radius": 16
-  },
-  "MAC_EditPresets.dc.html": {
-   "x": 10640,
-   "y": 4110,
-   "w": 1440,
-   "h": 900,
-   "title": "Mac · Sửa ảnh — Preset: My Looks/Film/LUTs, Snapshots, History",
-   "radius": 16
-  },
-  "MAC_EditBatch.dc.html": {
-   "x": 12160,
-   "y": 4110,
-   "w": 1440,
-   "h": 900,
-   "title": "Mac · Sửa ảnh — Sync to N Photos: sheet chọn thông số, filmstrip chọn nhiều (viền trắng)",
-   "radius": 16
-  },
-  "MAC_Export.dc.html": {
-   "x": 13680,
-   "y": 4110,
-   "w": 1440,
-   "h": 900,
-   "title": "Mac · Lưu và xuất: sheet 640×560 cuộn, Save as Copy DSCF4127 (edited).jpg, Export Files, tên file",
+   "title": "Mac · Lưu và xuất: sheet 640×560 cuộn, Save as Copy / Export Files, tên file; mở trên màn xem ảnh",
    "radius": 16
   },
   "MAC_Cull.dc.html": {
-   "x": 15200,
+   "x": 1520,
    "y": 4110,
    "w": 1440,
    "h": 900,
    "title": "Mac · Lọc ảnh: loupe + lưới sao/cờ, Move 120 Rejected… trên toolbar, công tắc Advance After",
    "radius": 16
   },
-  "MAC_VideoStudio.dc.html": {
-   "x": 0,
-   "y": 5410,
-   "w": 1440,
-   "h": 900,
-   "title": "Mac · Video Studio: media trái, viewer, inspector, timeline toàn ngang",
-   "radius": 16
-  },
-  "MAC_VideoClipSelected.dc.html": {
-   "x": 2780,
-   "y": 5410,
-   "w": 1440,
-   "h": 900,
-   "title": "Mac · Video Studio — chọn clip: trim kèm số đọc, inspector Clip",
-   "radius": 16
-  },
-  "MAC_VideoText.dc.html": {
-   "x": 4300,
-   "y": 5410,
-   "w": 1440,
-   "h": 900,
-   "title": "Mac · Video Studio — sửa chữ: tay nắm trên viewer, inspector chữ",
-   "radius": 16
-  },
-  "MAC_VideoExport.dc.html": {
-   "x": 5820,
-   "y": 5410,
-   "w": 1440,
-   "h": 900,
-   "title": "Mac · Xuất video: preset | Video Settings, nơi lưu, dung lượng ước tính",
-   "radius": 16
-  },
-  "MAC_VideoProjects.dc.html": {
-   "x": 7340,
-   "y": 5410,
-   "w": 1440,
-   "h": 900,
-   "title": "Mac · Video Projects: thẻ project, New Video Project, xác nhận xoá",
-   "radius": 16
-  },
   "MAC_Collage.dc.html": {
-   "x": 8860,
+   "x": 0,
    "y": 5410,
    "w": 1440,
    "h": 900,
@@ -315,7 +211,7 @@
    "radius": 16
   },
   "MAC_Compress.dc.html": {
-   "x": 10380,
+   "x": 1520,
    "y": 5410,
    "w": 1440,
    "h": 900,
@@ -323,7 +219,7 @@
    "radius": 16
   },
   "MAC_Merge.dc.html": {
-   "x": 11900,
+   "x": 3040,
    "y": 5410,
    "w": 1440,
    "h": 900,
@@ -331,7 +227,7 @@
    "radius": 16
   },
   "MAC_Creations.dc.html": {
-   "x": 13420,
+   "x": 4560,
    "y": 5410,
    "w": 1440,
    "h": 900,
@@ -409,22 +305,6 @@
    "h": 600,
    "title": "Mac · Support là sheet 760×600 trên cửa sổ Library (Help › ShotDex Support…, Done/Esc đóng), không cửa sổ riêng: báo lỗi, yêu cầu tính năng, hội thoại",
    "radius": 16
-  },
-  "MAC_VideoStudioCompact.dc.html": {
-   "title": "Mac · Video Studio cửa sổ nhỏ nhất 1180×760: media browser và inspector thu vào nút toolbar, giữ timeline",
-   "radius": 16,
-   "y": 5410,
-   "x": 1520,
-   "w": 1180,
-   "h": 760
-  },
-  "MAC_EditPhotos.dc.html": {
-   "title": "Mac · Chỉnh ảnh thư viện Photos: Revert + Done (ghi vào Photos)",
-   "radius": 16,
-   "y": 4110,
-   "x": 1520,
-   "w": 1440,
-   "h": 900
   },
   "MAC_Ingest.dc.html": {
    "title": "Mac · Nhập từ thẻ nhớ: ảnh mới / đã nhập, đích + backup, mẫu tên, preset metadata ghi .xmp",
@@ -579,7 +459,7 @@
    "title": "Mac · Common Photos Compare (tier D) — sheet 1180×760 trên Find Common Photos, Done/Esc đóng, không cửa sổ riêng: hai bản cạnh nhau, SHA trùng, ô Include in Copy, ↑↓ sang hàng; tweak photo · video (một Play, tua chung) · loading · waiting (chờ Scan) · noPreview (RAW) · error (Try Again) · threeFolders (popup chọn bản) — FS-19.08 §6d"
   },
   "MAC_VideoCompress.dc.html": {
-   "x": 14940,
+   "x": 6080,
    "y": 5410,
    "w": 1440,
    "h": 900,
@@ -587,7 +467,7 @@
    "radius": 16
   },
   "MAC_VideoCompressRun.dc.html": {
-   "x": 16460,
+   "x": 7600,
    "y": 5410,
    "w": 1440,
    "h": 900,
@@ -595,7 +475,7 @@
    "radius": 16
   },
   "MAC_VideoCompressDone.dc.html": {
-   "x": 17980,
+   "x": 9120,
    "y": 5410,
    "w": 1440,
    "h": 900,
@@ -603,7 +483,7 @@
    "radius": 16
   },
   "MAC_VideoCompare.dc.html": {
-   "x": 19500,
+   "x": 10640,
    "y": 5410,
    "w": 1440,
    "h": 900,
@@ -611,7 +491,7 @@
    "radius": 16
   },
   "MAC_EventAlbums.dc.html": {
-   "x": 21020,
+   "x": 12160,
    "y": 5410,
    "w": 1440,
    "h": 900,
@@ -619,7 +499,7 @@
    "radius": 16
   },
   "MAC_EventAlbumsWriting.dc.html": {
-   "x": 22540,
+   "x": 13680,
    "y": 5410,
    "w": 1440,
    "h": 900,
@@ -627,7 +507,7 @@
    "radius": 16
   },
   "MAC_EventAlbumsDone.dc.html": {
-   "x": 24060,
+   "x": 15200,
    "y": 5410,
    "w": 1440,
    "h": 900,
@@ -635,7 +515,7 @@
    "radius": 16
   },
   "MAC_EventAlbumsReturn.dc.html": {
-   "x": 25580,
+   "x": 16720,
    "y": 5410,
    "w": 1440,
    "h": 900,
@@ -676,7 +556,7 @@
   },
   "MAC_Markup.dc.html": {
    "radius": 16,
-   "x": 27100,
+   "x": 18240,
    "y": 5410,
    "w": 1440,
    "h": 900,
@@ -684,7 +564,7 @@
   },
   "MAC_MarkupText.dc.html": {
    "radius": 16,
-   "x": 28620,
+   "x": 19760,
    "y": 5410,
    "w": 1440,
    "h": 900,
@@ -692,7 +572,7 @@
   },
   "MAC_MarkupSave.dc.html": {
    "radius": 16,
-   "x": 30140,
+   "x": 21280,
    "y": 5410,
    "w": 1440,
    "h": 900,
@@ -727,23 +607,8 @@
   "MAC_ChartEditor.dc.html",
   "MAC_CameraDatabase.dc.html",
   "MAC_ChartStyle.dc.html",
-  "MAC_Edit.dc.html",
-  "MAC_EditPhotos.dc.html",
-  "MAC_EditColor.dc.html",
-  "MAC_EditCrop.dc.html",
-  "MAC_EditMask.dc.html",
-  "MAC_EditHeal.dc.html",
-  "MAC_EditMarkup.dc.html",
-  "MAC_EditPresets.dc.html",
-  "MAC_EditBatch.dc.html",
   "MAC_Export.dc.html",
   "MAC_Cull.dc.html",
-  "MAC_VideoStudio.dc.html",
-  "MAC_VideoStudioCompact.dc.html",
-  "MAC_VideoClipSelected.dc.html",
-  "MAC_VideoText.dc.html",
-  "MAC_VideoExport.dc.html",
-  "MAC_VideoProjects.dc.html",
   "MAC_Collage.dc.html",
   "MAC_Compress.dc.html",
   "MAC_Merge.dc.html",
@@ -812,14 +677,14 @@
    "kind": "title1",
    "x": 0,
    "y": 3850,
-   "text": "Mac · Sửa ảnh (tier D)",
+   "text": "Mac · Lưu và xuất · Cull",
    "maxW": 16000
   },
   "row_video": {
    "kind": "title1",
    "x": 0,
    "y": 5150,
-   "text": "Mac · Video Studio · Collage · Resize · Ghép · Creations",
+   "text": "Mac · Collage · Resize · Ghép · Creations · Markup",
    "maxW": 16000
   },
   "row_set": {

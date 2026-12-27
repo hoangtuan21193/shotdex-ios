@@ -19,7 +19,7 @@
   },
   "IP_LibrarySelect.dc.html": {
    "h": 1032,
-   "title": "iPad · Chọn ảnh: inspector 360 cho 5 ảnh, Compare/Edit trên toolbar, menu ⋯ mở, Done thay Select",
+   "title": "iPad · Chọn ảnh: inspector 360 cho 5 ảnh, Compare trên toolbar, menu ⋯ mở, Done thay Select",
    "w": 1376,
    "x": 4368,
    "y": 560
@@ -269,543 +269,138 @@
    "h": 1032,
    "title": "iPad · Combine Photos › Panorama"
   },
-  "IP_VideoProjects.dc.html": {
-   "h": 1032,
-   "title": "iPad · Video Projects: 7 dự án, New Video Project",
-   "w": 1376,
-   "x": 71344,
-   "y": 560
-  },
-  "IP_VideoProjectsDelete.dc.html": {
-   "h": 1032,
-   "title": "iPad · Video Projects: hộp xác nhận Delete Draft",
-   "w": 1376,
-   "x": 72800,
-   "y": 560
-  },
-  "IP1_Edit.dc.html": {
-   "h": 1032,
-   "title": "iPad ngang · Sửa ảnh: Adjust, inspector 360, filmstrip",
-   "w": 1376,
-   "x": 460,
-   "y": 2692
-  },
-  "IP2_Presets.dc.html": {
-   "h": 1032,
-   "title": "iPad ngang · Preset: sidebar trái",
-   "w": 1376,
-   "x": 1916,
-   "y": 2692
-  },
-  "IP3_Transform.dc.html": {
-   "h": 1032,
-   "title": "iPad ngang · Crop & nắn",
-   "w": 1376,
-   "x": 3372,
-   "y": 2692
-  },
-  "IP4_Mask.dc.html": {
-   "h": 1032,
-   "title": "iPad ngang · Mask: danh sách, cọ",
-   "w": 1376,
-   "x": 4828,
-   "y": 2692
-  },
-  "IP5_Heal.dc.html": {
-   "h": 1032,
-   "title": "iPad ngang · Heal/Clone/Red Eye",
-   "w": 1376,
-   "x": 6284,
-   "y": 2692
-  },
-  "IP6_Markup.dc.html": {
-   "h": 1032,
-   "title": "iPad ngang · Markup: lớp chữ",
-   "w": 1376,
-   "x": 7740,
-   "y": 2692
-  },
-  "IP7_Batch.dc.html": {
-   "h": 1032,
-   "title": "iPad ngang · Sync nhiều ảnh",
-   "w": 1376,
-   "x": 9196,
-   "y": 2692
-  },
-  "IP8_Curve.dc.html": {
-   "h": 1032,
-   "title": "iPad ngang · Tone Curve + Color",
-   "w": 1376,
-   "x": 10652,
-   "y": 2692
-  },
-  "IP9_MyLooks.dc.html": {
-   "h": 1032,
-   "title": "iPad ngang · My Looks, menu Export As",
-   "w": 1376,
-   "x": 12108,
-   "y": 2692
-  },
-  "IP10_NewMask.dc.html": {
-   "h": 1032,
-   "title": "iPad ngang · New Mask: 14 loại",
-   "w": 1376,
-   "x": 13564,
-   "y": 2692
-  },
-  "IP11_NewLayer.dc.html": {
-   "h": 1032,
-   "title": "iPad ngang · Add Layer",
-   "w": 1376,
-   "x": 15020,
-   "y": 2692
-  },
-  "IP12_Save.dc.html": {
-   "h": 1032,
-   "title": "iPad ngang · Sheet Save Edit",
-   "w": 1376,
-   "x": 16476,
-   "y": 2692
-  },
-  "IPP1_Edit.dc.html": {
-   "h": 1376,
-   "title": "iPad dọc · Sửa ảnh dọc",
-   "w": 1032,
-   "x": 460,
-   "y": 4144
-  },
-  "IPP2_Mask.dc.html": {
-   "h": 1376,
-   "title": "iPad dọc · Mask",
-   "w": 1032,
-   "x": 1572,
-   "y": 4144
-  },
-  "IPP3_Batch.dc.html": {
-   "h": 1376,
-   "title": "iPad dọc · Nhiều ảnh",
-   "w": 1032,
-   "x": 2684,
-   "y": 4144
-  },
-  "IPP4_Presets.dc.html": {
-   "h": 1376,
-   "title": "iPad dọc · Preset (sidebar phủ)",
-   "w": 1032,
-   "x": 3796,
-   "y": 4144
-  },
-  "IPP5_Transform.dc.html": {
-   "h": 1376,
-   "title": "iPad dọc · Crop & nắn",
-   "w": 1032,
-   "x": 4908,
-   "y": 4144
-  },
-  "IPP6_Heal.dc.html": {
-   "h": 1376,
-   "title": "iPad dọc · Heal",
-   "w": 1032,
-   "x": 6020,
-   "y": 4144
-  },
-  "IPP7_Markup.dc.html": {
-   "h": 1376,
-   "title": "iPad dọc · Markup",
-   "w": 1032,
-   "x": 7132,
-   "y": 4144
-  },
-  "IPP8_Curve.dc.html": {
-   "h": 1376,
-   "title": "iPad dọc · Tone Curve",
-   "w": 1032,
-   "x": 8244,
-   "y": 4144
-  },
-  "IPP9_MyLooks.dc.html": {
-   "h": 1376,
-   "title": "iPad dọc · My Looks",
-   "w": 1032,
-   "x": 9356,
-   "y": 4144
-  },
-  "IPP10_NewMask.dc.html": {
-   "h": 1376,
-   "title": "iPad dọc · New Mask",
-   "w": 1032,
-   "x": 10468,
-   "y": 4144
-  },
-  "IPP11_NewLayer.dc.html": {
-   "h": 1376,
-   "title": "iPad dọc · Add Layer",
-   "w": 1032,
-   "x": 11580,
-   "y": 4144
-  },
-  "IPP12_Save.dc.html": {
-   "h": 1376,
-   "title": "iPad dọc · Save Edit",
-   "w": 1032,
-   "x": 12692,
-   "y": 4144
-  },
   "IPP13_HDR.dc.html": {
    "h": 1376,
    "title": "iPad dọc · HDR merge",
    "w": 1032,
-   "x": 13804,
+   "x": 460,
    "y": 4144
   },
   "IP13_EditWhich.dc.html": {
    "h": 1032,
    "title": "iPad ngang · Edit which version?",
    "w": 1376,
-   "x": 17932,
+   "x": 460,
    "y": 2692
   },
   "IPP14_EditWhich.dc.html": {
    "h": 1376,
    "title": "iPad dọc · Edit which version?",
    "w": 1032,
-   "x": 14916,
+   "x": 1572,
    "y": 4144
-  },
-  "IP14_RawSkip.dc.html": {
-   "h": 1032,
-   "title": "iPad ngang · RAW không sửa được: Skip",
-   "w": 1376,
-   "x": 19388,
-   "y": 2692
   },
   "IP15_Cull.dc.html": {
    "h": 1032,
    "title": "iPad ngang · Lọc ảnh",
    "w": 1376,
-   "x": 20844,
+   "x": 1916,
    "y": 2692
   },
   "IPP15_Cull.dc.html": {
    "h": 1376,
    "title": "iPad dọc · Lọc ảnh",
    "w": 1032,
-   "x": 16028,
+   "x": 2684,
    "y": 4144
   },
   "IP16_GridRatings.dc.html": {
    "h": 1032,
    "title": "iPad ngang · Lưới có sao/cờ",
    "w": 1376,
-   "x": 22300,
+   "x": 3372,
    "y": 2692
   },
   "IP17_GridRejected.dc.html": {
    "h": 1032,
    "title": "iPad ngang · Lọc Rejected, Delete 120…",
    "w": 1376,
-   "x": 23756,
+   "x": 4828,
    "y": 2692
   },
   "IP18_ViewerRating.dc.html": {
    "h": 1032,
    "title": "iPad ngang · Viewer: sao, Pick/Reject",
    "w": 1376,
-   "x": 25212,
+   "x": 6284,
    "y": 2692
   },
   "IP19_ViewerMenu.dc.html": {
    "h": 1032,
    "title": "iPad ngang · Viewer menu ⋯ Rating",
    "w": 1376,
-   "x": 26668,
+   "x": 7740,
    "y": 2692
   },
   "IP20_InfoKeywords.dc.html": {
    "h": 1032,
    "title": "iPad ngang · Keyword gợi ý",
    "w": 1376,
-   "x": 28124,
+   "x": 9196,
    "y": 2692
   },
   "IPP16_InfoKeywords.dc.html": {
    "h": 1376,
    "title": "iPad dọc · Photo Info (sheet dưới)",
    "w": 1032,
-   "x": 17140,
+   "x": 3796,
    "y": 4144
   },
   "IP21_BulkKeywords.dc.html": {
    "h": 1032,
    "title": "iPad ngang · Caption & Keywords nhiều ảnh",
    "w": 1376,
-   "x": 29580,
+   "x": 10652,
    "y": 2692
   },
   "IPP17_BulkKeywords.dc.html": {
    "h": 1376,
    "title": "iPad dọc · Caption & Keywords nhiều ảnh",
    "w": 1032,
-   "x": 18252,
+   "x": 4908,
    "y": 4144
   },
   "IP22_Watermark.dc.html": {
    "h": 1032,
    "title": "iPad ngang · Watermark",
    "w": 1376,
-   "x": 31036,
+   "x": 12108,
    "y": 2692
   },
   "IPP18_Watermark.dc.html": {
    "h": 1376,
    "title": "iPad dọc · Watermark",
    "w": 1032,
-   "x": 19364,
+   "x": 6020,
    "y": 4144
   },
   "IP23_Export.dc.html": {
    "h": 1032,
    "title": "iPad ngang · Sheet Export 700×640",
    "w": 1376,
-   "x": 32492,
+   "x": 13564,
    "y": 2692
   },
   "IP24_FileName.dc.html": {
    "h": 1032,
    "title": "iPad ngang · File Name trong Export",
    "w": 1376,
-   "x": 33948,
+   "x": 15020,
    "y": 2692
   },
   "IPP19_Export.dc.html": {
    "h": 1376,
    "title": "iPad dọc · Sheet Export",
    "w": 1032,
-   "x": 20476,
+   "x": 7132,
    "y": 4144
   },
   "IPP20_FileName.dc.html": {
    "h": 1376,
    "title": "iPad dọc · File Name",
    "w": 1032,
-   "x": 21588,
+   "x": 8244,
    "y": 4144
-  },
-  "IL1_Main.dc.html": {
-   "h": 1032,
-   "radius": 36,
-   "title": "iPad ngang · Video Studio kiểu Mac: pool kính 320, toolbar kính, inspector 360",
-   "w": 1376,
-   "x": 0,
-   "y": 6620
-  },
-  "IL2_ClipSelected.dc.html": {
-   "h": 1032,
-   "radius": 36,
-   "title": "iPad ngang · Video: chọn clip, hàng lệnh 9 ô",
-   "w": 1376,
-   "x": 1456,
-   "y": 6620
-  },
-  "IL3_TextOverlay.dc.html": {
-   "h": 1032,
-   "radius": 36,
-   "title": "iPad ngang · Video: sửa chữ",
-   "w": 1376,
-   "x": 2912,
-   "y": 6620
-  },
-  "IL4_Music.dc.html": {
-   "h": 1032,
-   "radius": 36,
-   "title": "iPad ngang · Video: nhạc",
-   "w": 1376,
-   "x": 4368,
-   "y": 6620
-  },
-  "IL5_Export.dc.html": {
-   "h": 1032,
-   "radius": 36,
-   "title": "iPad ngang · Video: đang xuất 62%",
-   "w": 1376,
-   "x": 5824,
-   "y": 6620
-  },
-  "IP1_Main.dc.html": {
-   "h": 1376,
-   "radius": 36,
-   "title": "iPad dọc · Video Studio: dock Look cả video",
-   "w": 1032,
-   "x": 0,
-   "y": 8072
-  },
-  "IP2_ClipSelected.dc.html": {
-   "h": 1376,
-   "radius": 36,
-   "title": "iPad dọc · Video: chọn clip",
-   "w": 1032,
-   "x": 1112,
-   "y": 8072
-  },
-  "IP3_TextOverlay.dc.html": {
-   "h": 1376,
-   "radius": 36,
-   "title": "iPad dọc · Video: sửa chữ",
-   "w": 1032,
-   "x": 2224,
-   "y": 8072
-  },
-  "F1_IL_MultiSelect.dc.html": {
-   "h": 1032,
-   "radius": 36,
-   "title": "iPad ngang · Video: chọn nhiều clip",
-   "w": 1376,
-   "x": 7280,
-   "y": 6620
-  },
-  "F2_IL_BeatSnap.dc.html": {
-   "h": 1032,
-   "radius": 36,
-   "title": "iPad ngang · Video: bắt nhịp",
-   "w": 1376,
-   "x": 8736,
-   "y": 6620
-  },
-  "F3_IL_Ducking.dc.html": {
-   "h": 1032,
-   "radius": 36,
-   "title": "iPad ngang · Video: ducking",
-   "w": 1376,
-   "x": 10192,
-   "y": 6620
-  },
-  "F4_IL_Captions.dc.html": {
-   "h": 1032,
-   "radius": 36,
-   "title": "iPad ngang · Video: phụ đề",
-   "w": 1376,
-   "x": 11648,
-   "y": 6620
-  },
-  "F5_IL_Looks.dc.html": {
-   "h": 1032,
-   "radius": 36,
-   "title": "iPad ngang · Video: Look riêng clip",
-   "w": 1376,
-   "x": 13104,
-   "y": 6620
-  },
-  "F6_IL_Shortcuts.dc.html": {
-   "h": 1032,
-   "radius": 36,
-   "title": "iPad ngang · Video: thanh menu phím tắt",
-   "w": 1376,
-   "x": 14560,
-   "y": 6620
-  },
-  "F6_IL_HoverScrub.dc.html": {
-   "h": 1032,
-   "radius": 36,
-   "title": "iPad ngang · Video: skim bằng con trỏ",
-   "w": 1376,
-   "x": 16016,
-   "y": 6620
-  },
-  "F6_IP_PencilTrim.dc.html": {
-   "h": 1376,
-   "radius": 36,
-   "title": "iPad dọc · Video: cắt bằng Pencil",
-   "w": 1032,
-   "x": 3336,
-   "y": 8072
-  },
-  "F7_IL_BeforeAfter.dc.html": {
-   "h": 1032,
-   "radius": 36,
-   "title": "iPad ngang · Video: trước/sau",
-   "w": 1376,
-   "x": 17472,
-   "y": 6620
-  },
-  "F7_IP_BeforeAfter.dc.html": {
-   "h": 1376,
-   "radius": 36,
-   "title": "iPad dọc · Video: trước/sau",
-   "w": 1032,
-   "x": 4448,
-   "y": 8072
-  },
-  "F8_IL_ExportPresets.dc.html": {
-   "h": 1032,
-   "radius": 36,
-   "title": "iPad ngang · Video: preset xuất",
-   "w": 1376,
-   "x": 18928,
-   "y": 6620
-  },
-  "ES_IL_ExportSettings.dc.html": {
-   "h": 1032,
-   "radius": 36,
-   "title": "iPad ngang · Video Settings popover",
-   "w": 1376,
-   "x": 20384,
-   "y": 6620
-  },
-  "MP_IL_MediaPicker.dc.html": {
-   "x": 21840,
-   "y": 6620,
-   "w": 1376,
-   "h": 1032,
-   "title": "iPad ngang · Video: kéo media vào timeline",
-   "radius": 36
-  },
-  "MP_IL_InVideo.dc.html": {
-   "x": 23296,
-   "y": 6620,
-   "w": 1376,
-   "h": 1032,
-   "title": "iPad ngang · Video: In Video",
-   "radius": 36
-  },
-  "MP_IP_Media.dc.html": {
-   "x": 5560,
-   "y": 8072,
-   "w": 1032,
-   "h": 1376,
-   "title": "iPad dọc · Video: media trong dock",
-   "radius": 36
-  },
-  "F5_IP_Looks.dc.html": {
-   "x": 6672,
-   "y": 8072,
-   "w": 1032,
-   "h": 1376,
-   "title": "iPad dọc · Video: Look riêng clip",
-   "radius": 36
-  },
-  "IP_Export.dc.html": {
-   "x": 7784,
-   "y": 8072,
-   "w": 1032,
-   "h": 1376,
-   "title": "iPad dọc · Video: đang xuất",
-   "radius": 36
-  },
-  "F4_IP_Captions.dc.html": {
-   "x": 8896,
-   "y": 8072,
-   "w": 1032,
-   "h": 1376,
-   "title": "iPad dọc · Video: phụ đề",
-   "radius": 36
-  },
-  "F8_IP_ExportPresets.dc.html": {
-   "x": 10008,
-   "y": 8072,
-   "w": 1032,
-   "h": 1376,
-   "title": "iPad dọc · Video: preset xuất",
-   "radius": 36
   },
   "Main.dc.html": {
    "h": 1032,
@@ -857,56 +452,56 @@
    "title": "iPad · Thư viện trống: 3 cách thêm nguồn, kéo thư mục từ Files"
   },
   "IP_Hidden.dc.html": {
-   "x": 74256,
+   "x": 71344,
    "y": 560,
    "w": 1376,
    "h": 1032,
    "title": "iPad · Hidden: 6 Hidden Photos, chọn 2 → Unhide 2 Photos"
   },
   "IP_DeleteCopies.dc.html": {
-   "x": 75712,
+   "x": 72800,
    "y": 560,
    "w": 1376,
    "h": 1032,
    "title": "iPad · Xoá từ All Photos: hộp liệt kê bản sao có ô tick, chỉ tick bản đang mở"
   },
   "IP_DeletePermanent.dc.html": {
-   "x": 77168,
+   "x": 74256,
    "y": 560,
    "w": 1376,
    "h": 1032,
    "title": "iPad · Hộp đỏ thứ hai: Delete 2 Photos Permanently? (T7 RAW Archive không có Thùng rác)"
   },
   "IPP21_Collage.dc.html": {
-   "x": 22700,
+   "x": 9356,
    "y": 4144,
    "w": 1032,
    "h": 1376,
    "title": "iPad dọc · Collage: inspector 360, khay Set Aside dưới khung dựng"
   },
   "IPP22_CollageExport.dc.html": {
-   "x": 23812,
+   "x": 10468,
    "y": 4144,
    "w": 1032,
    "h": 1376,
    "title": "iPad dọc · Xuất collage: xem trước + inspector 360, Share… / Save to Photos"
   },
   "IPP23_Compress.dc.html": {
-   "x": 24924,
+   "x": 11580,
    "y": 4144,
    "w": 1032,
    "h": 1376,
    "title": "iPad dọc · Resize: inspector 360, Resize 8 Photos and Delete Originals"
   },
   "IPP24_FocusStack.dc.html": {
-   "x": 26036,
+   "x": 12692,
    "y": 4144,
    "w": 1032,
    "h": 1376,
    "title": "iPad dọc · Combine Photos › Focus Stack (chung bố cục Stack Exposures, Panorama)"
   },
   "IPP_Ingest.dc.html": {
-   "x": 27148,
+   "x": 13804,
    "y": 4144,
    "w": 1032,
    "h": 1376,
@@ -916,49 +511,49 @@
    "h": 1032,
    "title": "iPad · Backup 1/5 · danh sách job bên trái (4 trạng thái như iPhone), job đang chọn bên phải ở trạng thái 3 New; New Backup trên toolbar = 2/5 — đề xuất 12/10, code chưa có",
    "w": 1376,
-   "x": 78624,
+   "x": 75712,
    "y": 560
   },
   "IP_BackupNew.dc.html": {
    "h": 1032,
    "title": "iPad · Backup 2/5 · form sheet New Backup 700×640: 3 ô Source, Connection, Folder, Organize (mở 3/5), What to Copy, When",
    "w": 1376,
-   "x": 80080,
+   "x": 77168,
    "y": 560
   },
   "IP_BackupOrganize.dc.html": {
    "h": 1032,
    "title": "iPad · Backup 3/5 · Organize trong sheet: cột Preview cạnh Folders (Levels, Year, Month, Day), Photos and Videos, File Names, Keep Both",
    "w": 1376,
-   "x": 81536,
+   "x": 78624,
    "y": 560
   },
   "IP_BackupCustomDate.dc.html": {
    "h": 1032,
    "title": "iPad · Backup 4/5 · Day › Custom… trong sheet: Preview; Order, Year, Month, Day, Separator gõ tự do + chọn nhanh",
    "w": 1376,
-   "x": 82992,
+   "x": 80080,
    "y": 560
   },
   "IP_BackupRunning.dc.html": {
    "h": 1032,
    "title": "iPad · Backup 5/5 · job đang chạy lượt đầu 34% ở pane phải: Pause (không Stop), dòng Watching, file đang chạy, tổng, file lỗi; tweak ios18 = Keep Screen On",
    "w": 1376,
-   "x": 84448,
+   "x": 81536,
    "y": 560
   },
   "IP_SettingsAI.dc.html": {
    "h": 1032,
    "title": "iPad · Settings › AI (mục thứ 10, sau Playback): Use For (AI Search), On This Device, Providers + Add Provider… — FS-08.07, đề xuất 14/10, code chưa có",
    "w": 1376,
-   "x": 96096,
+   "x": 93184,
    "y": 560
   },
   "IP_SettingsAIProvider.dc.html": {
    "h": 1032,
    "title": "iPad · Settings › AI › Claude: form sheet 700, tên, API key (chỉ 4 ký tự cuối), model, Test → Working · 0.8 s, Delete Provider — FS-08.07 §3, đề xuất 14/10, code chưa có",
    "w": 1376,
-   "x": 97552,
+   "x": 94640,
    "y": 560
   },
   "IP_ViewerCloudDownload.dc.html": {
@@ -979,74 +574,74 @@
    "h": 1032,
    "title": "iPad · Utilities: Statistics card trên đầu (Photos · Cameras · Lenses + cột 12 tháng, chạm mở Statistics), rồi Library · Create · Elsewhere thành cột độc lập (nhóm vào cột ít hàng nhất), mở từ tiêu đề Utilities ở sidebar; Explore/Places/Trips đã gỡ 24/10",
    "w": 1376,
-   "x": 99008,
+   "x": 96096,
    "y": 560
   },
   "IP_OnThisIPad.dc.html": {
    "h": 1032,
    "title": "iPad · On This iPad: thẻ dung lượng + tải, chip album đã giữ, lưới ảnh/video đã giữ; ⋯ = Pause/Remove All — khớp code 20/10",
    "w": 1376,
-   "x": 100464,
+   "x": 97552,
    "y": 560
   },
   "IP_KeepOnIPad.dc.html": {
    "h": 1032,
    "title": "iPad · Keep on This iPad: form sheet 580×520 từ menu ⋯ của album — Viewing Copies/Originals, Keep New Photos Added Later",
    "w": 1376,
-   "x": 101920,
+   "x": 99008,
    "y": 560
   },
   "IP_VideoCompress.dc.html": {
-   "x": 103376,
+   "x": 100464,
    "y": 560,
    "w": 1376,
    "h": 1032,
    "title": "iPad · Compress Videos (FS-24): danh sách video bên trái, inspector 340 bên phải, Compress ghim dưới"
   },
   "IP_VideoCompressRun.dc.html": {
-   "x": 104832,
+   "x": 101920,
    "y": 560,
    "w": 1376,
    "h": 1032,
    "title": "iPad · Compress Videos đang chạy: hàng có tiến độ, inspector hiện tổng + Stop"
   },
   "IP_VideoCompressDone.dc.html": {
-   "x": 106288,
+   "x": 103376,
    "y": 560,
    "w": 1376,
    "h": 1032,
    "title": "iPad · Compress Videos xong (FS-24 §1.8): Compare Before and After, Delete Originals, Done; chạm dòng đã nén để so sánh"
   },
   "IP_VideoCompare.dc.html": {
-   "x": 107744,
+   "x": 104832,
    "y": 560,
    "w": 1376,
    "h": 1032,
    "title": "iPad · Compare Videos (FS-24 §10): A gốc / B nén, một thanh tua cho cả hai, pinch zoom cả hai cùng chỗ 2.5×, Delete Original, Video 1 of 4"
   },
   "IP_EventAlbums.dc.html": {
-   "x": 109200,
+   "x": 106288,
    "y": 560,
    "w": 1376,
    "h": 1032,
    "title": "iPad · Event Albums (FS-25): một màn hai cột — cài đặt trái 420 (Skip These Places · An Event Is · In Photos), xem trước phải theo năm, một hàng bỏ ra; Create 311 Albums ghim dưới cột phải"
   },
   "IP_EventAlbumsWriting.dc.html": {
-   "x": 110656,
+   "x": 107744,
    "y": 560,
    "w": 1376,
    "h": 1032,
    "title": "iPad · Event Albums đang ghi: Creating albums… 120 of 311 / Adding photos…, ba bước tiến độ, cột cài đặt mờ khoá, Stop"
   },
   "IP_EventAlbumsDone.dc.html": {
-   "x": 112112,
+   "x": 109200,
    "y": 560,
    "w": 1376,
    "h": 1032,
    "title": "iPad · Event Albums xong: 311 Albums in Photos, Event albums / Unprocessed, Remove These Albums…, Open Photos"
   },
   "IP_EventAlbumsReturn.dc.html": {
-   "x": 113568,
+   "x": 110656,
    "y": 560,
    "w": 1376,
    "h": 1032,
@@ -1056,21 +651,21 @@
    "h": 1032,
    "title": "Add to Collection (form sheet) — album ShotDex trên, album Photos mờ khi ảnh chỉ ở file (AC-61)",
    "w": 1376,
-   "x": 115064,
+   "x": 112152,
    "y": 560
   },
   "IP_ExternalDisplay.dc.html": {
    "h": 1032,
    "title": "iPad · Màn hình ngoài (FS-26): Viewer đang chiếu — nút External Display trên toolbar, viên On External Display; state menu (Show Info · Match iPad Zoom · Start Slideshow · Blank Display B), blank, slideshow = bàn trình chiếu, disconnected = toast",
    "w": 1376,
-   "x": 116520,
+   "x": 113608,
    "y": 560
   },
   "IP_ExternalScreen.dc.html": {
    "h": 1080,
-   "title": "Màn ngoài 1920×1080 (FS-26 §4): ảnh fit trên nền đen, không chrome; content photo · info · editor · compare · videoStudio (khung preview Video Studio, aspect 16:9/9:16 — 28b) · blank (cả khi mở Hidden)",
+   "title": "Màn ngoài 1920×1080 (FS-26 §4): ảnh fit trên nền đen, không chrome; content photo · zoomed · info · compare · blank (cả khi mở Hidden)",
    "w": 1920,
-   "x": 117976,
+   "x": 115064,
    "y": 560
   },
   "IPP_Viewer.dc.html": {
@@ -1084,7 +679,7 @@
    "h": 1032,
    "title": "iPad · Unlock ShotDex (FS-27): form sheet 700×560 hai cột — trái đầu trang + thẻ ngữ cảnh + Unlock for $9.99 · Restore; phải With Unlock / Always Free; state offer · trial · gateSave · gateBackup · gateDownload · gateSync · pending · offline · unlocked",
    "w": 1376,
-   "x": 119976,
+   "x": 117064,
    "y": 560
   },
   "IP_Components.dc.html": {
@@ -1099,105 +694,81 @@
    "h": 1210,
    "title": "iPad · Mặt widget v3: Extra Large 715×338 (đo trên máy), Tall 334×550 Photo on Top · Full Photo, On This Day Tall",
    "w": 1376,
-   "x": 121432,
+   "x": 118520,
    "y": 560
   },
   "IP_WidgetText.dc.html": {
    "h": 1032,
    "title": "iPad · Widget v3 Text & Color: chip Date, Typeface New York riêng dòng (§6b), Smart + 8 màu, Use Widget Style; All Lines: Monospaced Digits, Legibility, Text Size; Weather bật + dấu Apple Weather",
    "w": 1376,
-   "x": 122888,
+   "x": 119976,
    "y": 560
   },
   "IP_WidgetPhoto.dc.html": {
    "h": 1032,
    "title": "iPad · Widget v3 Photo: Effects trước (Apply To Whole Photo, Brightness −30, Blur 60 — §5d), Source Album Iceland · 1 Hour · Random, Photo Zoom, Reset, Remove; xem trước cả ảnh mờ + tối",
    "w": 1376,
-   "x": 124344,
+   "x": 121432,
    "y": 560
   },
   "IP_WidgetPhotoBehind.dc.html": {
    "h": 1032,
    "title": "iPad · Widget v3 Photo · Behind Text: Brightness −30, Blur 80 chỉ trong mảng mềm sau giờ+ngày (hai mảng gộp một), ảnh còn lại nét; chú thích Shadow/Scrim ở Text & Color",
    "w": 1376,
-   "x": 125800,
+   "x": 122888,
    "y": 560
-  },
-  "IP_QV_Playing.dc.html": {
-   "h": 1032,
-   "radius": 0,
-   "title": "Quick Video iPad — đang phát, 16:9 giữa màn trên nền mờ của chính video (FS-12.19)",
-   "w": 1376,
-   "x": 24752,
-   "y": 6620
-  },
-  "IP_QV_Chrome.dc.html": {
-   "h": 1032,
-   "radius": 0,
-   "title": "Quick Video iPad — chạm một lần: Back, Edit in Studio + AirPlay, nhóm đáy 700 giữa: info, tiến độ, Music/Length/Aspect, Export",
-   "w": 1376,
-   "x": 26208,
-   "y": 6620
-  },
-  "IP_QV_External.dc.html": {
-   "h": 1080,
-   "radius": 0,
-   "title": "Quick Video trên TV / màn ngoài 1920×1080 — luôn 16:9 theo màn, ảnh dọc Fit trên nền mờ, không chrome (FS-12.19 §5, ngoại lệ FS-26)",
-   "w": 1920,
-   "x": 27664,
-   "y": 6620
   },
   "IP_MusicCredits.dc.html": {
    "h": 1032,
    "title": "Settings › Music Credits: sheet 540 — 6 bài CC BY 4.0, câu ghi công + Song Page — FS-12.19 §6",
    "w": 1376,
-   "x": 29664,
-   "y": 6620
+   "x": 134192,
+   "y": 560
   },
   "IP_WidgetLibrary.dc.html": {
    "h": 1032,
    "title": "iPad · Tiện ích › Widgets (25/12): danh sách widget đã lưu, mỗi dòng có mặt widget thu nhỏ; + tạo mới; hướng dẫn đặt ra Home Screen",
    "w": 1376,
-   "x": 127256,
+   "x": 124344,
    "y": 560
   },
   "IP_WidgetNew.dc.html": {
    "h": 1032,
    "title": "iPad · Tạo widget (25/12): chọn thành phần — Photo, Time, Date, Calendar, Weather, Music — xem trước ở trên; ✓ mở màn sửa",
    "w": 1376,
-   "x": 128712,
+   "x": 125800,
    "y": 560
   },
   "IP_Markup.dc.html": {
-   "x": 130168,
+   "x": 127256,
    "y": 560,
    "w": 1376,
    "h": 1032,
    "title": "iPad · Markup chưa có lớp (tầng D): ✕ · Undo · Redo · Markup + tên ảnh; inspector 360 Layers, Add Layer 11 loại + Presets; không thanh công cụ editor, không filmstrip"
   },
   "IP_MarkupText.dc.html": {
-   "x": 131624,
+   "x": 128712,
    "y": 560,
    "w": 1376,
    "h": 1032,
    "title": "iPad · Markup › Text: Layers, thuộc tính lớp chữ, Add Layer; ⋯ có Save as Preset"
   },
   "IP_MarkupDraw.dc.html": {
-   "x": 133080,
+   "x": 130168,
    "y": 560,
    "w": 1376,
    "h": 1032,
    "title": "iPad · Markup › Draw: Draw | Erase, loại mực, màu, Size, Opacity, Select, Ruler"
   },
   "IP_MarkupSave.dc.html": {
-   "x": 134536,
+   "x": 131624,
    "y": 560,
    "w": 1376,
    "h": 1032,
    "title": "iPad · Markup › Save: thẻ 600, Save as Copy cam, Save Changes xám"
   },
   "IPP_Markup.dc.html": {
-   "x": 135992,
+   "x": 133080,
    "y": 560,
    "w": 1032,
    "h": 1376,
@@ -1257,36 +828,9 @@
   "IP_FocusStack.dc.html",
   "IP_StackExposures.dc.html",
   "IP_Panorama.dc.html",
-  "IP_VideoProjects.dc.html",
-  "IP_VideoProjectsDelete.dc.html",
-  "IP1_Edit.dc.html",
-  "IP2_Presets.dc.html",
-  "IP3_Transform.dc.html",
-  "IP4_Mask.dc.html",
-  "IP5_Heal.dc.html",
-  "IP6_Markup.dc.html",
-  "IP7_Batch.dc.html",
-  "IP8_Curve.dc.html",
-  "IP9_MyLooks.dc.html",
-  "IP10_NewMask.dc.html",
-  "IP11_NewLayer.dc.html",
-  "IP12_Save.dc.html",
-  "IPP1_Edit.dc.html",
-  "IPP2_Mask.dc.html",
-  "IPP3_Batch.dc.html",
-  "IPP4_Presets.dc.html",
-  "IPP5_Transform.dc.html",
-  "IPP6_Heal.dc.html",
-  "IPP7_Markup.dc.html",
-  "IPP8_Curve.dc.html",
-  "IPP9_MyLooks.dc.html",
-  "IPP10_NewMask.dc.html",
-  "IPP11_NewLayer.dc.html",
-  "IPP12_Save.dc.html",
   "IPP13_HDR.dc.html",
   "IP13_EditWhich.dc.html",
   "IPP14_EditWhich.dc.html",
-  "IP14_RawSkip.dc.html",
   "IP15_Cull.dc.html",
   "IPP15_Cull.dc.html",
   "IP16_GridRatings.dc.html",
@@ -1303,33 +847,6 @@
   "IP24_FileName.dc.html",
   "IPP19_Export.dc.html",
   "IPP20_FileName.dc.html",
-  "IL1_Main.dc.html",
-  "IL2_ClipSelected.dc.html",
-  "IL3_TextOverlay.dc.html",
-  "IL4_Music.dc.html",
-  "IL5_Export.dc.html",
-  "IP1_Main.dc.html",
-  "IP2_ClipSelected.dc.html",
-  "IP3_TextOverlay.dc.html",
-  "F1_IL_MultiSelect.dc.html",
-  "F2_IL_BeatSnap.dc.html",
-  "F3_IL_Ducking.dc.html",
-  "F4_IL_Captions.dc.html",
-  "F5_IL_Looks.dc.html",
-  "F6_IL_Shortcuts.dc.html",
-  "F6_IL_HoverScrub.dc.html",
-  "F6_IP_PencilTrim.dc.html",
-  "F7_IL_BeforeAfter.dc.html",
-  "F7_IP_BeforeAfter.dc.html",
-  "F8_IL_ExportPresets.dc.html",
-  "ES_IL_ExportSettings.dc.html",
-  "MP_IL_MediaPicker.dc.html",
-  "MP_IL_InVideo.dc.html",
-  "MP_IP_Media.dc.html",
-  "F5_IP_Looks.dc.html",
-  "IP_Export.dc.html",
-  "F4_IP_Captions.dc.html",
-  "F8_IP_ExportPresets.dc.html",
   "IP_Hidden.dc.html",
   "IP_DeleteCopies.dc.html",
   "IP_DeletePermanent.dc.html",
@@ -1360,9 +877,6 @@
   "IP_WidgetText.dc.html",
   "IP_WidgetPhoto.dc.html",
   "IP_WidgetPhotoBehind.dc.html",
-  "IP_QV_Playing.dc.html",
-  "IP_QV_Chrome.dc.html",
-  "IP_QV_External.dc.html",
   "IP_MusicCredits.dc.html",
   "IP_WidgetLibrary.dc.html",
   "IP_WidgetNew.dc.html",
@@ -1393,30 +907,14 @@
    "kind": "title1",
    "x": 0,
    "y": 2092,
-   "text": "Sửa ảnh",
+   "text": "Chọn ảnh, từ khoá, watermark, xuất, HDR",
    "maxW": 16000,
    "size": "xxl"
-  },
-  "editor_note_ipadl": {
-   "fill": "blue",
-   "maxH": 1200,
-   "text": "Đề xuất, chưa có trong code. 5 bảng cuối (Curve · My Looks · Mask mới · lớp mới · Save) thêm 30/9 cho đủ bộ màn như hàng iPhone. 30/9: histogram to ra 256 × 120, chiếm hết góc trên cột, hiện cả trong công cụ; History · Reset · Revert · Recall lên băng trên ngay cạnh Compare; Save (đĩa cam ✓ 34) ở cuối băng, luôn hiện. Copy / Paste Edits bỏ khỏi editor: chép chỉnh sửa giữa các ảnh là việc của thư viện (Paste Edits ở thanh chọn, Copy / Paste ở ⋯ của màn xem ảnh như Photos); trong editor đã có Sync (nhiều ảnh) và Recall. 30/9 (UX): một băng, một kiểu nút — mọi nút trên băng là nút tròn kính tối chỉ icon, 34; nút có chữ trông quan trọng hơn nút không chữ và làm cụm dài ~440pt; giống iPhone, Video Studio, Photos/Lightroom. Tên nằm ở nhãn VoiceOver và tooltip con trỏ (ví dụ trên IP1: con trỏ trên History). Thứ tự: Back | Undo · Redo | … | History · Reset · Revert · Recall | Compare | Save; 12 giữa nhóm, 5 trong nhóm. Icon: History = đồng hồ có mũi tên vòng, Reset = mũi tên ngược chiều kim đồng hồ, Revert = khung ảnh có mũi tên quay lại, Recall = đũa phép lấp lánh. Lớp chữ: một hàng B · I · U | căn lề | Size − 200 px + thay hàng B/I/căn lề và slider Size. Cột 280: căn lề thu thành một nút bấm xoay vòng. Lớp đang chọn trên ảnh (đề xuất 30/9, code chưa đổi) — một kiểu cho mọi thiết bị: khung trắng liền 1,5pt có bóng mờ tối, cách chữ 6pt; 4 chấm tròn trắng 10pt ở góc; núm xoay 24pt trên cần 16pt ở giữa cạnh trên. Kéo góc = phóng to/thu nhỏ đều quanh tâm lớp (tính theo khoảng cách tâm→ngón tay nên đúng cả khi chữ đang nghiêng); kéo núm = xoay quanh tâm, hít ở 0/90/180/270 kèm rung nhẹ, có chip độ. Chấm và núm nằm NGOÀI chữ nên không che chú thích nhỏ (lý do núm 22pt cũ bị bỏ); phép tính theo tâm sửa lỗi kéo góc sai hướng khi chữ nghiêng. Không dùng màu accent. Tay nắm ẩn khi đang kéo thân lớp; hai ngón vẫn phóng/xoay được. Cỡ chữ hiện bằng px của ảnh đang sửa (“200 px” = 5% cạnh ngắn 4000px); lưu vẫn là tỉ lệ cạnh ngắn để crop/resize giữ tỉ lệ; −/+ bước 1% cạnh ngắn, chạm số để gõ px. “% cạnh ngắn” là ngôn ngữ của renderer, px là thứ người chụp đọc khi xuất ảnh. 30/9: slider Temp (xanh → vàng), Tint (xanh lá → tím), Vibrance / Saturation (xám → đủ màu) có track màu giống hệt iPhone (code), ở cả Edit lẫn Mask; các slider khác giữ trung tính. 30/9: đồ thị Curve có histogram của kênh đang chọn mờ phía sau lưới (RGB = xám độ sáng, opacity 0.22), giống hệt iPhone. 30/9 — Transform: thao tác trực tiếp trên ảnh, panel chỉ để chỉnh chính xác. Khung cắt trắng 1,5pt có bóng mờ, góc chữ L 3pt (cạnh 20) + vạch giữa cạnh kiểu Photos: kéo góc/cạnh = cắt, kéo bên trong = dời ảnh, lưới 1/3 khi kéo. Thước vạch dưới đáy vùng ảnh (nền tối 44pt, vạch giữa + số độ): vuốt ngang xoay ±45°, hít ở 0 kèm rung, chạm số để về 0; khi xoay lưới 1/3 đổi thành lưới mịn 8×8 và ảnh tự phóng cho không lộ góc. Xoay hai ngón trên ảnh cũng xoay (cùng giá trị). Rotate 90° và Flip là hai nút kính 34 ở góc trên-trái vùng ảnh, ngoài khung cắt. Panel giữ Aspect, Upright và slider Geometry để chỉnh chính xác. Code chưa đổi. iPad ngang: IP3 đang xoay +2.4° bằng thước, lưới mịn. 30/9 (sửa): thước trên ảnh = góc xoay, không còn chip Straighten · Vertical · Horizontal; phối cảnh dọc/ngang ở panel (Upright, slider Geometry); slider Angle trong panel bỏ vì trùng thước. 1/10 (theo code): Save Edit bỏ công tắc Include Metadata — phần SAVE COPY có menu Metadata (All Metadata · No Location · No Metadata, mặc định theo Settings) + Save Copy; Save Changes luôn giữ ngày, vị trí và metadata. Cặp RAW + JPEG hỏi “Edit which version?” trước khi mở editor (Edit RAW mờ khi iOS chưa đọc được RAW). RAW iOS chưa đọc được: alert “Can't Edit This RAW” (OK; Skip khi sửa nhiều ảnh; thêm Share Original với DNG).",
-   "w": 380,
-   "x": 0,
-   "y": 2692
-  },
-  "editor_note_ipadp": {
-   "fill": "blue",
-   "maxH": 1200,
-   "text": "Đề xuất, chưa có trong code. Thêm 30/9: Presets · Transform · Heal · Markup (trước chỉ có Edit · Mask · Nhiều ảnh) và 5 màn như hàng iPhone. 30/9: histogram 256 × 120 ở góc trên cột; History · Reset · Revert · Recall lên băng trên cạnh Compare; Save ở cuối băng. Copy / Paste Edits bỏ khỏi editor: chép chỉnh sửa giữa các ảnh là việc của thư viện (Paste Edits ở thanh chọn, Copy / Paste ở ⋯ của màn xem ảnh như Photos); trong editor đã có Sync (nhiều ảnh) và Recall. 30/9 (UX): một băng, một kiểu nút — mọi nút trên băng là nút tròn kính tối chỉ icon, 34; nút có chữ trông quan trọng hơn nút không chữ và làm cụm dài ~440pt; giống iPhone, Video Studio, Photos/Lightroom. Tên nằm ở nhãn VoiceOver và tooltip con trỏ. Thứ tự: Back | Undo · Redo | … | History · Reset · Revert · Recall | Compare | Save; 12 giữa nhóm, 5 trong nhóm. Icon: History = đồng hồ có mũi tên vòng, Reset = mũi tên ngược chiều kim đồng hồ, Revert = khung ảnh có mũi tên quay lại, Recall = đũa phép lấp lánh. Lớp chữ: một hàng B · I · U | căn lề | Size − 200 px + thay hàng B/I/căn lề và slider Size. Lớp đang chọn trên ảnh (đề xuất 30/9, code chưa đổi) — một kiểu cho mọi thiết bị: khung trắng liền 1,5pt có bóng mờ tối, cách chữ 6pt; 4 chấm tròn trắng 10pt ở góc; núm xoay 24pt trên cần 16pt ở giữa cạnh trên. Kéo góc = phóng to/thu nhỏ đều quanh tâm lớp (tính theo khoảng cách tâm→ngón tay nên đúng cả khi chữ đang nghiêng); kéo núm = xoay quanh tâm, hít ở 0/90/180/270 kèm rung nhẹ, có chip độ. Chấm và núm nằm NGOÀI chữ nên không che chú thích nhỏ (lý do núm 22pt cũ bị bỏ); phép tính theo tâm sửa lỗi kéo góc sai hướng khi chữ nghiêng. Không dùng màu accent. Tay nắm ẩn khi đang kéo thân lớp; hai ngón vẫn phóng/xoay được. Cỡ chữ hiện bằng px của ảnh đang sửa (“200 px” = 5% cạnh ngắn 4000px); lưu vẫn là tỉ lệ cạnh ngắn để crop/resize giữ tỉ lệ; −/+ bước 1% cạnh ngắn, chạm số để gõ px. “% cạnh ngắn” là ngôn ngữ của renderer, px là thứ người chụp đọc khi xuất ảnh. 30/9: slider Temp (xanh → vàng), Tint (xanh lá → tím), Vibrance / Saturation (xám → đủ màu) có track màu giống hệt iPhone (code), ở cả Edit lẫn Mask; các slider khác giữ trung tính. 30/9: đồ thị Curve có histogram của kênh đang chọn mờ phía sau lưới (RGB = xám độ sáng, opacity 0.22), giống hệt iPhone. 30/9 — Transform: thao tác trực tiếp trên ảnh, panel chỉ để chỉnh chính xác. Khung cắt trắng 1,5pt có bóng mờ, góc chữ L 3pt (cạnh 20) + vạch giữa cạnh kiểu Photos: kéo góc/cạnh = cắt, kéo bên trong = dời ảnh, lưới 1/3 khi kéo. Thước vạch dưới đáy vùng ảnh (nền tối 44pt, vạch giữa + số độ): vuốt ngang xoay ±45°, hít ở 0 kèm rung, chạm số để về 0; khi xoay lưới 1/3 đổi thành lưới mịn 8×8 và ảnh tự phóng cho không lộ góc. Xoay hai ngón trên ảnh cũng xoay (cùng giá trị). Rotate 90° và Flip là hai nút kính 34 ở góc trên-trái vùng ảnh, ngoài khung cắt. Panel giữ Aspect, Upright và slider Geometry để chỉnh chính xác. Code chưa đổi. 30/9 (sửa): thước trên ảnh = góc xoay, không còn chip Straighten · Vertical · Horizontal; phối cảnh dọc/ngang ở panel (Upright, slider Geometry); slider Angle trong panel bỏ vì trùng thước. 1/10 (theo code): Save Edit bỏ công tắc Include Metadata — phần SAVE COPY có menu Metadata (All Metadata · No Location · No Metadata, mặc định theo Settings) + Save Copy; Save Changes luôn giữ ngày, vị trí và metadata. Cặp RAW + JPEG hỏi “Edit which version?” trước khi mở editor (Edit RAW mờ khi iOS chưa đọc được RAW). RAW iOS chưa đọc được: alert “Can't Edit This RAW” (OK; Skip khi sửa nhiều ảnh; thêm Share Original với DNG).",
-   "w": 380,
-   "x": 0,
-   "y": 4144
   },
   "editor_row_ipadl": {
    "kind": "title1",
    "maxW": 8000,
-   "text": "iPad 13″ ngang · 1376 × 1032 — cột 280, ảnh 1096 × 1032 — đề xuất, chưa có trong code",
+   "text": "iPad 13″ ngang · 1376 × 1032 — Edit which · Cull · rating · từ khoá · watermark · xuất",
    "w": 240,
    "x": 460,
    "y": 2392
@@ -1424,52 +922,10 @@
   "editor_row_ipadp": {
    "kind": "title1",
    "maxW": 8000,
-   "text": "iPad 13″ dọc · 1032 × 1376 — cột 280 ở cạnh, không panel dưới — đề xuất, chưa có trong code",
+   "text": "iPad 13″ dọc · 1032 × 1376 — HDR · Edit which · Cull · từ khoá · watermark · xuất · collage",
    "w": 240,
    "x": 460,
    "y": 3844
-  },
-  "sec_video": {
-   "kind": "title1",
-   "x": 0,
-   "y": 6020,
-   "text": "Video Studio",
-   "maxW": 16000,
-   "size": "xxl"
-  },
-  "video_r_ipad_l": {
-   "kind": "title1",
-   "maxW": 8000,
-   "text": "iPad 13″ ngang · 1376 × 1032 — thanh dưới = thêm vào timeline; cả video = Look và Video Settings; chọn item: đáy = ✕ / tên / ✓; Media = thư viện trong panel, kéo vào timeline",
-   "w": 240,
-   "x": 0,
-   "y": 6320
-  },
-  "video_r_ipad_l_n": {
-   "fill": "orange",
-   "maxH": 380,
-   "size": 24,
-   "text": "Thanh dưới = thêm vào timeline (Media · Text · Sticker · Music · Look); cả video = Look và Video Settings. Chọn item: đáy = ✕ / tên / ✓ như editor ảnh; lệnh của item là hàng đầu panel. Media = thư viện ngay trong panel, kéo vào timeline; tab In Video + dấu ✓ (hoặc “×2”) cho ảnh/video đang dùng (chạm = chèn ở playhead, Select → Add). Kéo bắt đầu từ lưới trong UIScrollView nên phải đi qua UIKit pan — cử chỉ SwiftUI chết trong UIScrollView (bẫy đã biết). iPad ngang: pool 236 (hẹp nhất code cho phép) + inspector 280 (code 320) chỉ nằm cạnh khung; timeline chạy hết 1376 (1272 cho lane ≈ 18 s ở 70 pt/s), cao 354 với lane 44 / 104 / 52 + header 104. Transport đủ 16 nút cũng hết bề ngang nên không bao giờ rơi về hàng hẹp. Cuối hàng: 9 màn đề xuất — chọn nhiều, bắt nhịp, tự hạ nhạc, phụ đề, look ảnh, giữ ⌘, rê con trỏ skim, trước/sau cạnh nhau, preset xuất. Nút “16:9 · 1080p · 30 fps ▾” trên băng mở Video Settings trước khi xuất (màn cuối hàng).\n\nTHEO SPEC 3/10: clip video không có Duration (thời lượng nằm ở dòng phụ “6.2s · video”); ảnh và khung freeze giữ Duration 0.5–10. Không có Master — âm gốc cả project là “Video sound” đầu panel Music; Quick Adjust = Speed · Duration (chỉ ảnh) · Video sound. Tên “Video Settings” ở mọi nơi; MB theo ~10 Mbps ở 1080p30 (24 s ≈ ~30 MB). Export không còn hàng Quality: dòng tóm tắt “0:24 · 16:9 · 30 fps · ~30 MB” mở Video Settings; LUT mất → “1 look is missing its LUT and exports without it.” ngay trên nút xuất. Media: Recents · Albums · In Video · 6 · Select · 🔍, ô lưới vuông, “×2” thay ✓ khi dùng ở 2 chỗ, “Manage Access…”. Clip đang chọn có tay nắm mép 12pt #57BFD1; vạch phụ đề / voice trên dải tổng quan #5E9CFF (cyan chỉ ở khối đang chọn). Trước/sau trên iPhone, Duo: bật = nền trắng glyph đen. Pool 236: header Library · Select · 🔍 · Hide Media, tab đệm 8 cho vừa 220. Hàng lệnh clip có Look trước Delete. Băng trên “0:24 · ~30 MB” + nút Video Settings. Giữ ⌘ trên iPad là danh sách phím của hệ thống — F6_IL_Shortcuts chỉ để tham chiếu tên + nhóm. THEO PLAN 3/10: Sẵn sàng xuất = các board F8_* (dòng LUT “1 look is missing its LUT and exports without it.” ngay trên nút xuất); IL5_Export · IP_Export · DI6_Export · DC_Export = Đang xuất (preset mờ, “Exporting… 62%”, Cancel Export ở chỗ nút xuất, ✕ ẩn); P7_Export giữ. Clip gọi theo số trên timeline (“Clip 2”, “Photo 4”), không tên địa điểm. Back không hỏi “Discard this video?” — nháp tự lưu (FS-12.18). Băng trên không có tên project (project không có tên): giữa chỉ “5 clips · 16:9 · 0:24”.",
-   "w": 460,
-   "x": 24792,
-   "y": 6620
-  },
-  "video_r_ipad_p": {
-   "kind": "title1",
-   "maxW": 8000,
-   "text": "iPad 13″ dọc · 1032 × 1376 — thanh dưới = thêm vào timeline; cả video = Look và Video Settings; chọn item: đáy = ✕ / tên / ✓; Media = thư viện trong panel, kéo vào timeline",
-   "w": 240,
-   "x": 0,
-   "y": 7772
-  },
-  "video_r_ipad_p_n": {
-   "fill": "orange",
-   "maxH": 380,
-   "size": 24,
-   "text": "Thanh dưới = thêm vào timeline (Media · Text · Sticker · Music · Look); cả video = Look và Video Settings. Chọn item: đáy = ✕ / tên / ✓ như editor ảnh; lệnh của item là hàng đầu panel. Media = thư viện ngay trong panel, kéo vào timeline; tab In Video + dấu ✓ (hoặc “×2”) cho ảnh/video đang dùng (chạm = chèn ở playhead, Select → Add). Kéo bắt đầu từ lưới trong UIScrollView nên phải đi qua UIKit pan — cử chỉ SwiftUI chết trong UIScrollView (bẫy đã biết). iPad dọc: phần dư chiều cao thành dock 324 dưới timeline (code gọi là “panel neo trong chồng”), chia 3 cột để thấy hết một lượt thay vì một panel cuộn. Pool mặc định đóng (< 1100). Cuối hàng: Pencil trim từng khung, trước/sau cạnh nhau. Nút “16:9 · 1080p · 30 fps ▾” trên băng mở Video Settings trước khi xuất (màn cuối hàng).\n\nTHEO SPEC 3/10: clip video không có Duration (thời lượng nằm ở dòng phụ “6.2s · video”); ảnh và khung freeze giữ Duration 0.5–10. Không có Master — âm gốc cả project là “Video sound” đầu panel Music; Quick Adjust = Speed · Duration (chỉ ảnh) · Video sound. Tên “Video Settings” ở mọi nơi; MB theo ~10 Mbps ở 1080p30 (24 s ≈ ~30 MB). Export không còn hàng Quality: dòng tóm tắt “0:24 · 16:9 · 30 fps · ~30 MB” mở Video Settings; LUT mất → “1 look is missing its LUT and exports without it.” ngay trên nút xuất. Media: Recents · Albums · In Video · 6 · Select · 🔍, ô lưới vuông, “×2” thay ✓ khi dùng ở 2 chỗ, “Manage Access…”. Clip đang chọn có tay nắm mép 12pt #57BFD1; vạch phụ đề / voice trên dải tổng quan #5E9CFF (cyan chỉ ở khối đang chọn). Trước/sau trên iPhone, Duo: bật = nền trắng glyph đen. Nút Video Settings hai dòng “16:9 · 1080p / 30 fps · ~30 MB”. Thêm IP_Export (form sheet 540), F4_IP_Captions (dock 3 cột với nội dung inspector của iPad ngang), F8_IP_ExportPresets (sheet 660, nút cài đặt ghi đích 9:16 · 1080p · 30 fps, project vẫn 16:9). THEO PLAN 3/10: Sẵn sàng xuất = các board F8_* (dòng LUT “1 look is missing its LUT and exports without it.” ngay trên nút xuất); IL5_Export · IP_Export · DI6_Export · DC_Export = Đang xuất (preset mờ, “Exporting… 62%”, Cancel Export ở chỗ nút xuất, ✕ ẩn); P7_Export giữ. Clip gọi theo số trên timeline (“Clip 2”, “Photo 4”), không tên địa điểm. Back không hỏi “Discard this video?” — nháp tự lưu (FS-12.18). Băng trên không có tên project (project không có tên): giữa chỉ “5 clips · 16:9 · 0:24”.",
-   "w": 460,
-   "x": 11160,
-   "y": 8072
   }
  },
  "designSystems": [],
