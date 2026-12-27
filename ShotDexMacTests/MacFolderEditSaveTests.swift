@@ -200,4 +200,25 @@ import UniformTypeIdentifiers
         #expect(try Self.recipeInSidecar(of: fixture.folder) == nil)
         #expect(try Self.sha256(fixture.file) == before)
     }
+
+    /// Revert to Original (or a turn), then ⌘Q at once: the sidecar is written
+    /// before the app goes, so the old edit cannot come back from it.
+    @MainActor @Test func quittingRightAfterAChangeWritesTheSidecar() async throws {
+        let fixture = try Fixture.make()
+        defer { fixture.remove() }
+        // A queue whose beat never comes during the test: only the quit can write.
+        let queue = Fixture.queue(database: fixture.database, folder: fixture.folder, delay: .seconds(3600))
+        try fixture.store.save(Self.sevenSettings, photoId: fixture.photoId)
+        let turned = try fixture.store.turn(photoId: fixture.photoId, .clockwise)
+        await queue.schedule([fixture.photoId])
+        queue.flushBeforeQuit()
+        #expect(try Self.recipeInSidecar(of: fixture.folder) == turned)
+
+        let reverter = PhotoReverter(database: fixture.database, sidecarQueue: queue,
+                                     photos: .init(isEdited: { _ in false }, revert: { _ in Issue.record("asked Photos") }))
+        #expect(await reverter.revert(fixture.photoId) == .reverted)
+        #expect(try Self.recipeInSidecar(of: fixture.folder) == turned)
+        queue.flushBeforeQuit()
+        #expect(try Self.recipeInSidecar(of: fixture.folder) == nil)
+    }
 }

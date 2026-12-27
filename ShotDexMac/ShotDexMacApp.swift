@@ -75,6 +75,7 @@ struct ShotDexMacApp: App {
                 .environment(dependencies)
                 .onAppear {
                     appDelegate.exports = dependencies.exports
+                    appDelegate.sidecarQueue = dependencies.sidecarQueue
                     appDelegate.runs = dependencies.commonPhotos
                     appDelegate.uploads = dependencies.uploads
                     appDelegate.access = dependencies.access
@@ -213,6 +214,8 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     /// front skips resign-active.
     @MainActor weak var access: AccessStore?
     @MainActor weak var exports: MacExportActivity?
+    /// Sidecars waiting for their one-second beat, written on Quit (FS-18.03 §2).
+    @MainActor var sidecarQueue: SidecarWriteQueue?
     @MainActor weak var runs: MacCommonPhotosRuns? {
         didSet { notices.runs = runs }
     }
@@ -234,6 +237,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     @MainActor
     func applicationWillTerminate(_ notification: Notification) {
         access?.flush()
+        sidecarQueue?.flushBeforeQuit()
     }
 
     @MainActor

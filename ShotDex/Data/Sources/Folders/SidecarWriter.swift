@@ -329,6 +329,20 @@ actor SidecarWriteQueue {
         return flush()
     }
 
+    /// The app is quitting: what waits for its beat is written before this
+    /// returns, because the beat would never come. A Revert to Original quit
+    /// within that second would otherwise leave the old edit in the sidecar,
+    /// where the next reader of the folder picks it up again. Bounded, so a
+    /// drive that hangs never keeps the app from quitting.
+    nonisolated func flushBeforeQuit(within limit: TimeInterval = 5) {
+        let done = DispatchSemaphore(value: 0)
+        Task.detached(priority: .userInitiated) {
+            await self.flush()
+            done.signal()
+        }
+        _ = done.wait(timeout: .now() + limit)
+    }
+
     /// Writes everything waiting now.
     @discardableResult
     func flush() -> SidecarWriter.Summary {
