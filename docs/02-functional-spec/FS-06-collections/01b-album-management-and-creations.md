@@ -61,7 +61,7 @@ một cái mới.
   nên iPhone, iPad và Duo không còn lối nào vào Video Studio hay Quick Video — không ở Utilities, sidebar, menu bar,
   menu chọn ảnh, album, ảnh server hay trình xem. Không có hàng thay thế. Project video đã lưu, cả nháp, bị xoá khi app mở
   lần đầu sau khi cập nhật (migration `v71-dropVideoCreations`); video đã xuất ở Photos còn nguyên.
-  Bản chép nhạc nền người dùng từng thêm vào hai công cụ đó cũng bị xoá, bài gốc thì không. Cửa sổ iPad lưu ở hàng Video Projects
+  Bản chép nhạc nền người dùng từng thêm vào hai công cụ đó còn nguyên trên máy (`Application Support/ImportedMusic`), không màn nào mở; chỉ cache phân tích âm thanh bị xoá. Cửa sổ iPad lưu ở hàng Video Projects
   mở lại ở màn đầu của tab: All Photos, hoặc trang Utilities.
 
 ## 6. Bảng riêng cho Creations
