@@ -77,7 +77,7 @@ album thì nó vào cả album đó.
 
 - **Ảnh có cả trong Photos lẫn trong thư mục**: Save Changes ghi vào **bản Photos**, file trong thư mục không đổi, kể cả khi
   ảnh vào Library từ thư mục trước rồi mới khớp với bản Photos (ảnh giữ mã của thư mục). Bản Photos có bản sửa, hoặc file không đọc được
-  lúc này, thì trình xem trên iPhone và iPad vẽ bản Photos; ngoài ra vẽ file. **Revert** trả bản Photos về gốc. Hướng
+  lúc này, thì trình xem trên iPhone và iPad vẽ bản Photos; ngoài ra vẽ file. **Share** trong trình xem gửi đúng bản đang vẽ. **Revert** trả bản Photos về gốc. Hướng
   xoay ShotDex giữ riêng cho ảnh đó (FS-02.04 §9d) hiện trong Markup nhưng không ghi vào Photos, vì trình xem vẫn cộng
   nó vào; Save as Copy thì có.
 - **Ảnh đã sửa ở Photos hoặc app khác**: Markup mở từ ảnh đang thấy, bản sửa đó nằm dưới các lớp.
@@ -142,7 +142,7 @@ album thì nó vào cả album đó.
 | AC-95 | ảnh 48MP có nét vẽ, chữ, kính lúp | Save as Copy | ra 8064×6048; bộ nhớ đỉnh tăng < 900MB | `MarkupModelTests.a48MPSaveStaysInMemory` — máy ảo iPhone 17 26.5, 2026-12-27: tăng 524MB (196 → 720MB); máy thật: chưa |
 | AC-96 | Markup đang mở, ảnh bị sửa ở nơi khác | Save Changes | không ghi đè bản sửa kia, báo lý do, lớp còn nguyên; Save as Copy vẫn được | `MarkupSaveTests.anEditMadeMeanwhileIsNotWrittenOver` |
 | AC-97 | Mac, 1 lớp chưa lưu | Go › Albums, ⌘W, ⌘Q | hỏi Discard changes?; Keep Editing giữ lớp và ở lại; ⌘W không đóng; Discard Changes tới Albums | `mac-markup-leave.json` (thư viện demo) + ảnh, 2026-12-27; lúc đang lưu dở: chưa |
-| AC-98 | ảnh vào Library từ thư mục trước, sau đó khớp với bản trong Photos | Markup, Save Changes, rồi Revert | mở bản Photos và có Save Changes; bản Photos đổi, file y nguyên; trình xem vẽ lại; Revert trả bản Photos về gốc | `MarkupSaveTests.aFolderPhotoAlsoInPhotosSavesToItsPhotosCopy` |
+| AC-98 | ảnh vào Library từ thư mục trước, sau đó khớp với bản trong Photos | Markup, Save Changes, rồi Revert | mở bản Photos và có Save Changes; bản Photos đổi, file y nguyên; trình xem vẽ lại, Share gửi bản có lớp; Revert trả bản Photos về gốc | `MarkupSaveTests.aFolderPhotoAlsoInPhotosSavesToItsPhotosCopy` |
 | AC-99 | iPhone, iPad, Duo | mở trình xem một ảnh, lựa chọn và ⋯, menu nhấn giữ, ảnh server, menu bar iPad | không có Edit, Copy/Paste/Sync Edits hay Show Original, không phím ⌘E, ⇧⌘C, ⇧⌘V; Markup và Revert to Original còn đó | `CommandCatalogTests.noListOffersAnEditor`, `ServerEditMenuTests` + ảnh iPhone 17, iPad 13 ngang và dọc, Duo ngoài, 2026-12-27; Duo trong: chưa |
 
 **Chưa chứng minh được:** trên Mac: lưu thật vào Photos (Save as Copy, Save Changes) và ảnh vừa ở Photos vừa ở

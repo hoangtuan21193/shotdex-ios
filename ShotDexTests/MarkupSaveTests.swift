@@ -276,6 +276,13 @@ import UniformTypeIdentifiers
         #expect(try Data(contentsOf: file) == before)
         #expect(told == [id, "F"])
         #expect(dependencies.photoLibrary.photosCopyToShow(of: "F")?.localIdentifier == id, "the file has no layers")
+        // Share sends the picture on screen, not the file without the layers.
+        let shared = await PhotoShareSheet.gather(of: ["F"], photoLibrary: dependencies.photoLibrary, queries: dependencies.libraryQueries)
+        let sharedFile = try #require(shared.items.first as? URL)
+        #expect(shared.failed.isEmpty && sharedFile != file)
+        #expect(try Data(contentsOf: sharedFile) != before)
+        shared.removeFiles()
+        #expect(!FileManager.default.fileExists(atPath: sharedFile.path))
 
         #expect(await dependencies.photoReverter.edits(of: "F") == .init(inPhotos: true, inShotDex: false))
         #expect(await dependencies.photoReverter.revert("F") == .reverted)

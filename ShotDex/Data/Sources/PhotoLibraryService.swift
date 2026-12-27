@@ -119,9 +119,13 @@ final class PhotoLibraryService: NSObject {
     /// The Photos copy to draw for a photo that goes by a folder's id: when
     /// it carries an edit, which the file does not have, or no file can be read.
     func photosCopyToShow(of id: String) -> PHAsset? {
-        guard let assetId = libraryAssetId(id), assetId != id,
-              let asset = Self.fetchAssets(ids: [assetId]).first, asset.mediaType == .image,
-              asset.hasAdjustments || filePhotoURL(id) == nil else { return nil }
+        Self.photosCopy(of: id, assetId: libraryAssetId, isFileHere: filePhotoURL(id) != nil)
+    }
+
+    nonisolated static func photosCopy(of id: String, assetId: (String) -> String?, isFileHere: Bool) -> PHAsset? {
+        guard let assetId = assetId(id), assetId != id,
+              let asset = fetchAssets(ids: [assetId]).first, asset.mediaType == .image,
+              asset.hasAdjustments || !isFileHere else { return nil }
         return asset
     }
 

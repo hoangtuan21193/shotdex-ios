@@ -225,20 +225,48 @@ enum PhotoShareSheet {
     /// Shares folder, drive and server photos: each its file as it is, or a
     /// turned copy when its edit turns it (FS-02.04 §9d). A photo whose file
     /// cannot be reached (an unplugged drive, a server) or turned is left out
-    /// and named.
+    /// and named. A photo the viewer draws from its Photos copy shares that
+    /// picture: the file has none of its Markup (FS-05.05 §5).
     @MainActor
     static func shareFiles(of ids: [String], photoLibrary: PhotoLibraryService, queries: LibraryQueries) async {
-        let resolve = photoLibrary.filePhotoURL
-        let turns = ids.map { photoLibrary.turns.turns(of: $0) }
-        let prepared = await Task.detached(priority: .userInitiated) {
-            let rows = (try? queries.metadata(assetIds: ids)) ?? [:]
-            return gatherFiles(zip(ids, turns).map { (resolve($0), rows[$0]?.originalFilename ?? $0, $1) })
-        }.value
-        present(prepared)
+        present(await gather(of: ids, photoLibrary: photoLibrary, queries: queries))
     }
 
-    nonisolated static func gatherFiles(_ files: [(url: URL?, name: String, turns: Int)]) -> Prepared {
+    @MainActor
+    static func gather(of ids: [String], photoLibrary: PhotoLibraryService, queries: LibraryQueries) async -> Prepared {
+        let resolve = photoLibrary.filePhotoURL, assetId = photoLibrary.libraryAssetId
+        let turns = ids.map { photoLibrary.turns.turns(of: $0) }
+        return await Task.detached(priority: .userInitiated) {
+            let rows = (try? queries.metadata(assetIds: ids)) ?? [:]
+            var files: [(url: URL?, name: String, turns: Int)] = []
+            var folder: URL?
+            for (index, id) in ids.enumerated() {
+                var url = resolve(id)
+                if let copy = PhotoLibraryService.photosCopy(of: id, assetId: assetId, isFileHere: url != nil) {
+                    let source = ShareSource(asset: copy)
+                    url = nil
+                    do {
+                        let parent = try folder ?? ShareExportPipeline.makeFolder()
+                        folder = parent
+                        let slot = parent.appendingPathComponent("photos-\(index)", isDirectory: true)
+                        try FileManager.default.createDirectory(at: slot, withIntermediateDirectories: true)
+                        let target = slot.appendingPathComponent(source.filename)
+                        try await PhotoKitShareReader().writePhoto(source, to: target)
+                        url = target
+                    } catch {
+                        // Named as left out: the file without its edit is not what was shared.
+                    }
+                }
+                files.append((url, rows[id]?.originalFilename ?? id, turns[index]))
+            }
+            return gatherFiles(files, in: folder)
+        }.value
+    }
+
+    /// `folder`: where some of `files` were already written, removed with the rest.
+    nonisolated static func gatherFiles(_ files: [(url: URL?, name: String, turns: Int)], in folder: URL? = nil) -> Prepared {
         var prepared = Prepared(items: [], failed: [])
+        prepared.folder = folder
         for (index, file) in files.enumerated() {
             guard let url = file.url else {
                 prepared.failed.append(file.name)
