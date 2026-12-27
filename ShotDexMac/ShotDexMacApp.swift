@@ -237,9 +237,9 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        // Save and Export or Resize still writing: asked first; Keep Exporting keeps the app open.
+        // Save and Export, Resize, a collage, a panorama or Compress Videos still writing: asked first.
         if let exports, exports.isWriting {
-            guard MacExportQuit.confirms() else { return .terminateCancel }
+            guard MacExportQuit.confirms(isVideo: exports.isOnlyCompressing) else { return .terminateCancel }
             // Its half-written file goes first, then Quit is asked again: the
             // questions below still get their turn.
             Task { @MainActor in

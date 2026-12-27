@@ -217,6 +217,19 @@ import UniformTypeIdentifiers
         #expect(!exports.isWriting)
     }
 
+    /// Compress Videos, a collage and a panorama have their own page and no
+    /// row in Activity: Quit asks about them too.
+    @MainActor @Test func quitWaitsForAPagesOwnWork() async {
+        let exports = MacExportActivity()
+        let work = Task { while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(5)) } }
+        exports.hold(isVideo: true, stop: { work.cancel() }, until: { await work.value })
+        #expect(exports.isWriting && exports.isOnlyCompressing && exports.runs.isEmpty)
+        exports.hold(stop: {}, until: {})
+        #expect(!exports.isOnlyCompressing)
+        await exports.stopAll()
+        #expect(work.isCancelled && !exports.isWriting)
+    }
+
     /// A run that never answers does not hold the quit for good.
     @MainActor @Test func quitDoesNotWaitForever() async {
         let exports = MacExportActivity()

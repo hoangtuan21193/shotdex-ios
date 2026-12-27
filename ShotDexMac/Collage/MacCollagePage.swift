@@ -892,11 +892,13 @@ private struct MacCollageExportSheet: View {
                         await dependencies.access.runPaid(.collageSave, present: { unlockRequest = $0 }) {
                             // The sheet went while the purchase was read: nothing starts.
                             guard !Task.isCancelled else { return }
-                            exportTask = Task {
+                            let export = Task {
                                 let wrote = await model.export(options, folder: folder)
                                 exportTask = nil
                                 if wrote { dismiss() }
                             }
+                            exportTask = export
+                            dependencies.exports.hold(stop: { export.cancel() }, until: { await export.value })
                         }
                     }
                 }

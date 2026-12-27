@@ -1,0 +1,18 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexDemoLibrary", "-ShotDexSection", "videoCompressRun"]},
+  {"action": "waitFor", "label": "videoCompress.stop", "seconds": 25},
+  {"action": "wait", "seconds": 1},
+  {"action": "key", "text": "q", "modifiers": "cmd"},
+  {"action": "wait", "seconds": 1},
+  {"action": "screenshot", "name": "01-asks"},
+  {"action": "click", "label": "Keep Going", "type": "button"},
+  {"action": "wait", "seconds": 2},
+  {"action": "waitFor", "label": "videoCompress.stop", "seconds": 5},
+  {"action": "screenshot", "name": "02-kept"},
+  {"action": "key", "text": "q", "modifiers": "cmd"},
+  {"action": "wait", "seconds": 1},
+  {"action": "click", "label": "Stop and Quit", "type": "button"},
+  {"action": "wait", "seconds": 3}
+ ]
+}

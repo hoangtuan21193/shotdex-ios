@@ -83,6 +83,12 @@ struct MacVideoCompressPage: View {
         .navigationSubtitle(VideoCompressionCopy.bytes(batch.sourceBytes))
         .toolbar { toolbar }
         .onExitCommand { if batch.phase != .running { close() } }
+        // Quit asks while it compresses (FS-18.01 §5b).
+        .onChange(of: batch.phase, initial: true) { _, phase in
+            guard phase == .running else { return }
+            let batch = batch
+            dependencies.exports.hold(isVideo: true, stop: { batch.stop() }, until: { await batch.waitUntilFinished() })
+        }
         .task {
             // Not in `init`: a view's init runs inside its parent's update,
             // and writing observed state there loops the graph.

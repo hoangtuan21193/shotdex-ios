@@ -51,8 +51,31 @@ final class MacExportActivity {
     /// A Resize run is still writing or removing.
     var isResizing: Bool { runs.contains { $0.isResize && !$0.failed && !$0.finished } }
 
-    /// Save and Export or Resize has a file under way: Quit asks (FS-18.03 §4).
-    var isWriting: Bool { runs.contains { !$0.failed && !$0.finished } }
+    /// A file is under way, a run's or a page's own: Quit asks (FS-18.01 §5b).
+    var isWriting: Bool { isRunWriting || !holds.isEmpty }
+    private var isRunWriting: Bool { runs.contains { !$0.failed && !$0.finished } }
+
+    /// Only Compress Videos is at work: Quit's words are about videos.
+    var isOnlyCompressing: Bool { !isRunWriting && !holds.isEmpty && holds.values.allSatisfy(\.isVideo) }
+
+    private struct Hold {
+        var isVideo: Bool
+        var stop: () -> Void
+    }
+
+    /// Work its own page shows (Compress Videos, a collage, a panorama): Quit
+    /// asks about it, Activity has no row for it.
+    private var holds: [UUID: Hold] = [:]
+
+    /// Holds Quit until `isOver` returns.
+    func hold(isVideo: Bool = false, stop: @escaping () -> Void, until isOver: @escaping @MainActor () async -> Void) {
+        let id = UUID()
+        holds[id] = Hold(isVideo: isVideo, stop: stop)
+        Task {
+            await isOver()
+            holds[id] = nil
+        }
+    }
 
     /// How each run under way is stopped, by run.
     @ObservationIgnored private var stops: [UUID: () -> Void] = [:]
@@ -62,9 +85,11 @@ final class MacExportActivity {
     func stopAll(limit: Duration = .seconds(10)) async {
         let deadline = ContinuousClock.now + limit
         for run in runs { stops[run.id]?() }
+        for hold in holds.values { hold.stop() }
         while isWriting, ContinuousClock.now < deadline { try? await Task.sleep(for: .milliseconds(50)) }
         // Timed out: they no longer hold the quit.
         runs.removeAll { !$0.failed && !$0.finished }
+        holds.removeAll()
     }
 
     /// Runs one Save and Export. False when one is still writing.
@@ -128,16 +153,23 @@ final class MacExportActivity {
     }
 }
 
-/// ⌘Q while a photo is being written.
+/// ⌘Q while a photo or a video is being written.
 @MainActor
 enum MacExportQuit {
     /// True: Stop and Quit.
-    static func confirms() -> Bool {
+    static func confirms(isVideo: Bool) -> Bool {
         let alert = NSAlert()
-        alert.messageText = String(localized: "Photos are still being saved", comment: "Mac quit: Save and Export or Resize is writing")
-        alert.informativeText = String(localized: "Quit now and the photo being written is not saved. Copies already saved stay. Keep Exporting to let it finish.",
-                                       comment: "Mac quit: what quitting does to Save and Export or Resize")
-        alert.addButton(withTitle: String(localized: "Keep Exporting", comment: "Mac quit: don't quit"))
+        if isVideo {
+            alert.messageText = String(localized: "Videos are still being compressed", comment: "Mac quit: Compress Videos is running")
+            alert.informativeText = String(localized: "Quit now and the video being compressed is not saved. Videos already compressed stay saved.",
+                                           comment: "Mac quit: what quitting does to Compress Videos")
+            alert.addButton(withTitle: String(localized: "Keep Going", comment: "Compress Videos: dismiss the Stop confirmation"))
+        } else {
+            alert.messageText = String(localized: "Photos are still being saved", comment: "Mac quit: Save and Export, Resize, a collage or a panorama is being written")
+            alert.informativeText = String(localized: "Quit now and the photo being written is not saved. Copies already saved stay. Keep Exporting to let it finish.",
+                                           comment: "Mac quit: what quitting does to the photo being written")
+            alert.addButton(withTitle: String(localized: "Keep Exporting", comment: "Mac quit: don't quit"))
+        }
         alert.addButton(withTitle: String(localized: "Stop and Quit", comment: "Mac quit: stop the export and quit"))
         return alert.runModal() == .alertSecondButtonReturn
     }

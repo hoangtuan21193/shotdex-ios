@@ -127,7 +127,9 @@ sổ riêng là tuỳ chọn.
 
 - ⌘Q khi Save and Export hoặc Resize **đang ghi** hỏi "Photos are still being saved": **Keep Exporting** (mặc định) ở
   lại · **Stop and Quit** dừng, chờ file đang ghi dọn xong rồi thoát. File đã ghi xong thì giữ, file dở bị xoá.
-  Compress Videos chưa có câu hỏi này.
+  Collage và Panorama đang ghi cũng hỏi câu này.
+- Compress Videos **đang nén** hỏi "Videos are still being compressed": **Keep Going** (mặc định) · **Stop and Quit**. Video
+  đã nén xong thì giữ (AC-303).
 - Markup còn lớp chưa lưu, upload và Find Common Photos đang chạy vẫn hỏi như trước.
 
 ## 6. Toàn màn hình

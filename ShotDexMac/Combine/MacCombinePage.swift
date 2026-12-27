@@ -46,6 +46,7 @@ final class MacCombineSession: Identifiable {
     /// The stitched file when it could not be moved where Save To says:
     /// Try Again moves it again instead of stitching it again.
     private(set) var unplaced: URL?
+    @ObservationIgnored private var placeTask: Task<Void, Never>?
     private let photoLibrary: PhotoLibraryService
     private let firstFrame: PhotoEditOrigin?
 
@@ -87,7 +88,7 @@ final class MacCombineSession: Identifiable {
         let photoLibrary = photoLibrary
         saveError = nil
         unplaced = nil
-        Task {
+        placeTask = Task {
             do {
                 if destination == .sameFolder, case .asset = first {
                     _ = try await photoLibrary.saveImageFile(at: composed, filename: name)
@@ -137,6 +138,14 @@ final class MacCombineSession: Identifiable {
 
     /// The page goes from under it (another place in the sidebar): the
     /// alignment and a save under way stop, no file is left behind.
+    /// Until a save has ended: stitched and put where Save To says, stopped or failed.
+    func waitUntilSaved() async {
+        while model.isSaving { try? await Task.sleep(for: .milliseconds(50)) }
+        // The page hands the stitched file to `place` on its next update.
+        try? await Task.sleep(for: .milliseconds(200))
+        await placeTask?.value
+    }
+
     func stop() {
         model.stopLoading()
         model.cancelSave()
@@ -276,6 +285,8 @@ struct MacCombinePage: View {
                             // The page went while the purchase was read: nothing starts.
                             guard !Task.isCancelled else { return }
                             model.save()
+                            let session = session
+                            dependencies.exports.hold(stop: { model.cancelSave() }, until: { await session.waitUntilSaved() })
                         }
                     }
                 }
