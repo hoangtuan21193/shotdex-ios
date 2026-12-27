@@ -59,15 +59,15 @@ một cái mới.
   danh sách. Xoá dòng không bao giờ đụng ảnh trong thư viện.
 - **Không có Video Projects** (2026-12-27, [intent](../../_intents/2026-12-26-library-focus.md)): app không dựng video,
   nên iPhone, iPad và Duo không còn lối nào vào Video Studio hay Quick Video — không ở Utilities, sidebar, menu bar,
-  menu chọn ảnh, album, ảnh server hay trình xem. Không có hàng thay thế. Project video đã lưu còn nằm trong bảng
-  (bản nâng cấp database sau này mới xoá) nhưng không danh sách nào hiện nó. Cửa sổ iPad lưu ở hàng Video Projects
+  menu chọn ảnh, album, ảnh server hay trình xem. Không có hàng thay thế. Project video đã lưu, cả nháp, bị xoá khi app mở
+  lần đầu sau khi cập nhật (migration `v71-dropVideoCreations`); video đã xuất ở Photos còn nguyên. Cửa sổ iPad lưu ở hàng Video Projects
   mở lại ở màn đầu của tab: All Photos, hoặc trang Utilities.
 
 ## 6. Bảng riêng cho Creations
 
 Mỗi dòng giữ: id · loại · id ảnh đã xuất (rỗng khi người dùng xoá ảnh đó) · ngày tạo · ngày sửa · **ngày xuất**
-(rỗng = nháp video cũ, chưa xuất lần nào) · **công thức dạng
-JSON**; có chỉ mục theo ngày sửa. Id ảnh đã xuất rỗng không có nghĩa là nháp.
+· **công thức dạng
+JSON**; có chỉ mục theo ngày sửa.
 
 Bảng riêng vì hai lý do:
 
@@ -111,5 +111,5 @@ Chỉ phủ §5 (Creations); các phần khác **chưa viết**, xem [README —
 | # | Khi có | Khi làm | Thì | Chứng minh |
 |---|---|---|---|---|
 | AC-1 | iPhone, iPad, Duo | mở Utilities, sidebar, menu bar, menu chọn ảnh, ⋯ của album, ảnh server, trình xem một video | không có Video Projects, Create Video, Make Video, New Video Project, Video Studio hay nút Edit của video; Trim và Compress Videos còn đó | `CommandCatalogTests`, `ServerEditMenuTests`, `ShellLayoutTests` + ảnh: iPhone 17 (Utilities, menu chọn ảnh, ⋯ smart album, ảnh server, trình xem video), iPad 13 ngang (Utilities, sidebar, menu chọn ảnh, menu bar File/Go/Window), Duo ngoài (Utilities, menu chọn ảnh), 2026-12-27; Duo trong và iOS trước 26: chưa |
-| AC-2 | bảng có cả collage và project video | mở Collages | chỉ collage hiện, chạm thì mở công cụ Collage; dòng video vẫn còn trong bảng | `CreationStoreTests.aStoredVideoRowStaysOutOfCollages` + iPhone 17 với 29 project video cũ và 1 collage: chỉ collage hiện và mở lại được (2026-12-27) |
+| AC-2 | database cũ có cả collage và project video | mở app | mọi project video, cả nháp, bị xoá; collage và mọi bảng khác giữ nguyên từng byte; video đã xuất ở Photos còn nguyên | `RetiredVideosMigrationTests` + database thật: iPhone 17 (29 project video, 1 collage → 1 collage), iPad 13 (9 → 0), so từng dòng mọi bảng trước và sau (2026-12-27) |
 | AC-3 | cửa sổ iPad lưu ở hàng Video Projects | mở lại app | về All Photos, hoặc trang Utilities nếu tab là Utilities | `ShellLayoutTests.aWindowSavedOnVideoProjectsFallsBack`; mở lại thật từ một bản cũ: chưa |

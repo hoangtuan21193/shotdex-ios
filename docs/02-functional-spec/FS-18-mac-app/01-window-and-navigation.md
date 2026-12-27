@@ -118,7 +118,8 @@ sổ riêng là tuỳ chọn.
 
 - Mac không còn lối nào vào trình sửa ảnh, Video Studio, New Video Project hay Video Projects: không dòng menu, phím, hàng
   sidebar, nút hay cửa sổ nào ([intent](../../_intents/2026-12-26-library-focus.md)). Return trong Viewer không làm gì.
-- Ảnh đã sửa vẫn hiện, xuất và Revert như cũ; hàng video project đã lưu trong thư viện để nguyên.
+- Ảnh đã sửa vẫn hiện, xuất và Revert như cũ; project video đã lưu bị xoá
+  khi app mở lần đầu sau khi cập nhật ([FS-06.01b §5](../FS-06-collections/01b-album-management-and-creations.md#5-creations)).
 - Mã và tài liệu của hai phần trên Mac đã xoá 2026-12-27 (`ShotDexMac/Editor`, `ShotDexMac/VideoStudio`, trang Video
   Projects); bản cũ ở tag `before-library-focus-delete`.
 

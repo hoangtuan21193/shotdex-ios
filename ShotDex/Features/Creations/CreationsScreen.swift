@@ -12,9 +12,6 @@ struct CreationsDestination: Hashable {}
 /// way to look at it. It is the only way back to the *recipe*: which photos
 /// went in and where the caption sat. Without it a collage you want to change
 /// by one photo is a collage you make again from the start.
-///
-/// Video projects saved by an older version are not listed: nothing opens
-/// them any more.
 struct CreationsScreen: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(PhotoLibraryService.self) private var photoLibrary

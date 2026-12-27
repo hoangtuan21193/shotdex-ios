@@ -30,47 +30,11 @@ import Testing
         let creation = try Creation.collage(recipe: recipe, assetId: "OUT")
         #expect(creation.collageRecipe == recipe)
         #expect(creation.kind == .collage)
-        #expect(creation.videoRecipe == nil, "a collage row must not decode as a video")
-    }
-
-    @Test func aVideoRecipeSurvivesEncodingAndComesBackIdentical() throws {
-        var recipe = VideoProjectRecipe(clips: [
-            VideoClip(assetID: "A", kind: .photo),
-            VideoClip(assetID: "B", kind: .video),
-        ])
-        recipe.clips[1].trimStart = 1.5
-        recipe.clips[1].speed = 2
-        recipe.syncTransitionsWithClips()
-        recipe.transitions[0] = .defaultCrossfade
-        recipe.musicTracks = [MusicTrack(source: .bundled(id: "calm"))]
-        recipe.aspect = .r9x16
-
-        let creation = try Creation.video(recipe: recipe, assetId: "OUT")
-        #expect(creation.videoRecipe == recipe)
-        #expect(creation.collageRecipe == nil)
-    }
-
-    /// The clip ids have to come back unchanged, because `load()` keys the
-    /// resolved sources by them — a reopened video with new ids would show an
-    /// empty timeline.
-    @Test func clipIdentitySurvivesTheRoundTrip() throws {
-        let recipe = VideoProjectRecipe(clips: [VideoClip(assetID: "A", kind: .video)])
-        let creation = try Creation.video(recipe: recipe, assetId: nil)
-        #expect(creation.videoRecipe?.clips.first?.id == recipe.clips[0].id)
     }
 
     @Test func sourceAssetIdsComeFromTheRecipeInOrder() throws {
         let collage = try Creation.collage(recipe: sampleCollage(), assetId: nil)
         #expect(collage.sourceAssetIds == ["A", "B"])
-
-        let video = try Creation.video(
-            recipe: VideoProjectRecipe(clips: [
-                VideoClip(assetID: "X", kind: .photo),
-                VideoClip(assetID: "Y", kind: .video),
-            ]),
-            assetId: nil
-        )
-        #expect(video.sourceAssetIds == ["X", "Y"])
     }
 
     /// An empty slot contributes no source. Reopening then asks for two
@@ -117,9 +81,9 @@ import Testing
             Creation(kind: .collage, assetId: nil, createdAt: 100, updatedAt: 100, recipeJSON: "{}")
         )
         try store.upsert(
-            Creation(kind: .video, assetId: nil, createdAt: 50, updatedAt: 300, recipeJSON: "{}")
+            Creation(kind: .collage, assetId: nil, createdAt: 50, updatedAt: 300, recipeJSON: "{}")
         )
-        #expect(try store.fetchAllOrdered().map(\.kind) == [.video, .collage])
+        #expect(try store.fetchAllOrdered().map(\.updatedAt) == [300, 100])
     }
 
     /// Re-exporting an edit is the same creation with a new output, so the row
@@ -172,60 +136,5 @@ import Testing
         #expect(all.first(where: { $0.id == kept.id })?.assetId == "STILL-HERE")
         #expect(all.first(where: { $0.id == gone.id })?.assetId == nil)
         #expect(all.first(where: { $0.id == gone.id })?.collageRecipe == sampleCollage())
-    }
-
-    /// FS-06.01b §5: the Collages list and its count skip a stored video row,
-    /// and the row itself is left alone.
-    @Test func aStoredVideoRowStaysOutOfCollages() throws {
-        let store = try makeStore()
-        try store.upsert(Creation(kind: .video, assetId: nil, createdAt: 50, updatedAt: 300, recipeJSON: "{}"))
-        try store.upsert(Creation(kind: .collage, assetId: nil, createdAt: 10, updatedAt: 100, recipeJSON: "{}"))
-        #expect(try store.fetchOrdered(kind: .collage).map(\.kind) == [.collage])
-        #expect(try store.count(kind: .collage) == 1)
-        #expect(try store.count() == 2)
-    }
-}
-
-/// FS-12.18 §4: how the store keeps drafts and exported projects.
-@Suite @MainActor struct VideoProjectsListTests {
-    private func row(_ id: String, updatedAt: Int, exportedAt: Int?, clips: Int = 2) throws -> Creation {
-        try Creation.video(
-            recipe: VideoProjectRecipe(clips: VideoStudioModelFixture.photoClips(clips)),
-            assetId: exportedAt == nil ? nil : "video-\(id)",
-            id: id, createdAt: 1, now: updatedAt, exportedAt: exportedAt
-        )
-    }
-
-    /// FS-12.18 AC-6: drafts and exports in one list, most recently edited
-    /// first, each telling which it is.
-    @Test func videoProjectsListsDraftsAndExportsNewestFirst() throws {
-        let store = CreationStore(database: try AppDatabase.makeEmpty())
-        try store.upsert(row("exported-old", updatedAt: 100, exportedAt: 100))
-        try store.saveDraft(row("draft", updatedAt: 300, exportedAt: nil, clips: 5))
-        try store.upsert(row("exported-new", updatedAt: 200, exportedAt: 150))
-
-        let rows = try store.fetchOrdered(kind: .video)
-        #expect(rows.map(\.id) == ["draft", "exported-new", "exported-old"])
-        #expect(rows.map(\.isDraft) == [true, false, false])
-        #expect(try store.count(kind: .video) == 3)
-    }
-}
-
-/// FS-12.18 §4: deleting a draft removes the row and nothing else.
-@Suite @MainActor struct VideoDraftDeleteTests {
-    /// FS-12.18 AC-7: Delete Draft takes the draft's row away; the exported
-    /// project next to it stays, and the store has no way to reach the
-    /// library — the row is all there is to delete.
-    @Test func deleteDraftRemovesOnlyTheRow() throws {
-        let store = CreationStore(database: try AppDatabase.makeEmpty())
-        let clips = VideoStudioModelFixture.photoClips(5)
-        try store.saveDraft(try Creation.video(recipe: VideoProjectRecipe(clips: clips), assetId: nil, id: "draft"))
-        try store.upsert(try Creation.video(
-            recipe: VideoProjectRecipe(clips: clips), assetId: "video", id: "exported", exportedAt: 10
-        ))
-
-        try store.delete(id: "draft")
-
-        #expect(try store.fetchOrdered(kind: .video).map(\.id) == ["exported"])
     }
 }
