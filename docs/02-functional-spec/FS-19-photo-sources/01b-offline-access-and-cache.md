@@ -29,7 +29,7 @@ file chỉ có trên cloud không bị tải ngầm; preview có chỗ và có t
   **Remove Source…**. Tiêu đề lưới: "55,267 photos · 1,204 videos · 26,107 offline".
 - Ảnh offline: lọc, tìm, thống kê, chấm sao, cờ, keyword **được**; thay đổi metadata để lại dấu chờ cho bản offline
   ([02 §7](02-identity-and-sidecars.md)). Mở ảnh: preview đã cache. **Edit, Export, Share, kéo ra ngoài: mờ**, kèm câu
-  "Connect T7 RAW Archive to edit this photo." Ảnh còn bản sao online ở nguồn khác thì mở bản đó, không mờ gì.
+  "Connect T7 RAW Archive to open the original." Ảnh còn bản sao online ở nguồn khác thì mở bản đó, không mờ gì.
 - Cắm lại: bookmark mở lại → Connected trong ≤ 5 giây sau khi ổ gắn; ghi sidecar của các ảnh có thay đổi chờ, theo
   **giá trị hiện hành** ([02 §7](02-identity-and-sidecars.md)); so kích thước + ngày sửa, chỉ đọc lại phần lệch.
 - **Ổ rút giữa lượt đọc đầu**: không hộp lỗi. Banner đổi thành "T7 RAW Archive was disconnected · 1,240 of 3,812 read".

@@ -27,7 +27,7 @@ struct MusicCreditsScreen: View {
                         Text("Creative Commons Attribution 4.0")
                     }
                 } footer: {
-                    Text("The songs in the Quick Video Music menu are used under this licence, converted from MP3 to AAC with no other change. A video made with one of them ends with its credit line.")
+                    Text("The songs that come with ShotDex are used under this licence, converted from MP3 to AAC with no other change.")
                 }
             }
             .listStyle(.insetGrouped)

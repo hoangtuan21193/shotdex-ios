@@ -257,7 +257,7 @@ private struct CreationCard: View {
         .task(id: creation.assetId) { await loadThumbnail() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
-        .accessibilityHint(Text("Opens in the editor", comment: "VoiceOver hint on a row in the Creations list"))
+        .accessibilityHint(Text("Opens the collage", comment: "VoiceOver hint on a row in the Collages list"))
         .accessibilityAddTraits(.isButton)
     }
 

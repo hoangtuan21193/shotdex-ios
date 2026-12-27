@@ -1465,7 +1465,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ShotDex/Info.plist;
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ShotDex reads your photos' camera, lens and exposure metadata to build your statistics, and saves the edits, favourites, albums and videos you make back to your library. Your photos stay on this device; only a rounded location goes to Apple's map service, to name the place a shot was taken.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ShotDex reads your photos' camera, lens and exposure metadata to build your statistics, and saves the changes, favourites, albums and copies you make back to your library. Your photos stay on this device; only a rounded location goes to Apple's map service, to name the place a shot was taken.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -1500,7 +1500,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ShotDex/Info.plist;
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ShotDex reads your photos' camera, lens and exposure metadata to build your statistics, and saves the edits, favourites, albums and videos you make back to your library. Your photos stay on this device; only a rounded location goes to Apple's map service, to name the place a shot was taken.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ShotDex reads your photos' camera, lens and exposure metadata to build your statistics, and saves the changes, favourites, albums and copies you make back to your library. Your photos stay on this device; only a rounded location goes to Apple's map service, to name the place a shot was taken.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -1839,7 +1839,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = ShotDex;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "ShotDex looks for file servers on your network, such as a NAS or a computer, and connects to the ones you add to upload and download your photos.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ShotDex reads your photos' camera, lens and exposure metadata to build your statistics, and saves the edits, favorites, albums and videos you make back to your library. Your photos stay on this Mac; only a rounded location goes to Apple's map service, to name the place a shot was taken.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ShotDex reads your photos' camera, lens and exposure metadata to build your statistics, and saves the changes, favorites, albums and copies you make back to your library. Your photos stay on this Mac; only a rounded location goes to Apple's map service, to name the place a shot was taken.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -1874,7 +1874,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = ShotDex;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "ShotDex looks for file servers on your network, such as a NAS or a computer, and connects to the ones you add to upload and download your photos.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ShotDex reads your photos' camera, lens and exposure metadata to build your statistics, and saves the edits, favorites, albums and videos you make back to your library. Your photos stay on this Mac; only a rounded location goes to Apple's map service, to name the place a shot was taken.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ShotDex reads your photos' camera, lens and exposure metadata to build your statistics, and saves the changes, favorites, albums and copies you make back to your library. Your photos stay on this Mac; only a rounded location goes to Apple's map service, to name the place a shot was taken.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
