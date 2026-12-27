@@ -72,144 +72,12 @@ struct EditorHistoryAndSummaryTests {
         #expect(history.undoDepth == depth)
     }
 
-    @Test func maskSummaryListsSetSlidersAndCountsTheRest() {
-        var adjustments = PhotoAdjustments.zero
-        #expect(EditorAdjustmentSummary.text(for: adjustments) == nil)
-
-        adjustments.exposure = 0.8
-        adjustments.shadows = 0.12
-        #expect(
-            EditorAdjustmentSummary.text(for: adjustments) == "Exposure +0.80 · Shadows +12"
-        )
-
-        adjustments.highlights = -0.24
-        adjustments.vignette = 0.5
-        #expect(
-            EditorAdjustmentSummary.text(for: adjustments, limit: 2)
-                == "Exposure +0.80 · Highlights \u{2212}24 +2"
-        )
-    }
-
-    @Test func historyLabelsDescribeWhatTheStepChanged() {
-        let base = PhotoEditRecipe.identity
-
-        var slider = base
-        slider.adjustments.exposure = 0.8
-        #expect(
-            EditorAdjustmentSummary.describeChange(from: base, to: slider)
-                == "Exposure +0.80"
-        )
-
-        var filtered = base
-        filtered.filter = .vivid
-        #expect(
-            EditorAdjustmentSummary.describeChange(from: base, to: filtered)
-                == "Filter Vivid"
-        )
-
-        var cropped = base
-        cropped.crop.aspect = .fourThree
-        #expect(
-            EditorAdjustmentSummary.describeChange(from: base, to: cropped) == "Crop 4:3"
-        )
-
-        var straightened = base
-        straightened.crop.straightenDegrees = 2.5
-        #expect(
-            EditorAdjustmentSummary.describeChange(from: base, to: straightened)
-                == "Straighten +2.5°"
-        )
-
-        var withMask = base
-        withMask.masks = [
-            PhotoMask(name: "Subject 1", component: PhotoMaskComponent(kind: .subject))
-        ]
-        #expect(
-            EditorAdjustmentSummary.describeChange(from: base, to: withMask)
-                == "Added Subject 1"
-        )
-
-        var maskAdjusted = withMask
-        maskAdjusted.masks[0].adjustments.exposure = 0.8
-        #expect(
-            EditorAdjustmentSummary.describeChange(from: withMask, to: maskAdjusted)
-                == "Subject 1 · Exposure +0.80"
-        )
-
-        #expect(
-            EditorAdjustmentSummary.describeChange(from: maskAdjusted, to: base) == "Reset"
-        )
-    }
-
-    /// Underline (FS-03.17 §5 D13) is its own history step, not "Font".
-    @Test func underlineToggleIsItsOwnHistoryStep() {
-        var layer = PhotoOverlay.text()
-        layer.text = "Harbour"
-        var before = PhotoEditRecipe.identity
-        before.overlays = [layer]
-        var after = before
-        after.overlays[0].isUnderlined = true
-        let label = EditorAdjustmentSummary.describeChange(from: before, to: after)
-        #expect(label.hasSuffix("· Underline"))
-
-        var boldToo = after
-        boldToo.overlays[0].isBold = true
-        #expect(EditorAdjustmentSummary.describeChange(from: before, to: boldToo).hasSuffix("· Font"))
-    }
-
     @Test func histogramReportsClippingSeparatelyFromBins() {
         var histogram = PhotoHistogram(red: [], green: [], blue: [])
         #expect(!histogram.hasClippedHighlights)
         histogram.clippedHighlightFraction = 0.02
         #expect(histogram.hasClippedHighlights)
         #expect(!histogram.hasClippedShadows)
-    }
-
-    @Test func historyLabelsDescribeColorChanges() {
-        let base = PhotoEditRecipe.identity
-
-        var mixed = base
-        mixed.color.mixer.red.hue = 0.2
-        #expect(
-            EditorAdjustmentSummary.describeChange(from: base, to: mixed)
-                == "Mixer · Red Hue +20"
-        )
-
-        var pointed = base
-        pointed.color.points = [
-            PointColorAdjustment(referenceHue: 210, referenceSaturation: 0.7, referenceValue: 0.5)
-        ]
-        #expect(
-            EditorAdjustmentSummary.describeChange(from: base, to: pointed)
-                == "Added Point Color"
-        )
-        // Back to a recipe that still has *something* in it — dropping the last
-        // adjustment of all is a "Reset", which is a different label on purpose.
-        var keptSomething = base
-        keptSomething.adjustments.exposure = 0.3
-        var pointedOnTop = keptSomething
-        pointedOnTop.color.points = pointed.color.points
-        #expect(
-            EditorAdjustmentSummary.describeChange(from: pointedOnTop, to: keptSomething)
-                == "Removed Point Color"
-        )
-
-        var graded = base
-        graded.color.grading.shadows.hue = 220
-        graded.color.grading.shadows.saturation = 0.4
-        #expect(
-            EditorAdjustmentSummary.describeChange(from: base, to: graded)
-                == "Grading · Shadows"
-        )
-
-        var blended = graded
-        blended.color.grading.blending = 0.65
-        #expect(
-            EditorAdjustmentSummary.describeChange(from: graded, to: blended)
-                == "Grading · Blending 65"
-        )
-
-        #expect(EditorAdjustmentSummary.describeChange(from: mixed, to: base) == "Reset")
     }
 
     @Test func undoRestoresTheColorRecipe() {
@@ -241,9 +109,5 @@ struct EditorHistoryAndSummaryTests {
         history.record(before)
         history.discardLast(matching: painted)
         #expect(history.undo(current: painted) == before)
-    }
-
-    private func bins(populated: Range<Int>, count: Int) -> [Double] {
-        (0..<count).map { populated.contains($0) ? 0.8 : 0 }
     }
 }

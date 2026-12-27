@@ -35,13 +35,32 @@ struct PhotoRotationAndFinderDragTests {
         #expect(abs(once.crop.rect.width - 0.3) < 1e-9 && abs(once.crop.rect.height - 0.5) < 1e-9)
     }
 
-    /// The grid's Rotate and the editor's Rotate Left / Right are one turn.
-    @Test func editorAndGridTurnAgree() {
+    /// Four turns of a crop frame, or one each way, bring it back.
+    @Test func quarterTurnsComeBackRound() {
+        let rect = NormalizedRect(x: 0.1, y: 0.2, width: 0.3, height: 0.5)
+        var turned = rect
+        for _ in 0..<4 { turned = PhotoRotation.turned(turned, clockwise: true) }
+        #expect(abs(turned.x - rect.x) < 1e-9 && abs(turned.y - rect.y) < 1e-9)
+        let back = PhotoRotation.turned(PhotoRotation.turned(rect, clockwise: true), clockwise: false)
+        #expect(abs(back.x - rect.x) < 1e-9 && abs(back.width - rect.width) < 1e-9)
+    }
+
+    /// A turn swaps the crop's named ratio for its other side.
+    @Test func swappedAspectsPairUp() {
+        for aspect in CropAspect.allCases {
+            guard let swapped = aspect.swapped else { continue }
+            #expect(swapped.swapped == aspect)
+            #expect(abs((aspect.ratio ?? 0) * (swapped.ratio ?? 0) - 1) < 1e-9)
+        }
+    }
+
+    /// A turn keeps the edit's look and turns its frame.
+    @Test func aTurnKeepsTheLook() {
         var recipe = PhotoEditRecipe.identity
         recipe.adjustments.exposure = 0.65
         let grid = PhotoRotation.rotated(recipe, .clockwise)
         #expect(grid.adjustments.exposure == 0.65)
-        #expect(grid.crop.rect == CropFrameEditing.turned(recipe.crop.rect, clockwise: true))
+        #expect(grid.crop.rect == PhotoRotation.turned(recipe.crop.rect, clockwise: true))
     }
 
     /// Photos-only photos are a PhotoKit edit, anything with a file (or no copy) a recipe,

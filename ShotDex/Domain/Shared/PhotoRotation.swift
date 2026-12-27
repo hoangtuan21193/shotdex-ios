@@ -72,17 +72,23 @@ enum PhotoRotation {
     }
 
     /// The recipe a quarter turn the given way: the turn count, the crop frame
-    /// and its ratio, and every layer turned with the photo — exactly the Mac
-    /// editor's Rotate Left / Right, so a turn there and one from the grid agree.
+    /// and its ratio, and every layer turned with the photo.
     static func rotated(_ recipe: PhotoEditRecipe, _ direction: PhotoRotationDirection) -> PhotoEditRecipe {
         var recipe = recipe
         // The renderer turns, then mirrors: on a mirrored photo the turn runs the other way.
         let addsTurn = direction.isClockwise != recipe.crop.flippedHorizontally
         recipe.crop.quarterTurns = (recipe.crop.quarterTurns + (addsTurn ? 1 : 3)) % 4
-        recipe.crop.rect = CropFrameEditing.turned(recipe.crop.rect, clockwise: direction.isClockwise)
+        recipe.crop.rect = turned(recipe.crop.rect, clockwise: direction.isClockwise)
         if let swapped = recipe.crop.aspect.swapped { recipe.crop.aspect = swapped }
         recipe.overlays = recipe.overlays.map { turned($0, clockwise: direction.isClockwise) }
         return recipe
+    }
+
+    /// A crop frame turned with the photo a quarter turn, y down.
+    static func turned(_ rect: NormalizedRect, clockwise: Bool) -> NormalizedRect {
+        clockwise
+            ? NormalizedRect(x: 1 - (rect.y + rect.height), y: rect.x, width: rect.height, height: rect.width)
+            : NormalizedRect(x: rect.y, y: 1 - (rect.x + rect.width), width: rect.height, height: rect.width)
     }
 
     /// A layer turned with the photo under it. Layers are placed on the cropped

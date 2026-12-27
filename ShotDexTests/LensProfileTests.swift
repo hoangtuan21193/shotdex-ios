@@ -6,7 +6,15 @@ import Testing
 
 /// FS-03.11 AC-14 and AC-15 — Lensfun lens profiles for JPEG.
 struct LensProfileTests {
-    private let matcher = LensProfileMatcher()
+    /// FS-03.16b AC-b6. Settings › Acknowledgements credits the table, with
+    /// its licence, for as long as it ships.
+    @Test func theTableIsCreditedInSettings() throws {
+        let repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let settings = try String(
+            contentsOf: repository.appendingPathComponent("ShotDex/Features/Settings/SettingsScreen.swift"), encoding: .utf8
+        )
+        #expect(settings.contains("Lensfun") && settings.contains("CC-BY-SA 3.0"))
+    }
 
     @Test func theTableIsEmbedded() {
         #expect(LensProfileLibrary.shared.lenses.count > 1000)
@@ -79,51 +87,6 @@ struct LensProfileTests {
         #expect(decoded.adjustments.lensDistortionScale == 1.5 && decoded.adjustments.lensChromaticAberrationScale == 2)
     }
 
-    @Test func specIsReadTheWayEveryMakerWritesIt() {
-        #expect(LensSpec.parse("16.0-35.0 mm f/4.0") == LensSpec(minFocal: 16, maxFocal: 35, aperture: 4))
-        #expect(LensSpec.parse("EF24-70mm f/2.8L II USM") == LensSpec(minFocal: 24, maxFocal: 70, aperture: 2.8))
-        #expect(LensSpec.parse("Nikon AF-S Nikkor 16-35mm f/4G ED VR") == LensSpec(minFocal: 16, maxFocal: 35, aperture: 4))
-        #expect(LensSpec.parse("XF35mmF1.4 R")?.minFocal == 35)
-        #expect(LensSpec.parse("Summilux-M 1:1.4/50 ASPH.") == nil)
-    }
-
-    /// AC-14. The lenses actually in the simulator library: Nikon writes
-    /// only the focal range and aperture, the match finds the F-mount lens.
-    @Test func nikonGenericExifFindsTheRightLens() throws {
-        let wide = try #require(matcher.match(LensQuery(
-            cameraMake: "NIKON CORPORATION", cameraModel: "NIKON D800E",
-            lensModel: "16.0-35.0 mm f/4.0",
-            spec: LensSpec(minFocal: 16, maxFocal: 35, aperture: 4),
-            focal: 16, focal35: 16
-        )))
-        #expect(wide.lens.model == "Nikon AF-S Nikkor 16-35mm f/4G ED VR")
-        #expect(wide.cameraCropFactor == 1)
-
-        let zoom = try #require(matcher.match(LensQuery(
-            cameraMake: "NIKON CORPORATION", cameraModel: "NIKON D800E",
-            lensModel: "24.0-120.0 mm f/4.0",
-            spec: LensSpec(minFocal: 24, maxFocal: 120, aperture: 4),
-            focal: 24, focal35: 24
-        )))
-        #expect(zoom.lens.mounts.contains("Nikon F AF"), "not the Z-mount lens: \(zoom.lens.model)")
-        #expect(zoom.lens.model.contains("24-120mm f/4"))
-    }
-
-    @Test func canonNameTokensPickTheMarkII() throws {
-        let match = try #require(matcher.match(LensQuery(
-            cameraMake: "Canon", cameraModel: "Canon EOS 5D Mark III",
-            lensModel: "EF24-70mm f/2.8L II USM"
-        )))
-        #expect(match.lens.model == "Canon EF 24-70mm f/2.8L II USM")
-    }
-
-    /// AC-15 at the matcher: a body with no lens data gives no match, so the
-    /// panel can say so instead of guessing.
-    @Test func noLensDataMeansNoMatch() {
-        #expect(matcher.match(LensQuery(cameraMake: "NIKON CORPORATION", cameraModel: "NIKON D90", focal: 26)) == nil)
-        #expect(matcher.match(LensQuery(cameraMake: "Leica", lensModel: "Summilux-M 1:1.4/50 ASPH.")) == nil)
-    }
-
     @Test func distortionInterpolatesBetweenCalibratedFocals() throws {
         let lens = try #require(LensProfileLibrary.shared.lenses.first { $0.model == "Nikon AF-S Nikkor 16-35mm f/4G ED VR" })
         #expect(LensProfileLibrary.shared.lens(id: lens.id) == lens)
@@ -189,31 +152,6 @@ struct LensProfileTests {
         let expected = halfDiagonal / calibrationDiagonal
         #expect(abs(mixed - expected) < 0.01)
         #expect(abs(mixed - 1125) > 50, "not simply half the 4:3 short side")
-    }
-
-    /// FS-03.16a AC-a10. A lens calibrated full frame fits an APS-C body; a
-    /// row calibrated on APS-C (crop 1.53) is not matched on a full-frame
-    /// body, whose corners it never measured.
-    @Test func smallerSensorCalibrationIsNotAutoMatched() throws {
-        let table = """
-        {"cameras":[
-          {"maker":"Sony","aliases":["ILCE-7M4"],"mount":"Sony E","cropFactor":1.0},
-          {"maker":"Sony","aliases":["ILCE-6400"],"mount":"Sony E","cropFactor":1.53}],
-         "lenses":[
-          {"maker":"Sony","model":"E 35mm f/1.8 OSS","aliases":["E 35mm f/1.8 OSS"],"mounts":["Sony E"],
-           "cropFactor":1.53,"distortion":[{"model":"poly3","focal":35,"k1":-0.01}]},
-          {"maker":"Sony","model":"FE 50mm f/1.8","aliases":["FE 50mm f/1.8"],"mounts":["Sony E"],
-           "cropFactor":1.0,"distortion":[{"model":"poly3","focal":50,"k1":-0.02}]}]}
-        """
-        let library = LensProfileLibrary(data: Data(table.utf8))
-        let matcher = LensProfileMatcher(library: library)
-        let apsLensOnFullFrame = LensQuery(cameraMake: "Sony", cameraModel: "ILCE-7M4", lensModel: "E 35mm F1.8 OSS")
-        #expect(matcher.match(apsLensOnFullFrame) == nil)
-        let apsLensOnAPS = LensQuery(cameraMake: "Sony", cameraModel: "ILCE-6400", lensModel: "E 35mm F1.8 OSS")
-        #expect(matcher.match(apsLensOnAPS)?.lens.model == "E 35mm f/1.8 OSS")
-        let fullFrameLensOnAPS = LensQuery(cameraMake: "Sony", cameraModel: "ILCE-6400", lensModel: "FE 50mm F1.8")
-        let match = try #require(matcher.match(fullFrameLensOnAPS))
-        #expect(match.lens.model == "FE 50mm f/1.8" && match.cameraCropFactor == 1.53)
     }
 
     @Test func calibrationAspectIsReadFromTheTable() throws {

@@ -86,7 +86,6 @@ enum EditorLayoutMetrics {
     // MARK: Multi-photo filmstrip
 
     static let filmstripThumbnailSide: CGFloat = 96
-    static let filmstripHeight: CGFloat = 124
     /// The floating command row inside the band: 34pt circular buttons, 37 tall,
     /// inset 11 from the band's top so the row sits level with the Dynamic Island.
     static let editorFloatingCommandRowHeight: CGFloat = 37
@@ -128,8 +127,6 @@ enum EditorLayoutMetrics {
     /// under the 44pt HIG tap minimum — so the panel fits more sliders per
     /// screenful. The track's pan area still spans the full row.
     static let sliderRowTotalHeight: CGFloat = 36
-    static let sliderLabelWidth: CGFloat = 78
-    static let sliderValueWidth: CGFloat = 44
     /// The pan has to travel this far before either the scroll view or a slider
     /// is declared the owner of the gesture. Deliberately below
     /// `UIPanGestureRecognizer`'s own ~10pt threshold: the slider must reject a
@@ -181,11 +178,6 @@ enum EditorLayoutMetrics {
         let tolerance = span * Double(sliderDetentDistance / trackWidth)
         return abs(value - detent) <= tolerance ? detent : value
     }
-
-    // MARK: Mask guides
-
-    /// Matches the Size slider in the mask popup.
-    static let brushSizeRange = 0.02...0.5
 
     // MARK: Zoom
 

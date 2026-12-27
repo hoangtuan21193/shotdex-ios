@@ -152,28 +152,7 @@ struct LensEmbeddedDataTests {
         #expect(abs(try #require(correction.vignetting).value(at: 1) - 100.0 / 80) < 1e-6)
     }
 
-    // MARK: Resolver and render
-
-    /// 16a AC-a13. A G9 RAW: distortion from the file, vignetting from
-    /// Lensfun where the file has none, CA from neither — its slider dims;
-    /// Apple's correction off.
-    @Test func panasonicDistortionFillsRestFromLensfun() throws {
-        let panasonic = try #require(EmbeddedLensDataReader.panasonic(Self.panasonicBlock))
-        var aspects: Set<LensCorrectionAspect> = []
-        if panasonic.hasDistortion { aspects.insert(.distortion) }
-        let resolution = LensCorrectionResolver.resolve(LensCorrectionInputs(
-            isRAW: true,
-            embeddedAspects: aspects,
-            embeddedLensName: "LUMIX G VARIO 12-60",
-            lensfunLens: LensCorrectionResolverTests.lens(distortion: true, vignetting: true, tca: false),
-            decoderSupportsLensCorrection: true
-        ))
-        #expect(resolution.choice.distortionSource == .embedded)
-        #expect(resolution.choice.vignettingSource == .lensfun)
-        #expect(resolution.choice.chromaticAberrationSource == .none)
-        #expect(!resolution.liveAspects.contains(.chromaticAberration))
-        #expect(!resolution.usesAppleBuiltIn)
-    }
+    // MARK: Render
 
     /// 16a AC-a1 in the render: an ARW whose source is the file's data
     /// corrects by the file's knots at 100, twice the displacement at 200.
@@ -225,22 +204,13 @@ struct LensEmbeddedDataTests {
         return [0xFF, 0xD8, 0xFF, 0xE1, UInt8(length >> 8), UInt8(length & 0xff)] + app1 + [0xFF, 0xD9]
     }
 
-    /// 16a AC-a15. A Sony JPEG the camera corrected is read as such, and
-    /// the resolver does not match a lens on its own.
-    @Test func sonyJPEGCorrectedInCameraSkipsAutoMatch() {
+    /// 16a AC-a15. A Sony JPEG the camera corrected is read as such.
+    @Test func sonyJPEGCorrectedInCameraIsRead() {
         #expect(EmbeddedLensDataReader.isCorrectedInCamera(bytes: Self.sonyJPEG(setting: 2)) == true)
-        let resolution = LensCorrectionResolver.resolve(LensCorrectionInputs(
-            isRAW: false, lensfunLens: LensCorrectionResolverTests.lens(), isJPEGCorrectedInCamera: true
-        ))
-        #expect(resolution.panel == .correctedInCamera && resolution.liveAspects.isEmpty)
     }
 
-    /// 16a AC-a16. The tag saying "not corrected" matches as usual.
-    @Test func uncorrectedTagMatchesAsUsual() {
+    /// 16a AC-a16. The tag saying "not corrected" is read as such.
+    @Test func uncorrectedTagIsRead() {
         #expect(EmbeddedLensDataReader.isCorrectedInCamera(bytes: Self.sonyJPEG(setting: 0)) == false)
-        let resolution = LensCorrectionResolver.resolve(LensCorrectionInputs(
-            isRAW: false, lensfunLens: LensCorrectionResolverTests.lens(), isJPEGCorrectedInCamera: false
-        ))
-        #expect(resolution.panel == .found(lensName: "Canon EF 24-70mm f/2.8L II USM"))
     }
 }

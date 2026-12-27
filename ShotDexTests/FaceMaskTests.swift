@@ -102,21 +102,6 @@ struct FaceMaskTests {
         #expect(value(mask, at: CGPoint(x: 0.5, y: 0.5)) < 0.01)
     }
 
-    /// AC-6. With no face found, the three face rows are greyed out and say
-    /// why; while the check is still running they stay live.
-    @Test func faceRowsAreGatedOnFaces() {
-        let faceOptions: [EditorNewMaskOption] = [.faceSkin, .eyes, .lips]
-        for option in faceOptions {
-            #expect(option.unavailableReason(hasDepth: true, hasFaces: false) != nil, "\(option)")
-            #expect(option.unavailableReason(hasDepth: true, hasFaces: true) == nil)
-            #expect(option.unavailableReason(hasDepth: true, hasFaces: nil) == nil)
-            #expect(option.componentKind.isFacePart)
-        }
-        for option in EditorNewMaskOption.allCases where !faceOptions.contains(option) {
-            #expect(option.unavailableReason(hasDepth: true, hasFaces: false) == nil, "\(option)")
-        }
-    }
-
     /// A face-part mask read back from a saved recipe still decodes.
     @Test func facePartKindsRoundTrip() throws {
         for kind in [PhotoMaskComponentKind.faceSkin, .eyes, .lips] {

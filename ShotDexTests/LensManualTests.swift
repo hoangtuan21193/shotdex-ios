@@ -210,17 +210,4 @@ struct LensManualTests {
         let farValue = Self.mean(of: PhotoRenderService.applyManualLensVignetting(far, to: input), in: probe)
         #expect(nearValue > farValue)
     }
-
-    /// E14. The row sits under MANUAL and says so to VoiceOver.
-    @Test func distortionRowNamesItsGroup() {
-        let groups = EditorAdjustmentCatalog.groups(isRAWSource: false, scope: .global)
-        let manual = groups.first { $0.id == .lensManual }
-        #expect(manual?.title == "Manual")
-        #expect(manual?.kinds.contains(.lensManualDistortion) == true)
-        #expect(EditorAdjustmentCatalog.shortTitle(of: .lensManualDistortion) == "Distortion")
-        #expect(EditorAdjustmentCatalog.accessibilityName(of: .lensManualDistortion) == "Distortion, Manual")
-        #expect(EditorAdjustmentCatalog.isBipolar(.lensManualDistortion))
-        #expect(EditorAdjustmentCatalog.accessibilityName(of: .lensManualVignetting) == "Vignetting, Manual")
-        #expect(EditorAdjustmentCatalog.parentKind(of: .lensManualVignettingMidpoint) == .lensManualVignetting)
-    }
 }

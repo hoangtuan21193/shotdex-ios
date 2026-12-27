@@ -4,33 +4,6 @@ import Testing
 @testable import ShotDexKit
 @testable import ShotDex
 
-/// FS-03.11 — the six things ShotDex is catching up with Lightroom on.
-struct EditorParityTests {
-
-    /// The word "AI" as a whole word, in any case.
-    private func mentionsAI(_ text: String) -> Bool {
-        text.range(of: #"(?i)\bAI\b"#, options: .regularExpression) != nil
-    }
-
-    /// AC-16. Noise reduction here is a tuned classic filter, not a model, and
-    /// the interface must not say otherwise: nothing a photographer reads next
-    /// to a noise slider may claim "AI".
-    @Test func noiseReductionNeverClaimsToBeAI() {
-        let groups = EditorAdjustmentCatalog.groups(isRAWSource: true, scope: .global, hasDepth: true)
-        let detailKinds = groups
-            .filter { $0.id == .detail || $0.id == .raw }
-            .flatMap(\.kinds)
-        #expect(!detailKinds.isEmpty)
-        for kind in detailKinds {
-            #expect(!mentionsAI(EditorAdjustmentCatalog.shortTitle(of: kind)), "short title of \(kind)")
-            #expect(!mentionsAI(kind.displayName), "display name of \(kind)")
-        }
-        for group in groups where group.id == .detail || group.id == .raw {
-            #expect(!mentionsAI(group.title))
-        }
-    }
-}
-
 /// FS-03.11 AC-13 — noise comes out before anything sharpens it.
 struct DetailPassOrderTests {
     @Test func noiseReductionRunsBeforeEverySharpeningPass() throws {
@@ -48,37 +21,13 @@ struct DetailPassOrderTests {
 /// FS-03.11 AC-12 — Luminance · Detail · Color, and Detail keeping texture;
 /// FS-03.15b adds Contrast (`NoiseReductionSplitTests.swift`).
 struct NoiseReductionSplitTests {
-    @Test func noiseReductionSlidersAreOneWay() {
-        let detail = EditorAdjustmentCatalog
-            .groups(isRAWSource: false, scope: .global)
-            .first { $0.id == .detail }?.kinds ?? []
-        let noise = detail.filter {
-            [
-                .noiseReduction, .noiseDetail, .noiseContrast,
-                .colorNoiseReduction, .colorNoiseDetail, .colorNoiseSmoothness,
-            ].contains($0)
-        }
-        #expect(noise == [
-            .noiseReduction, .noiseDetail, .noiseContrast,
-            .colorNoiseReduction, .colorNoiseDetail, .colorNoiseSmoothness,
-        ])
-        for kind in noise {
-            #expect(!EditorAdjustmentCatalog.isBipolar(kind), "\(kind) is a strength")
-            #expect(EditorAdjustmentCatalog.sliderRange(of: kind) == 0...1)
-        }
-        // Detail waits for Luminance, like grain size waits for grain.
-        #expect(EditorAdjustmentCatalog.parentKind(of: .noiseDetail) == .noiseReduction)
-        #expect(EditorAdjustmentCatalog.parentKind(of: .noiseContrast) == .noiseReduction)
-        #expect(EditorAdjustmentCatalog.parentKind(of: .colorNoiseDetail) == .colorNoiseReduction)
+    /// Half is the neutral place of each second control: an untouched edit
+    /// stays the photo as it was.
+    @Test func noiseReductionDefaultsAreIdentity() {
         #expect(PhotoAdjustments().colorNoiseDetail == 0.5)
-        #expect(EditorAdjustmentCatalog.parentKind(of: .colorNoiseSmoothness) == .colorNoiseReduction)
         #expect(PhotoAdjustments().colorNoiseSmoothness == 0.5)
         #expect(PhotoAdjustments().noiseDetail == 0.5)
         #expect(PhotoAdjustments().isIdentity)
-        // A one-way strength reads "50", not "+50".
-        #expect(EditorAdjustmentCatalog.displayText(0.5, of: .noiseDetail) == "50")
-        #expect(EditorAdjustmentCatalog.displayText(0.3, of: .grain) == "30")
-        #expect(EditorAdjustmentCatalog.displayText(0.12, of: .shadows) == "+12")
     }
 
     /// Synthetic ISO-6400 stand-in: left half flat grey with per-pixel noise,

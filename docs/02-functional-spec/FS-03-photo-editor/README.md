@@ -4,7 +4,8 @@
 · cập nhật 2026-09-24
 
 > **Đã bỏ trên mọi thiết bị từ 2026-12-27** ([intent](../../_intents/2026-12-26-library-focus.md)). Không còn lối nào mở trình sửa ảnh. Đặt chữ, hình, nét vẽ lên ảnh:
-> [Markup (FS-05)](../FS-05-markup/README.md). Code của look, preset, nhập LUT, chép chỉnh sửa và snapshot đã xoá
+> [Markup (FS-05)](../FS-05-markup/README.md). Code của look, preset, nhập LUT, chép chỉnh sửa, snapshot
+> và phần tính toán chỉ editor dùng (khung crop, thước xoay, danh mục slider, mask, chọn profile ống kính) đã xoá
 > (2026-12-27); các phần nói về chúng chỉ còn là hồ sơ. Dữ liệu đã lưu trên máy (My Looks, file `.cube`, bảng `editor_snapshot`) nằm yên;
 > file `.cube` còn được đọc để vẽ ảnh từng sửa bằng LUT đó (`PhotoLUTTests`). **Vẫn dùng:** [07 Resize](07-resize-and-compression.md),
 > [07b](07b-export-to-files.md) và [07c Xuất ra folder](07c-export-acceptance-criteria.md), và luật RAW ở [04b](04b-unsupported-raw.md).

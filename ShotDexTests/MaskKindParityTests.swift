@@ -8,18 +8,6 @@ import Testing
 /// FS-03.11 AC-10 and AC-11 — Background and Depth Range masks.
 struct MaskKindParityTests {
 
-    /// AC-10. Background is Subject inverted, not a new kind: the renderer
-    /// already knows how to invert, so the sheet row only has to ask for it.
-    @Test func backgroundIsSubjectInverted() {
-        let option = EditorNewMaskOption.background
-        #expect(option.componentKind == .subject)
-        #expect(option.startsInverted)
-        #expect(option.title == "Background")
-        for other in EditorNewMaskOption.allCases where other != .background {
-            #expect(!other.startsInverted, "\(other) must not start inverted")
-        }
-    }
-
     /// AC-10. The inverted mask and the one it inverts cover the frame
     /// exactly once between them — Background is the complement of Subject.
     @Test func invertedMaskIsTheComplement() throws {
@@ -51,23 +39,6 @@ struct MaskKindParityTests {
         }
         for (a, b) in zip(row(subject), row(background)) {
             #expect(abs(a + b - 1) < 0.01)
-        }
-    }
-
-    /// AC-11. Every mask kind is reachable from the sheet — a kind added to the
-    /// model and forgotten in the chooser is a feature nobody can find.
-    @Test func everyComponentKindHasASheetRow() {
-        let reachable = Set(EditorNewMaskOption.allCases.map(\.componentKind))
-        #expect(reachable == Set(PhotoMaskComponentKind.allCases))
-    }
-
-    /// AC-11. Depth Range is offered only when the photo has a depth map, and
-    /// says why when it is not.
-    @Test func depthRangeIsGatedOnDepth() {
-        #expect(EditorNewMaskOption.depthRange.unavailableReason(hasDepth: true) == nil)
-        #expect(EditorNewMaskOption.depthRange.unavailableReason(hasDepth: false) != nil)
-        for option in EditorNewMaskOption.allCases where option != .depthRange {
-            #expect(option.unavailableReason(hasDepth: false) == nil, "\(option)")
         }
     }
 

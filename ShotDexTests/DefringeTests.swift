@@ -139,15 +139,6 @@ struct DefringeTests {
         #expect(PhotoRenderService.applyDefringe(adjustments, to: input) === input)
     }
 
-    /// The amount reads on Lightroom's 0…20 scale, the hue rows on 0…100.
-    @Test func rowsReadOnLightroomScales() {
-        #expect(EditorAdjustmentCatalog.displayText(0.5, of: .defringePurpleAmount) == "10")
-        #expect(EditorAdjustmentCatalog.value(fromDisplayText: "10", of: .defringeGreenAmount) == 0.5)
-        #expect(EditorAdjustmentCatalog.displayText(0.3, of: .defringePurpleHueMinimum) == "30")
-        #expect(EditorAdjustmentCatalog.parentKind(of: .defringeGreenHueMaximum) == .defringeGreenAmount)
-        #expect(PhotoAdjustments().isIdentity)
-    }
-
     /// Min above Max, or closer than 10 apart, still gives a band at least
     /// 10 wide — the rows cannot cross into nothing.
     @Test func hueBandKeepsItsMinimumWidth() {

@@ -219,26 +219,6 @@ struct EditorPanelLayoutTests {
         }
     }
 
-    /// A dependent row is dead until the slider it belongs to has a value.
-    @Test func dependentRowsWaitForTheirParent() {
-        var adjustments = PhotoAdjustments.zero
-        for kind in [PhotoAdjustmentKind.vignetteMidpoint, .vignetteFeather, .vignetteRoundness, .vignetteHighlights] {
-            #expect(EditorAdjustmentCatalog.parentKind(of: kind) == .vignette)
-            #expect(!EditorAdjustmentCatalog.isEnabled(kind, in: adjustments))
-        }
-        for kind in [PhotoAdjustmentKind.grainSize, .grainRoughness] {
-            #expect(EditorAdjustmentCatalog.parentKind(of: kind) == .grain)
-            #expect(!EditorAdjustmentCatalog.isEnabled(kind, in: adjustments))
-        }
-        // Exposure answers to nobody.
-        #expect(EditorAdjustmentCatalog.parentKind(of: .exposure) == nil)
-        #expect(EditorAdjustmentCatalog.isEnabled(.exposure, in: adjustments))
-
-        adjustments.vignette = -0.2
-        #expect(EditorAdjustmentCatalog.isEnabled(.vignetteMidpoint, in: adjustments))
-        #expect(!EditorAdjustmentCatalog.isEnabled(.grainSize, in: adjustments))
-    }
-
     /// A slider row is the target, and a precise instrument does not have to
     /// shove it as far as a fingertip does.
     @Test func aSliderRowIsBigEnoughToHitAndQuickEnoughToNudge() {
@@ -272,28 +252,6 @@ struct EditorPanelLayoutTests {
         for key in ["expanded", "sidebar", "section", "collapsed", "panel", "rail"] {
             #expect(!text.lowercased().contains(key), "recipe carries panel state: \(key)")
         }
-    }
-
-    /// FS-03.13 AC-20. Transform lists CROP · STRAIGHTEN · UPRIGHT ·
-    /// GEOMETRY in order, none hidden now FS-03.15 has landed; the four ratio
-    /// chips and More… reach every ratio exactly once.
-    @Test func transformReachesEveryCropRatioOnce() {
-        #expect(EditorTransformSection.shown.map { $0.title.uppercased() } == ["CROP", "STRAIGHTEN", "UPRIGHT", "GEOMETRY"])
-        let reached = EditorCropRatioRow.chips + EditorCropRatioRow.more
-        #expect(reached.count == EditorCropRatioRow.all.count)
-        #expect(Set(reached) == Set(EditorCropRatioRow.all))
-        // FS-03.01b §6: eight ratios on the touch editor. The Mac-only other
-        // sides (2:3, 3:4, 5:4, for its ⇅ swap) stay out of More… and the
-        // wide panel's chips.
-        #expect(EditorCropRatioRow.all.map(\.displayName) == ["Free", "Original", "1:1", "4:3", "3:2", "16:9", "4:5", "9:16"])
-        #expect(Set(CropAspect.allCases).subtracting(EditorCropRatioRow.all) == [.twoThree, .threeFour, .fiveFour])
-        #expect(EditorCropRatioRow.chips.map(\.displayName) == ["Original", "Free", "1:1", "4:5"])
-        #expect(EditorCropRatioRow.more.map(\.displayName) == ["4:3", "3:2", "16:9", "9:16"])
-        // editor-look D4: the phone scrolls all eight in one row, everyday four
-        // first, and its list has no Straighten section (Crop's action row).
-        #expect(EditorCropRatioRow.ordered == EditorCropRatioRow.chips + EditorCropRatioRow.more)
-        #expect(Set(EditorCropRatioRow.ordered) == Set(EditorCropRatioRow.all))
-        #expect(EditorTransformSection.phoneShown.map { $0.title.uppercased() } == ["CROP", "UPRIGHT", "GEOMETRY"])
     }
 }
 

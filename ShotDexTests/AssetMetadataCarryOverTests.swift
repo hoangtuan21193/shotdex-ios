@@ -5,8 +5,7 @@ import Testing
 
 /// FS-08.06 AC-17 — Save Changes edits the photo in place, so the asset's date
 /// and location are the user's own data and never something a save clears.
-/// PhotoKit change requests can't run in a unit test, so this reads the source
-/// the way `EditorStringsTests` does.
+/// PhotoKit change requests can't run in a unit test, so this reads the source.
 struct AssetMetadataCarryOverTests {
 
     static let repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

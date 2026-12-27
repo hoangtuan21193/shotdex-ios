@@ -167,13 +167,4 @@ struct VignetteStyleTests {
         #expect(corner >= middle * 0.7, "grain σ corner \(corner) against middle \(middle)")
         #expect(PhotoRenderService.postMaskPasses.last == .effects)
     }
-
-    /// Paint Overlay has no highlight protection, so Highlights goes quiet.
-    @Test func paintOverlayDimsHighlights() {
-        var adjustments = PhotoAdjustments()
-        adjustments.vignette = -0.5
-        #expect(EditorAdjustmentCatalog.isEnabled(.vignetteHighlights, in: adjustments, vignetteStyle: .highlightPriority))
-        #expect(EditorAdjustmentCatalog.isEnabled(.vignetteHighlights, in: adjustments, vignetteStyle: .colorPriority))
-        #expect(!EditorAdjustmentCatalog.isEnabled(.vignetteHighlights, in: adjustments, vignetteStyle: .paintOverlay))
-    }
 }
