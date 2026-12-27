@@ -257,3 +257,47 @@ struct EditorDrawingCanvas: UIViewRepresentable {
         }
     }
 }
+
+/// Which PencilKit ink a new drawing layer starts with — every ink the system
+/// tool picker offered.
+enum EditorDrawInk: String, CaseIterable, Identifiable {
+    case pen, marker, pencil, fountainPen, monoline, watercolor, crayon
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .pen: "Pen"
+        case .marker: "Marker"
+        case .pencil: "Pencil"
+        case .fountainPen: "Fountain"
+        case .monoline: "Monoline"
+        case .watercolor: "Watercolor"
+        case .crayon: "Crayon"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .pen: "pencil.tip"
+        case .marker: "highlighter"
+        case .pencil: "pencil"
+        case .fountainPen: "pencil.and.scribble"
+        case .monoline: "line.diagonal"
+        case .watercolor: "paintbrush"
+        case .crayon: "pencil.and.outline"
+        }
+    }
+
+    var pkType: PKInkingTool.InkType {
+        switch self {
+        case .pen: .pen
+        case .marker: .marker
+        case .pencil: .pencil
+        case .fountainPen: .fountainPen
+        case .monoline: .monoline
+        case .watercolor: .watercolor
+        case .crayon: .crayon
+        }
+    }
+}

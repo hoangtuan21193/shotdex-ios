@@ -131,11 +131,11 @@ struct MarkupPhonePanelTests {
     /// order; Pen makes one drawing layer at once; the ink page lists every
     /// ink of the list, and choosing one is what the pen then draws with.
     @Test func everyInkIsReachable() {
-        #expect(EditorMarkupPhonePanel.gridOrder.map(\.title) == [
+        #expect(MarkupKind.gridOrder.map(\.title) == [
             "Text", "Image", "Sign", "Pen", "Marker",
             "Rectangle", "Oval", OverlayShapeStyle.speechBubble.displayName, "Arrow", "Line", "Magnifier",
         ])
-        #expect(Set(EditorMarkupPhonePanel.gridOrder).count == EditorMarkupPhonePanel.gridOrder.count)
+        #expect(Set(MarkupKind.gridOrder).count == MarkupKind.gridOrder.count)
         #expect(EditorDrawInk.allCases.map(\.title) == ["Pen", "Marker", "Pencil", "Fountain", "Monoline", "Watercolor", "Crayon"])
 
         let session = EditorDrawSession()

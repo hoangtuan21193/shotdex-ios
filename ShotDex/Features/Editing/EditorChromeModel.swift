@@ -228,23 +228,6 @@ final class EditorChromeModel {
     }
 }
 
-/// What the phone's colour palette is editing: the colour now, and how to write it.
-struct EditorColorPaletteRequest {
-    let id: String
-    let color: () -> OverlayColor
-    let onBegin: () -> Void
-    let onChange: (OverlayColor) -> Void
-    let onEnd: () -> Void
-    /// The pen's ink, picked on the same page as its colour (FS-03.13c §5).
-    var ink: EditorInkChoice?
-}
-
-/// Which ink a drawing layer's pen uses, for the palette page.
-struct EditorInkChoice {
-    let current: () -> EditorDrawInk
-    let choose: (EditorDrawInk) -> Void
-}
-
 /// The Curve tool's two ways of shaping tone.
 enum EditorCurveMode: String, CaseIterable, Identifiable {
     case point, region

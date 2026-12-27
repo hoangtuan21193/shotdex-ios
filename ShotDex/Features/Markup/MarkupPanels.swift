@@ -2,8 +2,6 @@ import PencilKit
 import ShotDexKit
 import SwiftUI
 
-typealias MarkupKind = EditorMarkupPhonePanel.Choice
-
 /// "Add a layer": eleven kinds, one tap each (FS-05.01 §6).
 struct MarkupTiles: View {
     let metrics: MarkupMetrics
@@ -14,7 +12,7 @@ struct MarkupTiles: View {
             columns: Array(repeating: GridItem(.flexible(), spacing: AppTheme.Spacing.sm), count: metrics.tileColumns),
             spacing: AppTheme.Spacing.sm
         ) {
-            ForEach(EditorMarkupPhonePanel.gridOrder, id: \.self) { kind in
+            ForEach(MarkupKind.gridOrder, id: \.self) { kind in
                 Button { add(kind) } label: { tile(kind) }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text("Add \(kind.title)", comment: "Markup, VoiceOver: adds a layer of this kind"))

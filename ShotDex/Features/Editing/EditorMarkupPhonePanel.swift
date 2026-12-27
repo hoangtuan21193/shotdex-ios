@@ -61,40 +61,6 @@ struct EditorMarkupPhonePanel: View {
 
     // MARK: Add a layer
 
-    enum Choice: Hashable {
-        case text, image, sign, pen, marker, magnifier
-        case shape(OverlayShapeStyle)
-
-        var title: String {
-            switch self {
-            case .text: "Text"
-            case .image: "Image"
-            case .sign: "Sign"
-            case .pen: "Pen"
-            case .marker: "Marker"
-            case .magnifier: "Magnifier"
-            case .shape(let style): style.displayName
-            }
-        }
-
-        var systemImage: String {
-            switch self {
-            case .text: "textformat"
-            case .image: "photo"
-            case .sign: "signature"
-            case .pen: "pencil.tip"
-            case .marker: "highlighter"
-            case .magnifier: "plus.magnifyingglass"
-            case .shape(let style): style.systemImage
-            }
-        }
-    }
-
-    /// Every layer kind, in the grid's order (FS-03.13c §1): Text · Image ·
-    /// Sign · Pen / Marker · the shapes / Magnifier.
-    static let gridOrder: [Choice] =
-        [.text, .image, .sign, .pen, .marker] + OverlayShapeStyle.allCases.map(Choice.shape) + [.magnifier]
-
     /// "Add a layer" — or, from `+`, `‹` and "New Layer" — over a 4-column
     /// grid of 60pt tiles, scrolling vertically like the mask chooser.
     private var chooser: some View {
@@ -128,7 +94,7 @@ struct EditorMarkupPhonePanel: View {
                     columns: Array(repeating: GridItem(.flexible(), spacing: EditorMaskChooser.tileSpacing), count: 4),
                     spacing: EditorMaskChooser.tileSpacing
                 ) {
-                    ForEach(Self.gridOrder, id: \.self) { choice in
+                    ForEach(MarkupKind.gridOrder, id: \.self) { choice in
                         Button {
                             choose(choice)
                         } label: {
@@ -145,7 +111,7 @@ struct EditorMarkupPhonePanel: View {
         .scrollIndicators(.hidden)
     }
 
-    private func choose(_ choice: Choice) {
+    private func choose(_ choice: MarkupKind) {
         chrome.isChoosingLayerKind = false
         switch choice {
         case .text: addText()
@@ -244,32 +210,6 @@ struct EditorLayerTopRow: View {
             .replacingOccurrences(of: "\n", with: " ")
             .trimmingCharacters(in: .whitespaces)
         return words.isEmpty || words == controller.displayName(of: layer) ? kind : words
-    }
-}
-
-/// A layer as a tile: its kind's glyph, a text layer's in its own colour,
-/// dimmed while hidden.
-struct EditorLayerThumbnail: View {
-    @Environment(\.theme) private var theme
-    let overlay: PhotoOverlay
-    let side: CGFloat
-    /// The glyph's colour; nil is the text's own, or white.
-    var tint: Color?
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
-        let glyphColor: Color = tint ?? (overlay.kind == .text
-            ? Color(red: overlay.fill.red, green: overlay.fill.green, blue: overlay.fill.blue)
-            : .white)
-        shape
-            .fill(theme.tools.control)
-            .frame(width: side, height: side)
-            .overlay {
-                Image(systemName: overlay.kind == .shape ? overlay.shapeStyle.systemImage : overlay.kind.systemImage)
-                    .font(EditorTheme.font(.callout, weight: .medium))
-                    .foregroundStyle(glyphColor)
-            }
-            .opacity(overlay.isVisible ? 1 : EditorTheme.rowDisabled)
     }
 }
 
@@ -473,50 +413,6 @@ struct EditorLayerActionsMenu: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel("Layer actions")
-    }
-}
-
-/// Which PencilKit ink a new drawing layer starts with — every ink the system
-/// tool picker offered.
-enum EditorDrawInk: String, CaseIterable, Identifiable {
-    case pen, marker, pencil, fountainPen, monoline, watercolor, crayon
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .pen: "Pen"
-        case .marker: "Marker"
-        case .pencil: "Pencil"
-        case .fountainPen: "Fountain"
-        case .monoline: "Monoline"
-        case .watercolor: "Watercolor"
-        case .crayon: "Crayon"
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .pen: "pencil.tip"
-        case .marker: "highlighter"
-        case .pencil: "pencil"
-        case .fountainPen: "pencil.and.scribble"
-        case .monoline: "line.diagonal"
-        case .watercolor: "paintbrush"
-        case .crayon: "pencil.and.outline"
-        }
-    }
-
-    var pkType: PKInkingTool.InkType {
-        switch self {
-        case .pen: .pen
-        case .marker: .marker
-        case .pencil: .pencil
-        case .fountainPen: .fountainPen
-        case .monoline: .monoline
-        case .watercolor: .watercolor
-        case .crayon: .crayon
-        }
     }
 }
 
