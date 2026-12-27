@@ -62,8 +62,6 @@ enum AppTheme {
         static let hudHeight: CGFloat = 36
         /// Pill / token height in tiers A/B.
         static let pillHeightLight: CGFloat = 32
-        /// Segmented control height (container radius `Radius.sm` + 2).
-        static let segmentedHeight: CGFloat = 32
         /// Sidebar of a settings-style `NavigationSplitView` (DESIGN.md §10.1f).
         /// Measured from Settings on iPadOS: 320 at both iPad 11" portrait
         /// (834pt wide) and iPad 13" landscape (1376pt).

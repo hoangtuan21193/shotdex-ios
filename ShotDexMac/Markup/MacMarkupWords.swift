@@ -4,11 +4,6 @@ import ShotDexKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The board's serif "T" for a text layer.
-struct MacMarkupTextGlyph: View {
-    var body: some View { Text("T").font(.system(size: 15, weight: .regular, design: .serif)) }
-}
-
 /// The words, colours and fonts of a Markup layer on the Mac.
 enum MacMarkupWords {
     struct Swatch { let name: String; let color: OverlayColor }
@@ -17,7 +12,7 @@ enum MacMarkupWords {
     static let palette: [Swatch] = [
         Swatch(name: String(localized: "White", comment: "Mac editor markup colour"), color: .init(white: 1)),
         Swatch(name: String(localized: "Black", comment: "Mac editor markup colour"), color: .init(white: 0)),
-        // The editor's accent orange and the system red (`MacTheme.Editor.accent`, `channelRed`).
+        // The editor's accent orange and the system red (`MacTheme.Editor.accent`).
         Swatch(name: String(localized: "Orange", comment: "Mac editor markup colour"), color: .init(red: 0xEB / 255, green: 0x95 / 255, blue: 0x26 / 255)),
         Swatch(name: String(localized: "Red", comment: "Mac editor markup colour"), color: .init(red: 1, green: 69 / 255, blue: 58 / 255)),
     ]

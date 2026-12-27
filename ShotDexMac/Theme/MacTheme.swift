@@ -150,10 +150,8 @@ extension MacTheme {
         /// The toolbar's glass capsule.
         static let glass = Color(red: 30 / 255, green: 30 / 255, blue: 32 / 255).opacity(0.74)
         static let glassStroke = Color.white.opacity(0.10)
-        /// The system's red, green and blue on a dark ground.
-        static let channelRed = Color(red: 255 / 255, green: 69 / 255, blue: 58 / 255)
+        /// The system's green on a dark ground.
         static let channelGreen = Color(red: 48 / 255, green: 209 / 255, blue: 88 / 255)
-        static let channelBlue = Color(red: 10 / 255, green: 132 / 255, blue: 255 / 255)
 
         // Inspector controls.
         /// `fill2`: a segmented control's track, with a hairline edge.

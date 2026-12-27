@@ -122,7 +122,7 @@ struct EditorColorWheel: View {
 }
 
 /// The wheel claims every one-finger pan that starts on the disc — no axis
-/// test, unlike `SliderPanCatcher` — and suspends the enclosing scroll view
+/// test, unlike a slider's — and suspends the enclosing scroll view
 /// for the duration. A plain `DragGesture` inside a `ScrollView` loses
 /// vertical drags to the scroll, which is exactly the wrong owner here.
 private struct WheelPanCatcher: UIViewRepresentable {
