@@ -1,6 +1,6 @@
 # FS-03.14c — Xuất, chia sẻ, nhận look và menu giữ lâu
 
-`FS-03.14c` · `ShotDex/Domain/Editing/LookPresetStore.swift` · `ShotDex/Info.plist` · extension "Add to ShotDex"
+`FS-03.14c` · `ShotDex/Domain/Editing/LookPresetStore.swift` · nhận từ ngoài đã bỏ 2026-12-27
 (target mới) · `ShotDexTests/LookFileCodecTests.swift` · cập nhật 2026-09-28
 
 **Một câu:** mỗi look rời máy thành một file, về máy khác bằng một chạm, và mọi ô Presets / My Looks / LUTs
@@ -43,37 +43,18 @@ Files, AirDrop…). Tên file = tên look, bỏ ký tự cấm trong tên file.
 - Share / Export As một ô LUT xuất look chỉ gồm LUT đó ở 100%; `.shotdexlook` nhúng bảng như §1.
 - Không có màn quản lý look, không chọn nhiều, không kéo sắp xếp. Thứ tự: [§6](#6-kho-look).
 
-## 4. Nhận
+## 4. Nhận — đã bỏ 2026-12-27
 
-| Đường | Điều kiện | Kết quả |
-|---|---|---|
-| AirDrop · chạm file trong Files · Messages/Mail "Open in ShotDex" | ShotDex đang chạy **hoặc tắt hẳn** | iOS mở/khởi động app với file → nhập ngay → **banner ~4 s**, không sheet |
-| Messages/Mail → extension **"Add to ShotDex"** | app không mở | file vào hộp thư chờ trong App Group; lần mở app sau → nhập → banner "N looks added" |
-| Máy không cài ShotDex | — | hành vi hệ thống: lưu vào Files; file là JSON đọc được, không gây hại |
+ShotDex không còn nhận look từ ngoài: không mở file look từ AirDrop, Files, Messages hay Mail, không còn extension
+"Add to ShotDex", không còn hộp thư chờ và banner nhận look. File look chỉ còn vào qua Import trong editor.
 
-- Banner **cấp app**, hiện trên mọi màn (Library, editor, Statistics…) — không phải toast Undo 3 s của editor (chốt E9).
-  *Vì* file AirDrop thường tới khi đang ở Library — [DECISIONS](../../../.planboard/plans-deviations/DECISIONS.md).
-- Banner: "Golden added to My Looks" · **Undo**; có ≈/✕ thì "3 looks added · 1 skipped" + **Details** mở đúng
-  sheet báo cáo của [14a §3](14a-import-and-report.md#3-báo-cáo). Một file ≈/✕: "Golden added with changes" /
-  "Golden not added" + Details; không look nào vào: "No looks added · 1 skipped". Đậu **trên** panel/tab bar.
-- Chỉ bề mặt trên cùng (màn gốc, trình xem, editor — cái xuất hiện sau cùng) vẽ banner và mở Details.
-- **Undo gỡ toàn bộ lần nhận đó** — mọi look và LUT nhúng nó thêm. Banner tắt rồi thì gỡ từng look bằng Delete.
-- Khởi động lạnh: nhập chạy **sau** khi kho look đã nạp, banner hiện trên màn đầu tiên; mỗi file nhập **một lần**.
+**Banner cấp app** (`AppBannerModel`) vẫn còn cho các việc khác: hiện trên mọi màn, đậu trên panel/tab bar, có thể kèm một
+nút (Undo, Try Again); chỉ bề mặt trên cùng — màn xuất hiện sau cùng — vẽ nó.
 
-**Extension "Add to ShotDex"** — target riêng, chỉ kích hoạt với file `.shotdexlook`:
-- Có App Group với app; extension ảnh "Save to ShotDex" giữ nguyên quyền tối thiểu, không đổi.
-- Chỉ **kiểm cỡ + chép byte** vào hộp thư chờ: không phân tích, không render; hiện "Added. Open ShotDex to use it."
-- Trần: ≤ **16 MB** mỗi file `.shotdexlook` (14a §2); hộp thư chờ ≤ **50** file / **50 MB**. Vượt thì từ chối, nói lý do.
-- Kéo theo: bản khai riêng tư riêng và một mục trong `/release-check`.
+## 5. Khai báo loại file — đã bỏ 2026-12-27
 
-## 5. Khai báo loại file
-
-- Loại xuất: `com.hoangtuan.shotdex.look`, đuôi `.shotdexlook`, tuân `public.data` + `public.content` —
-  **không** `public.json`, để trình sửa văn bản không nhận mở nó. Một file = một look.
-- Loại nhập riêng dưới `com.hoangtuan.shotdex.imported.*`, khớp theo đuôi: `.xmp`, `.lrtemplate`, `.cube`.
-  *Vì* không đụng khai báo của app khác. Không khai zip, không khai DNG.
-- Mở tài liệu: **chép vào** hộp thư của app, nhập, rồi **xoá** bản chép — thành công hay không. Không mở tại chỗ.
-- Đường dẫn file là nhánh mới của cùng lối vào đang nhận đường dẫn widget.
+`ShotDex/Info.plist` không khai loại tài liệu nào. Loại xuất duy nhất còn lại là `com.hoangtuan.shotdex.asset-identifier`
+(kéo thả ảnh trong app).
 
 ## 6. Kho look
 
@@ -84,7 +65,7 @@ Files, AirDrop…). Tên file = tên look, bỏ ký tự cấm trong tên file.
 - Thứ tự: **mới nhất trước**. Look mới (Save Current, nhập, nhận) vào đầu; Save Current đè cùng tên đưa look
   lên đầu như hôm nay ([FS-03.02 §9](02-film-simulation-and-presets.md#9-my-looks)).
 - Không chạm `photo_metadata` ([BD-02](../../01-basic-design/BD-02-database-design.md)); kit và extension không
-  đọc kho — extension chỉ ghi vào hộp thư chờ.
+  đọc kho.
 
 ## 7. Tiêu chí nghiệm thu
 
@@ -96,11 +77,5 @@ Files, AirDrop…). Tên file = tên look, bỏ ký tự cấm trong tên file.
 | AC-c4 | look Mono + Clarity +40 | Export As `.cube` rồi áp cube lên ảnh thử | 33³; sai lệch trung bình ≤ **1/255** so với render ShotDex của riêng Mono | ✅ `LookExportCubeTests.bakesColourOnly` (+ `identityLookIsTheIdentityTable`) · `looks-menu-formats.json` (sheet Export LUT) |
 | AC-c5 | Presets có preset sẵn "Velvia"; My Looks có "Golden" | giữ lâu từng ô | "Golden": Rename · Share · Export As · Delete; "Velvia": Rename · Share · Export As, không Delete | ✅ `looks-context-menu.json` (giữ lâu Velvia: Rename · Share… · Export As, không Delete; "Golden": thêm Delete) · `LookPresetStoreTests.builtInRenamesOnThePanelOnly` |
 | AC-c6 | có "Golden" và "Look 2" | Rename "Golden" thành "look 2" | từ chối kèm thông báo; ô tên gợi ý "look 2 (2)"; hai look giữ nguyên | ✅ `LookPresetStoreTests.renameRefusesATakenName` |
-| AC-c7 | ShotDex tắt hẳn; `Golden.shotdexlook` | mở file (AirDrop / `simctl openurl`) | app khởi động, My Looks có "Golden" đúng một lần, banner Undo hiện ≤ 4 s | ✅ `LookInboxTests.coldLaunchFileIsImportedOnce` (+ `leftoverCopyImportsOnNextLaunch`) · tay: app tắt, `xcrun simctl openurl file://…/Harbour.shotdexlook` → app khởi động, `Tools/sim-shot` ở giây ~2 có banner "Harbour added to My Looks · Undo", `looks.json` có "Harbour" một lần, `LookInbox/` và `Documents/Inbox/` rỗng · `receive-details.json` (Details mở sheet báo cáo) |
-| AC-c8 | `Teal Look.shotdexlook` nhúng LUT "Teal" | mở file rồi chạm Undo trên banner | My Looks và My LUTs về đúng số trước lần nhận; bản chép trong hộp thư đã xoá | ✅ `LookInboxTests.undoRemovesTheWholeReceive` |
-| AC-c9 | 2 file `.shotdexlook` | "Add to ShotDex", rồi mở app | banner "2 looks added"; hộp thư chờ App Group rỗng | ✅ `LookInboxTests.pendingFilesImportOnLaunch` · `add-to-shotdex.json` trên simulator iOS 26.5: Files → chọn 2 file → Share → ô ShotDex (extension) → "Added. Open ShotDex to use it." → mở app → banner "2 looks added · Undo", `PendingLooks/` rỗng · ⚠️ máy thật chưa chạy |
-| AC-c10 | extension; 20 file 100 KB và 1 file 40 MB | chọn cả 21 | 20 vào hộp thư, file 40 MB bị từ chối không đọc; bộ nhớ đỉnh extension < **30 MB** | ⚠️ một phần — `LookInboxTests.extensionRefusesOversizedFiles` (20 file vào, file thưa 40 MB từ chối theo cỡ hệ thống báo, không chép; trần 50 file của hộp thư); bộ nhớ đỉnh < 30 MB chưa đo (Instruments trên máy thật). Chép bằng `FileManager.copyItem`, không đọc nội dung vào bộ nhớ |
-| AC-c11 | máy nhận **không cài** ShotDex | AirDrop `Golden.shotdexlook` tới | iOS lưu vào Files, không lỗi; cài ShotDex rồi chạm file → nhập như AC-c7 | ⚠️ chưa có (thủ công, hai máy thật) |
+| ~~AC-c7…AC-c11~~ | nhận look từ ngoài | — | — | bỏ 2026-12-27 cùng extension và hộp thư (§4) |
 | AC-c12 | ảnh đang mở là một JPEG 24 MP; look "Golden" | Share "Golden" | file chỉ có các trường của §1, không dữ liệu ảnh nào; cỡ file < 10 KB | ✅ `LookFileCodecTests.sharedFileCarriesNoImage` |
-
-**Chưa chứng minh được:** AC-c10 một phần (bộ nhớ đỉnh < 30 MB cần Instruments trên máy thật); AC-c11 (AirDrop tới máy không cài ShotDex — thủ công, hai máy thật). AC-c9 mới chạy trên simulator.

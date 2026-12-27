@@ -47,28 +47,6 @@ struct LookImportReportSheet: View {
     }
 }
 
-/// Details on a receive's banner (FS-03.14c §4): the same report, opened
-/// from wherever the file arrived.
-struct ReceivedReportSheet: View {
-    let report: PresetImportReport
-    let done: () -> Void
-
-    var body: some View {
-        NavigationStack {
-            PresetImportReportList(report: report)
-                .navigationTitle("Import")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        ToolbarConfirmButton("Done", action: done)
-                    }
-                    .prefersVerticalBar()
-                }
-        }
-        .presentationDetents([.medium, .large])
-    }
-}
-
 /// "12 looks added · 2 skipped", then a row per preset that opens its lines.
 struct PresetImportReportList: View {
     let report: PresetImportReport

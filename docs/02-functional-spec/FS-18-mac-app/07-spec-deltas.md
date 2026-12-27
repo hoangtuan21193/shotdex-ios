@@ -47,7 +47,6 @@ chờ phiên đó commit.
 | FS-03.07b §5, 07c | một bộ token tên chung với nhập thẻ: Original Name · Original Number · Date · Time · Camera · Lens · Sequence · Text (Number → Sequence) **đã áp 2026-10-18** (FS-20 task 1) |
 | FS-03.09b | ô Sync theo nhóm khi Paste Settings |
 | FS-03.13a | Mac tự Done khi rời ảnh Photos, không hỏi bỏ thay đổi |
-| FS-03.14b | lệnh Import Lightroom Edits |
 | FS-06.01 | mục Hidden (ảnh ShotDex ẩn); album ShotDex cạnh album Photos; New Album theo nguồn |
 | FS-06.06b | Move N…, danh sách tick từng bản sao, hộp đỏ xoá hẳn; Merge file chỉ rating/cờ/keyword |
 | FS-07, FS-07.01 §2 | popup Source; placeholder cloud không tính; ảnh đếm một lần theo id; trục Giờ trong ngày, Thứ trong tuần |

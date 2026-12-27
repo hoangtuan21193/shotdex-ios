@@ -5,13 +5,13 @@
 **Một câu:** cái gì thuộc framework render dùng chung, cái gì ở lại app.
 
 > **2026-09-22 — bỏ `ShotDexEdit`.** Extension sửa ảnh tại chỗ trong Photos bị gỡ khỏi dự án. Thay bằng một
-> dòng **Edit in ShotDex** trong share sheet, mở thẳng app tại ảnh đó: [EX-05](EX-05-edit-action-extension.md).
+> dòng **Edit in ShotDex** trong share sheet, mở thẳng app tại ảnh đó — dòng này cũng đã bỏ 2026-12-27: [EX-05](EX-05-edit-action-extension.md).
 > Lý do: bề mặt bốn slider ấy không phải thứ người dùng cần, mà nó kéo theo trần bộ nhớ ~120MB và luật
 > **từ chối mọi ảnh có mask / nét vẽ / markup** — càng dùng mask nhiều thì Photos càng hay hiện "Revert"
 > thay vì "ShotDex". §3 và §4 dưới đây giữ lại làm **hồ sơ**, không còn là đặc tả của thứ đang chạy.
 >
-> **Ranh giới của framework không đổi**: `ShotDexKit` vẫn không được đụng SwiftUI và GRDB, vì widget, share
-> extension và action extension mới vẫn link vào nó.
+> **Ranh giới của framework không đổi**: `ShotDexKit` vẫn không được đụng SwiftUI và GRDB, vì widget và share
+> extension vẫn link vào nó.
 
 ## 1. Quy tắc
 

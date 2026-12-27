@@ -6,8 +6,8 @@ import Testing
 
 /// Loop row 24c — the FS-19 sidecar and Lightroom code reached from the app:
 /// a source coming back writes what waited (AC-30), the source row says
-/// what could not be written (AC-32), Import Lightroom Edits as a command
-/// with its lines (AC-53), and the Settings switch (AC-31).
+/// what could not be written (AC-32), Lightroom's develop settings left alone
+/// (AC-53), and the Settings switch (AC-31).
 @MainActor
 @Suite struct SidecarWiringTests {
     // MARK: Came online (AC-30)
@@ -108,99 +108,25 @@ import Testing
         #expect(model.rows.first { $0.id == other }?.sidecarProblem == nil)
     }
 
-    // MARK: Import Lightroom Edits (AC-53)
+    // MARK: Lightroom settings (AC-53)
 
-    @Test func lightroomLines() {
-        let english = Locale(identifier: "en_US")
-        #expect(LightroomEditsImport.progressLine(photos: 3, locale: english) == "Importing Lightroom edits for 3 photos…")
-        #expect(LightroomEditsImport.progressLine(photos: 1, locale: english) == "Importing Lightroom edits for 1 photo…")
-        typealias Report = LightroomEditsImport.Report
-        #expect(LightroomEditsImport.resultLine(Report(imported: ["a"], skipped: []), locale: english)
-                == "Imported Lightroom edits for 1 photo.")
-        #expect(LightroomEditsImport.resultLine(Report(imported: ["a", "b"], skipped: ["c"]), locale: english)
-                == "Imported Lightroom edits for 2 photos. 1 photo had no Lightroom settings.")
-        #expect(LightroomEditsImport.resultLine(Report(imported: [], skipped: ["c", "d", "e"], unavailable: ["d", "e"]), locale: english)
-                == "1 photo had no Lightroom settings. 2 photos couldn't be read — connect the drive and try again.")
-        #expect(LightroomEditsImport.resultLine(Report(imported: [], skipped: ["c"]), locale: english).hasPrefix("No Lightroom edits found."))
-    }
-
-    /// The command: a progress line, then the result; the RAW gets the
-    /// recipe, a photo with no sidecar is counted as having none, and the
-    /// imported recipe reaches the sidecar while Lightroom's settings stay.
-    @Test func commandImportsAndSays() async throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("LrCommand-\(UUID().uuidString)", isDirectory: true)
+    /// A RAW whose Lightroom sidecar says Exposure +1.00: reading the source
+    /// takes its rating and leaves the photo with no recipe.
+    @Test func lightroomSettingsAreNotRead() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("LrEdits-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
         var options = MetadataFixture.Options()
         options.starRating = nil
         try MetadataFixture.encode(.tiff, options: options).write(to: root.appendingPathComponent("DSC04512.ARW"))
-        options.width += 8
-        try MetadataFixture.encode(.tiff, options: options).write(to: root.appendingPathComponent("DSC04513.ARW"))
-        let lightroom = SidecarReaderTests.lightroomSidecar(rating: 3)
-        let sidecar = root.appendingPathComponent("DSC04512.xmp")
-        try lightroom.write(to: sidecar)
+        try SidecarReaderTests.lightroomSidecar(rating: 3).write(to: root.appendingPathComponent("DSC04512.xmp"))
 
         let database = try AppDatabase.makeEmpty()
         let sourceId = try SourceStore(database: database).addFolder(name: "2026 Japan", bookmark: Data(), includesSubfolders: true, pairsRawAndJpeg: true)
         _ = try FolderSourceIndexer(database: database, composer: FolderSourceIndexTests.composer)
             .index(sourceId: sourceId, root: root, includesSubfolders: true, pairsRawAndJpeg: true)
-        let ids = try await database.reader.read { db in
-            try String.fetchAll(db, sql: "SELECT photoId FROM photo_copies ORDER BY relativePath")
-        }
-        #expect(ids.count == 2)
-        let fileURL: @Sendable (String, String) -> URL? = { _, path in root.appendingPathComponent(path) }
-        let queue = SidecarWriteQueue(writer: SidecarWriter(database: database, fileURL: fileURL, isEnabled: { true }))
-
-        var lines: [String] = []
-        let report = await LightroomEditsImport(database: database, fileURL: fileURL)
-            .perform(photoIds: ids, sidecarQueue: queue) { lines.append($0) }
-        #expect(report?.imported == [ids[0]])
-        #expect(report?.skipped == [ids[1]])
-        #expect(lines == [LightroomEditsImport.progressLine(photos: 2),
-                          LightroomEditsImport.resultLine(LightroomEditsImport.Report(imported: [ids[0]], skipped: [ids[1]]))])
-
-        await queue.flush()
-        let written = try String(contentsOf: sidecar, encoding: .utf8)
-        #expect(written.contains("crs:Exposure2012"))
-        #expect(SidecarReader.read(sidecarAt: sidecar)?.recipe != nil)
-    }
-
-    /// A photo whose only file is on an unplugged drive is out of reach,
-    /// not "no settings"; nothing selected says nothing; a refused write
-    /// says so and returns nil.
-    @Test func commandSaysWhyAndFails() async throws {
-        let library = try PendingSidecarTests.twoCopies()
-        defer { try? FileManager.default.removeItem(at: library.base) }
-        let store = SourceStore(database: library.database)
-        for source in try store.sources() where source.kind != "photos" { try store.setOnline(false, sourceId: source.id) }
-        let importer = LightroomEditsImport(database: library.database) { sourceId, path in library.roots[sourceId]?.appendingPathComponent(path) }
-        var lines: [String] = []
-        let report = await importer.perform(photoIds: [library.photoId], sidecarQueue: nil) { lines.append($0) }
-        #expect(report?.unavailable == [library.photoId])
-        #expect(lines.count == 2)
-
-        lines = []
-        #expect(await importer.perform(photoIds: [], sidecarQueue: nil) { lines.append($0) } == nil)
-        #expect(lines.isEmpty)
-
-        // Read and Write .xmp Sidecars off: nothing is read, and the line says how to turn it on.
-        #expect(await importer.perform(photoIds: [library.photoId], sidecarQueue: nil, isEnabled: false) { lines.append($0) } == nil)
-        #expect(lines.count == 1)
-        lines = []
-
-        try await library.database.writer.write { db in try db.execute(sql: "DROP TABLE photo_recipes") }
-        for source in try store.sources() where source.kind != "photos" { try store.setOnline(true, sourceId: source.id) }
-        try SidecarReaderTests.lightroomSidecar(rating: 3).write(to: library.internalFolder.appendingPathComponent("A.xmp"))
-        #expect(await importer.perform(photoIds: [library.photoId], sidecarQueue: nil) { lines.append($0) } == nil)
-        #expect(lines.count == 2)
-        #expect(lines.last?.hasPrefix(String(localized: "Couldn't import Lightroom edits. Try again. (\("x"))").dropLast(3)) == true)
-    }
-
-    @Test func lightroomRowNeedsAFileSource() {
-        #expect(!LightroomEditsSelectionRow.isOffered(sourceKinds: [.photos]))
-        #expect(!LightroomEditsSelectionRow.isOffered(sourceKinds: []))
-        #expect(LightroomEditsSelectionRow.isOffered(sourceKinds: [.photos, .drive]))
-        #expect(LightroomEditsSelectionRow.isOffered(sourceKinds: [.server(protocolName: "SMB")]))
+        #expect(try database.reader.read { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM photos") } == 1)
+        #expect(try database.reader.read { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM photo_recipes") } == 0)
     }
 
     // MARK: Settings switch (AC-31)

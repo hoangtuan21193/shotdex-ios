@@ -102,7 +102,7 @@ RAW; chọn RAW trong menu Source thì lỗi bị nuốt. Mục này thay cả b
 | Combine (HDR, Focus Stack, Panorama) | **đợt sau** — dòng ở `REVIEW_QUEUE.md` (người dùng chốt 2026-10-01) |
 | Duplicates | không đổi — so bằng thumbnail của PhotoKit |
 | Share | gửi nguyên file gốc, không cần giải |
-| Edit in ShotDex, ảnh trên file server | **đợt sau** — dòng ở `REVIEW_QUEUE.md`. Hướng khi làm: cùng thông báo, cùng luật cặp RAW+JPEG ([EX-05](../../03-extensions-and-integrations/EX-05-edit-action-extension.md), [FS-17](../FS-17-import-from-server/README.md)) |
+| Ảnh trên file server | **đợt sau** — dòng ở `REVIEW_QUEUE.md`. Hướng khi làm: cùng thông báo, cùng luật cặp RAW+JPEG ([FS-17](../FS-17-import-from-server/README.md)) |
 
 - **Thêm RAW "chưa đọc được" vào Collage hay Video Studio thì hỏi trước**, một lần cho cả lượt thêm.
   Vì luật intent: không bao giờ âm thầm xuất ra bản xem trước.

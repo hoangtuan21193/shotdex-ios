@@ -1,7 +1,11 @@
 # FS-03.14 — Trao đổi preset Lightroom và chia sẻ look
 
 `FS-03.14` · tier D · `ShotDex/Domain/Editing/LookPresetStore.swift` · `ShotDex/Features/Editing/`
-· extension "Add to ShotDex" (target mới) · `ShotDexTests/LookExchange*Tests.swift` · cập nhật 2026-09-28
+· `ShotDexTests/LookExchange*Tests.swift` · cập nhật 2026-12-27
+
+> **2026-12-27 — bỏ đường nhận từ ngoài.** Extension "Add to ShotDex", hộp thư chờ và các loại file look trong
+> `Info.plist` đã gỡ: iOS không còn đưa file `.shotdexlook`, `.xmp`, `.lrtemplate`, `.cube` cho ShotDex. Mọi chỗ dưới đây
+> nói tới chúng chỉ còn là hồ sơ, tới khi phần còn lại của tài liệu bị gỡ cùng editor.
 
 **Một câu:** người chụp mang thư viện preset Lightroom sang ShotDex, biết rõ từng preset sang được bao nhiêu,
 và gửi / nhận từng look của mình qua AirDrop, Files, Messages như gửi một tấm ảnh.

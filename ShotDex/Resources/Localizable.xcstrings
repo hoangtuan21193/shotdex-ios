@@ -1132,9 +1132,6 @@
     "Couldn't Merge Details" : {
       "comment" : "Duplicates: the kept file did not take its copies' stars, flag and keywords"
     },
-    "Couldn't import Lightroom edits. Try again. (%@)" : {
-      "comment" : "Import Lightroom Edits: the database refused the recipes; the argument is the system's reason"
-    },
     "Couldn't read where these photos are stored. Nothing was deleted. Try again." : {
       "comment" : "Delete copies sheet: banner when the copies can't be read"
     },
@@ -1204,15 +1201,6 @@
     "Hide Sidebar" : {
       "comment" : "iPad sidebar: put the sidebar away (⌃⌘S)"
     },
-    "Import Lightroom Edits" : {
-      "comment" : "Selection ⋯ and Mac File menu: turn the Lightroom settings in the photos' .xmp sidecars into ShotDex edits"
-    },
-    "Imported Lightroom edits for ^[%lld photo](inflect: true)." : {
-      "comment" : "Import Lightroom Edits: how many photos got a recipe"
-    },
-    "Importing Lightroom edits for ^[%lld photo](inflect: true)…" : {
-      "comment" : "Import Lightroom Edits: the line shown while sidecars are read"
-    },
     "Keep All %lld Photos" : {
       "comment" : "Duplicates card: keep every photo of this group; the number is the group's size (always 2 or more)"
     },
@@ -1248,9 +1236,6 @@
     },
     "No %@ groups in this source." : {
       "comment" : "Duplicates: empty list for one source and kind"
-    },
-    "No Lightroom edits found. Only photos in folders and on drives have them, in the .xmp sidecar next to each file." : {
-      "comment" : "Import Lightroom Edits: none of the selected photos had Lightroom settings in a sidecar"
     },
     "No Selection" : {
       "comment" : "iPad Library inspector with no photo selected"
@@ -1495,9 +1480,6 @@
     "To Recently Deleted in Photos" : {
       "comment" : "Delete copies sheet: where a Photos copy goes"
     },
-    "Turn on Read and Write .xmp Sidecars in Settings › Sources to import Lightroom edits." : {
-      "comment" : "Import Lightroom Edits: the .xmp sidecar switch is off, so nothing is read"
-    },
     "Up to date · indexed %@" : {
       "comment" : "Mac sidebar foot: the index finished; the argument is a whole relative phrase such as '2 min. ago'"
     },
@@ -1741,12 +1723,6 @@
     },
     "^[%lld Photo](inflect: true)" : {
       "comment" : "iPad Library inspector: selection title"
-    },
-    "^[%lld photo](inflect: true) couldn't be read — connect the drive and try again." : {
-      "comment" : "Import Lightroom Edits: selected photos whose drive or folder is offline"
-    },
-    "^[%lld photo](inflect: true) had no Lightroom settings." : {
-      "comment" : "Import Lightroom Edits: selected photos whose sidecar holds no Lightroom settings, after the imported count"
     },
     "as Grid" : {
       "comment" : "Mac menu: View › as Grid"

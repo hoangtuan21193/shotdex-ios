@@ -11,10 +11,9 @@ enum WidgetDeepLink: Equatable {
     /// Open the On This Day screen for the day named by `dayKey`
     /// (`WidgetSharedContainer.dayKey`).
     case onThisDay(dayKey: String)
-    /// Open one photo in the viewer. `opensEditor` comes from the share sheet's
-    /// **Edit in ShotDex** action, which means "take me straight to the editor"
-    /// rather than "show me this photo" — the widget's own taps leave it false.
-    case photo(assetId: String, opensEditor: Bool = false)
+    /// Open one photo in the viewer. Links from an older ShotDex may carry
+    /// `edit=1`, which asked for the editor; they open the viewer like any other.
+    case photo(assetId: String)
     /// Open Utilities › Widgets: a line on the widget needs an access only the
     /// app can ask for (the Music line, FS-08.04 §5e).
     case widgetSettings
@@ -34,12 +33,9 @@ enum WidgetDeepLink: Equatable {
         case .onThisDay(let dayKey):
             components.host = Host.onThisDay
             components.queryItems = [URLQueryItem(name: "day", value: dayKey)]
-        case .photo(let assetId, let opensEditor):
+        case .photo(let assetId):
             components.host = Host.photo
             components.queryItems = [URLQueryItem(name: "id", value: assetId)]
-            if opensEditor {
-                components.queryItems?.append(URLQueryItem(name: "edit", value: "1"))
-            }
         case .widgetSettings:
             components.host = Host.widgetSettings
         }
@@ -62,7 +58,7 @@ enum WidgetDeepLink: Equatable {
             self = .onThisDay(dayKey: day)
         case Host.photo:
             guard let id = value("id") else { return nil }
-            self = .photo(assetId: id, opensEditor: value("edit") == "1")
+            self = .photo(assetId: id)
         case Host.widgetSettings:
             self = .widgetSettings
         default:

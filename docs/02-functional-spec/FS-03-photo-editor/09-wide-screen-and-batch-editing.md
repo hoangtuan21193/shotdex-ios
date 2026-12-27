@@ -268,8 +268,8 @@ bốn luật riêng — nội dung từng loại layer vẫn ở [FS-05](../FS-0
 ### 5e. Không còn extension sửa ảnh
 
 `ShotDexEdit` **bị bỏ** (2026-09-22): bố cục mới không phải nhét vừa một tiến trình chật bộ nhớ, và không
-phải public hoá view section lên `ShotDexKit`. Lối vào từ Photos giờ là một dòng **Edit in ShotDex** trong
-share sheet mở thẳng app — [EX-05](../../03-extensions-and-integrations/EX-05-edit-action-extension.md).
+phải public hoá view section lên `ShotDexKit`. Dòng **Edit in ShotDex** thay nó trong
+share sheet cũng đã bỏ 2026-12-27 — [EX-05](../../03-extensions-and-integrations/EX-05-edit-action-extension.md).
 
 Mở qua đường đó mà **không dò ra ảnh gốc** trong thư viện thì editor chỉ có **Save Copy**, không có
 Save Changes, và không hiện dòng giải thích nào.
@@ -375,7 +375,7 @@ Ký hiệu: **W** = cửa sổ qua cổng layout rộng. Ba khổ dùng để đ
 | AC-27 | **(đảo lại 2026-12-12)** **Cho** iPad hoặc Duo màn trong, mode Edit · **Khi** chạm chip **Auto** trên tiêu đề Light · **Thì** Exposure, Contrast, Highlights, Shadows, Whites được đặt từ độ sáng **ảnh gốc** (bấm lại ra cùng giá trị), các slider khác giữ nguyên, Light mở ra, và đó là **một** bước Undo | ✅ `AutoLightTests` (7 test: ảnh tối sáng lên, ảnh sáng tối xuống + kéo highlights, ảnh đủ dải gần như không đổi, ảnh phẳng thêm contrast, mọi giá trị trong dải slider, cùng đầu vào cùng kết quả) + `editor-look-ipad-auto.json` (iPad Pro 13", 2026-12-12): DEMO_Field_5 → Exposure −0.64, Contrast +0.20, Whites +20, ↺ Light hiện. Một bước Undo chưa đo bằng UI |
 | AC-27 (cũ, 2026-09-22) | ~~**Cho** bản dựng bất kỳ · **Khi** tìm `Auto` trong editor · **Thì** không còn nút Auto ở panel, không còn dòng *Auto Enhance* trong menu ⋯, và `EditorAutoTone.swift` cùng test của nó đã bị xoá~~ | ✅ grep: không còn `EditorAutoTone` / "Auto Enhance" nào trong ShotDex, ShotDexKit, ShotDexTests; "Auto" còn lại là Auto Straighten và khung retouch của stack. Ghi chú: `Tools/gate` **không** có bước grep này như ô chứng minh cũ ghi |
 | AC-23 | **Cho** chọn *Select sky* trong danh sách tạo mask · **Khi** thẻ giải thích hiện ra · **Thì** thẻ vẽ **thumbnail của chính bức ảnh đang mở** với vùng trời tô overlay, không phải ảnh mẫu đóng gói sẵn | ✅ `ipad-ws-stage-modes.json`: thẻ Sky vẽ chính ảnh đang sửa. Ghi chú: phần tô là dải cố định ~40% phía trên (`EditorMaskKindSketch`, cố ý: `EditorMaskPanels.swift:885-889`), không phải trời dò được |
-| AC-24 | **Cho** một ảnh trong Photos · **Khi** Share → **Edit in ShotDex** · **Thì** app mở thẳng editor đúng tấm ảnh đó; dò không ra asset thì editor chỉ có **Save Copy** và không hiện dòng giải thích nào | ⚠️ chưa có — thuộc [EX-05](../../03-extensions-and-integrations/EX-05-edit-action-extension.md) |
+| ~~AC-24~~ | Share → **Edit in ShotDex** mở editor | bỏ 2026-12-27 — [EX-05](../../03-extensions-and-integrations/EX-05-edit-action-extension.md) |
 
 | AC-33 | **Cho** panel đang mở ở mode **Detail** · **Khi** chạm lại icon Detail trên rail · **Thì** panel trượt đi còn rail 48pt, icon Detail **tắt sáng**, và chạm lần nữa mở lại đúng mode Detail | ✅ `ipad-ws-panel.json`, làm với **Edit** (rail không còn điểm Detail: Edit · Presets · Crop & Geometry · Heal · Mask · Markup): chạm → panel ẩn, không icon sáng, canvas 1328 trên 13"; chạm lại → Edit trở lại, các thẻ đang mở được giữ |
 | AC-34 | **Cho** rail bất kỳ · **Khi** panel đang đóng · **Thì** **không** icon nào sáng, và **không** còn nút `Hide Tools` ở đáy rail | ✅ `ipad-ws-panel.json`, `ipad-ws-leading-portrait.json`, `ipad-ws-11in-orientations.json`: khi panel gập không icon nào sáng; không dump nào còn nút "Hide Tools" |
@@ -404,7 +404,7 @@ Ký hiệu: **W** = cửa sổ qua cổng layout rộng. Ba khổ dùng để đ
 | Opacity hàng mờ | `EditorTheme.rowDisabled = 0.35` |
 | Thẻ mask | dùng **chính ảnh đang mở** làm minh hoạ |
 | Tên mode | **Crop & Geometry**, đổi **cả tên trong code** (`EditorGroup.crop` → `cropGeometry`); Geometry nằm **cùng một danh sách cuộn** với khung cắt, không tab |
-| Extension | `ShotDexEdit` **bỏ hẳn**; thay bằng action extension *Edit in ShotDex* (EX-05) |
+| Extension | `ShotDexEdit` **bỏ hẳn**; action extension *Edit in ShotDex* (EX-05) thay nó cũng đã bỏ 2026-12-27 |
 | Mask | **có** `[↺] [Cancel] [Apply]` ở chân panel (§5b2), và **giữ panel mờ** cho tới khi có mask |
 | Film strip luôn hiện | **không nhận** |
 | Bỏ khỏi panel | ~~nút **Auto**~~ (Auto về lại 2026-12-12, AC-27) (và cả *Auto Enhance* trong ⋯ — xoá `EditorAutoTone`), hàng **Look** (Presets trên rail là lối vào duy nhất), **Save…** (lên hàng lệnh, pill accent), **Reset All** (thay bằng ↺ trên từng thẻ) — chân panel biến mất |

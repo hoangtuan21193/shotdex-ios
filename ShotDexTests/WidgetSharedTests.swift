@@ -50,6 +50,13 @@ struct WidgetSharedTests {
         #expect(WidgetDeepLink(url: link.url) == link)
     }
 
+    /// `edit=1` came from the removed "Edit in ShotDex" action: the link still
+    /// opens the photo, in the viewer.
+    @Test func oldEditLinkOpensThePhoto() throws {
+        let url = try #require(URL(string: "shotdex://photo?id=9F3C1B2A-1111-2222-3333-444455556666/L0/001&edit=1"))
+        #expect(WidgetDeepLink(url: url) == .photo(assetId: "9F3C1B2A-1111-2222-3333-444455556666/L0/001"))
+    }
+
     @Test func foreignAndIncompleteURLsAreNotLinks() {
         for string in [
             "https://example.com/on-this-day?day=2026-09-20",

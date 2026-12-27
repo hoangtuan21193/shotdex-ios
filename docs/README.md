@@ -54,7 +54,7 @@ docs/
 │                             FS-22 Backup lên ổ mạng (4) · FS-24 Nén video · FS-25 Event Albums (4)
 │                             FS-26 Màn hình ngoài (Q1/Q2 chờ mockup, row 30c) · FS-27 Mua một lần (2) — chốt 2026-11-26
 │                             (FS-23 Thư viện phim chuyển sang app Movik, repo movik-ios, 2026-10-16)
-├── 03-extensions-and-integrations/  EX-01 Kit · EX-02 Widget · EX-03 Share · EX-04 Shortcuts · EX-05 Edit action
+├── 03-extensions-and-integrations/  EX-01 Kit · EX-02 Widget · EX-03 Share · EX-04 Shortcuts · EX-05 Edit action (đã bỏ)
 ├── 04-non-functional-design/ NF-01 hiệu năng · NF-02 bộ nhớ · NF-03 riêng tư
 │                             NF-04 trạng thái lỗi · NF-05 thiết bị · NF-06 truy cập & ngôn ngữ
 ├── 05-testing-and-conventions/  QA-01 kiểm thử · QA-02 quy ước code

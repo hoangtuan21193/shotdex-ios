@@ -37,21 +37,13 @@ private struct AppBannerHost: ViewModifier {
                 }
             }
             .animation(AppTheme.Motion.standard, value: model.current)
-            .sheet(isPresented: Binding(
-                get: { isTop && model.presentedReport != nil },
-                set: { if !$0 { model.presentedReport = nil } }
-            )) {
-                if let report = model.presentedReport {
-                    ReceivedReportSheet(report: report) { model.presentedReport = nil }
-                }
-            }
             .onAppear { model.appear(id) }
             .onDisappear { model.disappear(id) }
     }
 }
 
 /// A brief capsule confirming something that leaves no visible trace, with
-/// an optional button — Undo, Details.
+/// an optional button — Undo, Try Again.
 struct ActionToast: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let text: String

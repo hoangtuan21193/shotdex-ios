@@ -126,8 +126,6 @@ struct ShotDexApp: App {
                         // once, so coming back to the foreground is the other
                         // moment those asks can be answered.
                         Task { await dependencies.refreshWidgetSnapshot() }
-                        // Looks "Add to ShotDex" left while the app was away.
-                        Task { await dependencies.lookInbox.drain() }
                         // The heavy catch-up passes wait until the app has
                         // been in front for 2 s, then start one every 2 s.
                         // All at once they put six database scans of the
@@ -189,17 +187,12 @@ struct ShotDexApp: App {
                 // widget process and parsed by the same type here, so the two
                 // cannot drift apart.
                 .onOpenURL { url in
-                    // A look opened from AirDrop, Files, Messages or Mail.
-                    if url.isFileURL {
-                        Task { await dependencies.lookInbox.receive(url) }
-                        return
-                    }
                     guard let link = WidgetDeepLink(url: url) else { return }
                     switch link {
                     case .onThisDay(let dayKey):
                         guard let date = WidgetSharedContainer.date(fromDayKey: dayKey) else { return }
                         IntentRouter.shared.request(.onThisDay(date: date))
-                    case .photo(let assetId, _):
+                    case .photo(let assetId):
                         IntentRouter.shared.request(.photo(assetId: assetId))
                     case .widgetSettings:
                         IntentRouter.shared.request(.widgetSettings)
@@ -208,8 +201,6 @@ struct ShotDexApp: App {
                 .task {
                     // Flags and pending stars, for the grid's glyphs (FS-01.12 §4).
                     await dependencies.photoMarks.loadIfNeeded()
-                    // A look still waiting from a launch that ended mid-import.
-                    await dependencies.lookInbox.drain()
                     // Cheap: a few SELECT DISTINCTs and one Spotlight write.
                     await dependencies.backfillMediaSubtypes()
                     // Edited / burst for the smart album's Photo condition (FS-06.08 §3c).

@@ -394,7 +394,7 @@ extension SelectionToolbarItems {
     /// the catalog cannot fall into `default` unseen.
     static let handledCommands: Set<AppCommand> = [
         .combine, .startCullingPass, .createCollage, .markup, .resize, .compressVideos, .exportPhotos,
-        .addToCollection, .captionKeywords, .exportEXIF, .lightroomEdits, .uploadToServer, .duplicate, .keepOnDevice,
+        .addToCollection, .captionKeywords, .exportEXIF, .uploadToServer, .duplicate, .keepOnDevice,
         .selectAll, .favorite, .marks, .adjustDate, .adjustLocation, .copy, .print, .hide, .removeFromAlbum,
     ]
 }
@@ -479,8 +479,6 @@ private extension SelectionToolbarItems {
                 }
                 .disabled(model.imageSelectionCount < 1)
             }
-        case .lightroomEdits:
-            LightroomEditsSelectionRow(ids: ids)
         case .uploadToServer:
             if let onUploadToServer = model.onUploadToServer {
                 UploadToServerMenuRow(onPick: onUploadToServer)
@@ -723,46 +721,6 @@ private struct UploadToServerMenuRow: View {
                 }
             } label: {
                 Label("Upload to", systemImage: "server.rack")
-            }
-        }
-    }
-}
-
-/// `Import Lightroom Edits` in a selection's ⋯, after Export EXIF (FS-19.02
-/// §4, AC-53): Lightroom's develop settings in each selected photo's
-/// sidecar become its recipe. Only while the library has a folder, drive or
-/// server — the Photos library alone has no sidecars to read. The banner
-/// says it started, then what it did; the selection stays.
-struct LightroomEditsSelectionRow: View {
-    let ids: [String]
-    @Environment(AppDependencies.self) private var dependencies
-
-    static func isOffered(sourceKinds: [SourceRowText.Kind]) -> Bool {
-        sourceKinds.contains { $0 != .photos }
-    }
-
-    var body: some View {
-        if Self.isOffered(sourceKinds: dependencies.sources.rows.map(\.text.kind)) {
-            Button(action: run) {
-                Label(String(localized: "Import Lightroom Edits", comment: "Selection ⋯: turn the Lightroom settings in the photos' .xmp sidecars into ShotDex edits"),
-                      systemImage: "camera.filters")
-            }
-            .disabled(ids.isEmpty)
-        }
-    }
-
-    private func run() {
-        let ids = ids, banner = dependencies.banner, roots = dependencies.folderRoots, queue = dependencies.sidecarQueue
-        let importer = LightroomEditsImport(database: dependencies.database) { sourceId, path in
-            roots.fileURL(sourceId: sourceId, relativePath: path)
-        }
-        Task { @MainActor in
-            var isFirst = true
-            _ = await importer.perform(photoIds: ids, sidecarQueue: queue) { line in
-                // The progress line stays until the result replaces it.
-                banner.show(line, readingTime: isFirst ? .seconds(60) : .seconds(4))
-                if !isFirst { AccessibilityNotification.Announcement(line).post() }
-                isFirst = false
             }
         }
     }

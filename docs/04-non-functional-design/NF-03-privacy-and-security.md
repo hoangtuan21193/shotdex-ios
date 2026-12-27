@@ -114,13 +114,13 @@ extension widget — widget chỉ đọc bản ghi app để lại trong thư m�
 | Target | Khai gì |
 |---|---|
 | App (iOS) và ShotDexMac | dùng **kho cài đặt** — kho mặc định (`CA92.1`) và **kho theo nhóm app** (`1C8F.1`: địa chỉ server `.local` đã phân giải, `ServerAddressBook`; trên Mac thêm liên lạc với tiến trình nền `MacAgentLink`); dữ liệu widget vẫn đi qua **file trong thư mục chung**; **dung lượng đĩa** (`E174.1`, `85F4.1`) và **ngày của file** (`C617.1`, `3B52.1`). Khai **thu thập** `Customer Support` + `Other Diagnostic Data` — không gắn với danh tính, không theo dõi, mục đích App Functionality — cho phiếu hỗ trợ người dùng tự gửi (nội dung, chẩn đoán thô, log nếu chọn) tới `api.shotdex.app` (row 29j Mac, row 29l iOS, 2026-11-27). Thêm **Device ID** — mã khoá App Attest của bản cài gửi kèm phiếu hỗ trợ (§2), cả iOS lẫn Mac vì `SupportAttestation` ở `Data/Sources` dùng chung — và, **chỉ iOS**, **Coarse Location** — toạ độ làm tròn tới Open-Meteo cho widget thời tiết (§2d); cả hai không gắn danh tính, không theo dõi, App Functionality (row 29p) |
-| Năm extension (Widget, Share, AddLook, EditAction, BackupUpload) và ShotDexKit | không dùng API nào thuộc diện phải khai lý do — bản khai rỗng |
+| Ba extension (Widget, Share, BackupUpload) và ShotDexKit | không dùng API nào thuộc diện phải khai lý do — bản khai rỗng |
 
 - Mọi target đều khai **không theo dõi người dùng**; ngoài phiếu hỗ trợ và thời tiết ở trên **không thu thập dữ liệu**: lời gọi mạng chỉ tới các dịch vụ nêu ở
   ngoại lệ §2–§2d và tới server/dịch vụ người dùng tự cài, không có thư viện phân tích hay báo lỗi nào, và việc nhận diện người/thú chạy **hoàn toàn trên máy**.
 - **Nhận dạng giọng nói chỉ chạy trên máy** (phụ đề Video Studio, [FS-12.14](../02-functional-spec/FS-12-video-studio/14-captions.md)):
   không có model trên máy thì không chạy, không bao giờ rơi sang máy chủ.
-- Trình build tự đưa bản khai vào phần tài nguyên — đã kiểm bản build ra: **mọi bản khai (app, 5 extension, ShotDexKit) nằm đúng chỗ**; bản khai row 29p trùng từng byte với bản trong gói build Debug 2026-11-27 — `ShotDex.app/PrivacyInfo.xcprivacy` (iOS, build/sim) và
+- Trình build tự đưa bản khai vào phần tài nguyên — đã kiểm bản build ra: **mọi bản khai (app, extension, ShotDexKit) nằm đúng chỗ**; bản khai row 29p trùng từng byte với bản trong gói build Debug 2026-11-27 — `ShotDex.app/PrivacyInfo.xcprivacy` (iOS, build/sim) và
   `ShotDex.app/Contents/Resources/PrivacyInfo.xcprivacy` (Mac, build/mac); iOS và Mac giờ khác nhau đúng một mục (Coarse Location chỉ ở iOS).
 
 ## 4b. Nhãn riêng tư App Store (App Privacy trên App Store Connect)

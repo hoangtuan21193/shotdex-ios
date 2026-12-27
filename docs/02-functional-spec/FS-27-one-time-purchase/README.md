@@ -29,9 +29,8 @@ universal purchase Mac; cờ build mở khoá bản tự cài của chủ dự �
 
 **Cố ý không có:** subscription, watermark, quảng cáo, tài khoản ShotDex, server kiểm biên lai, DeviceCheck (cần server)
 — người dùng 2026-09-30 và luật "không rời máy". **Family Sharing** (người dùng 2026-11-26: tắt). Mua trong extension —
-extension của ShotDex không làm việc cần mua nào (Share chỉ ghi ảnh vào thư viện, Edit in ShotDex chỉ mở app —
-[EX-03](../../03-extensions-and-integrations/EX-03-share-extension.md),
-[EX-05](../../03-extensions-and-integrations/EX-05-edit-action-extension.md)); chỗ chặn nằm trong app.
+extension của ShotDex không làm việc cần mua nào (Share chỉ ghi ảnh vào thư viện —
+[EX-03](../../03-extensions-and-integrations/EX-03-share-extension.md)); chỗ chặn nằm trong app.
 
 ## 3. Khoá cái gì (người dùng 2026-11-26)
 

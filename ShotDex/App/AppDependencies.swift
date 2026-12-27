@@ -145,8 +145,6 @@ final class AppDependencies {
     let photoRotator: PhotoRotator
     /// Revert to Original from the viewer (FS-02.04 §9b).
     let photoReverter: PhotoReverter
-    /// Looks opened from AirDrop, Files, Messages or Mail (FS-03.14c §4).
-    let lookInbox: LookInbox
     /// The order and visibility of the Collections tab's sections.
     let collectionsLayout: CollectionsLayoutStore
     /// Photos opened and photos shared, for the Recently Viewed / Recently
@@ -624,7 +622,6 @@ final class AppDependencies {
                 Task { await photoMarks?.retryFailedRatingWrite() }
             }
         }
-        self.lookInbox = LookInbox(looks: lookPresets, luts: importedLUTs, banner: banner)
         self.collectionsLayout = CollectionsLayoutStore()
         self.spotlight = SpotlightIndexer(
             libraryQueries: libraryQueries,

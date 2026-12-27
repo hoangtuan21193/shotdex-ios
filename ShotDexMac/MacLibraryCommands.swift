@@ -52,8 +52,6 @@ struct MacLibraryTarget {
     var upload: () -> Void
     /// File › Keep on This Mac… (board `MAC_KeepOnMac`).
     var keep: () -> Void = {}
-    /// File › Import Lightroom Edits (FS-19.02 §4, AC-53).
-    var importLightroomEdits: () -> Void = {}
     /// Go › Back ⌘[ (the toolbar's ◀): the viewer closes, an album goes back to
     /// where it was opened. Nil: nowhere to go back to.
     var back: (() -> Void)? = nil
@@ -260,11 +258,6 @@ struct MacLibraryCommands: Commands {
             // Board `MAC_MenuBar`: copies of drive and server photos kept on this Mac (intent keep-offline Q7).
             Button(MacKeepRequest.menuTitle) { library?.keep() }
                 .disabled(library?.hasSelection != true)
-            // Lightroom's develop settings in the sidecars become edits — on command only (FS-19.02 §4).
-            Button(String(localized: "Import Lightroom Edits", comment: "Mac menu: File › Import Lightroom Edits (the selected photos' .xmp sidecars become ShotDex edits)")) {
-                library?.importLightroomEdits()
-            }
-            .disabled(library?.hasSelection != true)
             Divider()
             // The viewer's photo or the one selected (board `MAC_Export`); in the editor, the photo open there.
             Button(MacCommand.saveAndExport.title) {

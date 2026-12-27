@@ -46,7 +46,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
     // Rows only the touch lists carry (no menu-bar row of their own).
     /// Rating ▸ and Flag ▸ drawn together (`PhotoMarkMenus`).
     case marks
-    case share, compressVideos, addToCollection, lightroomEdits, keepOnDevice
+    case share, compressVideos, addToCollection, keepOnDevice
     case removeFromAlbum, showInLibrary, cullFromHere, liveText, saveAsVideo, trim
     case showOnMap, showInAllPhotos, viewPanorama, chooseFrames, slideshow
 
@@ -101,7 +101,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
              .revertToOriginal:
             .app
         // The touch lists' own rows are all built.
-        case .marks, .share, .compressVideos, .addToCollection, .lightroomEdits, .keepOnDevice,
+        case .marks, .share, .compressVideos, .addToCollection, .keepOnDevice,
              .removeFromAlbum, .showInLibrary, .cullFromHere, .liveText, .saveAsVideo, .trim,
              .showOnMap, .showInAllPhotos, .viewPanorama, .chooseFrames, .slideshow:
             .app
@@ -146,7 +146,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
              .goAlbums, .goStatistics, .goDuplicates, .goCollages, .goOnServer, .goToDate:
             .go
         case .help, .searchSyntax, .keyboardShortcuts, .support: .help
-        case .marks, .share, .compressVideos, .addToCollection, .lightroomEdits, .keepOnDevice,
+        case .marks, .share, .compressVideos, .addToCollection, .keepOnDevice,
              .removeFromAlbum, .showInLibrary, .cullFromHere, .liveText, .saveAsVideo, .trim,
              .showOnMap, .showInAllPhotos, .viewPanorama, .chooseFrames, .slideshow:
             nil
@@ -309,7 +309,6 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .marks: MarkCopy.rating
         case .compressVideos: VideoCompressionCopy.command
         case .addToCollection: String(localized: "Add to Collection", comment: "Photo command")
-        case .lightroomEdits: String(localized: "Import Lightroom Edits", comment: "Selection ⋯: turn the Lightroom settings in the photos' .xmp sidecars into ShotDex edits")
         // The row's words name the device (`KeepRequest.menuTitle`, app
         // target); the catalog only orders it.
         case .keepOnDevice: rawValue
@@ -432,7 +431,7 @@ enum CommandCatalog {
         case .selectionMenu:
             [
                 [.combine, .startCullingPass, .createCollage, .markup, .resize, .compressVideos, .exportPhotos,
-                 .addToCollection, .captionKeywords, .exportEXIF, .lightroomEdits, .uploadToServer, .print, .duplicate, .keepOnDevice],
+                 .addToCollection, .captionKeywords, .exportEXIF, .uploadToServer, .print, .duplicate, .keepOnDevice],
                 [.selectAll, .favorite, .marks, .adjustDate, .adjustLocation, .copy],
                 [.hide, .removeFromAlbum],
             ]

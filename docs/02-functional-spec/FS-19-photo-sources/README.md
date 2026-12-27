@@ -82,7 +82,6 @@ album của ShotDex chứa ảnh mọi nguồn ([05 §6](05-data.md)).
 | [FS-08](../FS-08-settings/README.md) · [FS-09](../FS-09-onboarding-and-permissions.md) | Settings "Photo Library" → **Sources** mọi thiết bị; lần mở đầu là thư viện trống có 3 cách thêm nguồn |
 | [FS-06.01](../FS-06-collections/01-tabs-tokens-and-album-management.md) | mục **Hidden** (ảnh ShotDex ẩn, không phải album Hidden của Photos); album ShotDex cạnh album Photos |
 | [FS-06.06b](../FS-06-collections/06b-duplicates-marks-merge-delete.md) | Merge với ảnh file chỉ thừa hưởng sao, cờ, keyword |
-| [FS-03.14b](../FS-03-photo-editor/14b-lightroom-mapping.md) | lệnh **Import Lightroom Edits** cho ảnh file có sidecar |
 | [FS-20](../FS-20-card-ingest/README.md) | SHA-256 cả file là bước kiểm bản chép; hash nội dung (phần ảnh) do nguồn tính ([02 §1](02-identity-and-sidecars.md)) |
 | [NF-02](../../04-non-functional-design/NF-02-memory-and-resources.md) · [NF-03](../../04-non-functional-design/NF-03-privacy-and-security.md) | trần cache preview trên đĩa; ghi `.xmp` lên server của người dùng là dữ liệu rời máy |
 

@@ -190,8 +190,6 @@ Accent cũng là **tint của cả app** (người dùng 2026-10-12): `ShotDexAp
 cho mọi `UIWindow`, nên nút, link, công tắc (track bật), picker, menu hệ thống đều màu accent, không còn xanh iOS hay
 xanh lá. Hành động phá huỷ vẫn đỏ qua `role: .destructive`. Không đặt lại `.tint(.blue)`/màu xanh ở màn nào. Ngoại lệ: Video Studio đặt `.tint(.white)` ở gốc (accent chỉ cho Export, §3.3); công tắc của nó là công tắc trắng của editor trên phone/Duo, và ở cột kiểu Mac của iPad vẫn là công tắc hệ thống xanh lá như board F6_IP_PencilTrim (màu bật quen thuộc của iOS — trắng trên rãnh hệ thống 51×31 sẽ trùng màu núm). Settings **không** còn là ngoại lệ (người dùng 2026-12-11, theo mọi board Settings): công tắc và nút chữ trong Settings màu accent như phần còn lại của app; `settingsSheet` đặt `.tint(AppAccent.color)` (luật tint hệ thống của FS-08.01b AC-9 / row 29o đã bỏ). Trên iOS 26 Done/Save là nút tròn kính accent; trước iOS 26 `ToolbarConfirmButton` là nút chữ, nên chữ màu accent (giống Done). Trên Mac nút đó là nút mặc định `MacPushButtonStyle(isDefault: true)` (nền accent, MAC_STYLE).
 
-Extension Edit (`ShotDexEditAction`) không link app lẫn kit, nên alert của nó chép lại hai giá trị của `AppAccent.color` (`ActionViewController.accent`). Đổi màu amber thì sửa cả hai chỗ.
-
 **Một màn, một nút accent** (người dùng 2026-10-12: "một màn hình không nên có 2 button cùng màu accent"). Nền accent
 (đặc hoặc nhạt kiểu `.bordered`) chỉ dành cho **một** hành động chính của màn: Done, Save, Start, Choose “…”. Trên iOS 26,
 nút `.confirmationAction`/`.borderedProminent` ở toolbar đã là nút đó. Mọi thứ khác bấm được trên cùng màn không mang nền
