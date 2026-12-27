@@ -30,26 +30,6 @@
   {
    "action": "screenshot",
    "name": "2-viewer"
-  },
-  {
-   "action": "wait",
-   "seconds": 3
-  },
-  {
-   "action": "tap",
-   "label": "Edit"
-  },
-  {
-   "action": "wait",
-   "seconds": 12
-  },
-  {
-   "action": "screenshot",
-   "name": "3-editor"
-  },
-  {
-   "action": "wait",
-   "seconds": 3
   }
  ]
 }

@@ -215,63 +215,6 @@
   {
    "action": "tap",
    "label": "Show as line"
-  },
-  {
-   "action": "wait",
-   "seconds": 2
-  },
-  {
-   "action": "launch"
-  },
-  {
-   "action": "wait",
-   "seconds": 10
-  },
-  {
-   "action": "tap",
-   "label": "Photo, file type",
-   "type": "cell",
-   "index": 0
-  },
-  {
-   "action": "wait",
-   "seconds": 5
-  },
-  {
-   "action": "tap",
-   "label": "Edit",
-   "type": "button"
-  },
-  {
-   "action": "wait",
-   "seconds": 12
-  },
-  {
-   "action": "screenshot",
-   "name": "05-editor-tools"
-  },
-  {
-   "action": "dump",
-   "name": "05-editor-tools",
-   "type": "button"
-  },
-  {
-   "action": "tap",
-   "label": "Crop",
-   "type": "button"
-  },
-  {
-   "action": "wait",
-   "seconds": 4
-  },
-  {
-   "action": "screenshot",
-   "name": "06-crop-session"
-  },
-  {
-   "action": "dump",
-   "name": "06-crop-session",
-   "type": "button"
   }
  ]
 }

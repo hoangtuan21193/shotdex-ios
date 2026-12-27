@@ -114,7 +114,7 @@ AC-26…AC-38 đo trên panel lớp cũ; hành vi giữ nguyên nên test còn g
 | AC-30 | lớp nét vẽ có 3 nét | Undo một lần | còn 2 nét, lớp vẫn còn và vẫn chọn | `EditorDrawLayerTests.eachStrokeIsOneUndoStep` + ảnh iPhone 17 26.5, 2026-09-24 |
 | AC-31 | 2 lớp: chữ trên, nét vẽ dưới | `⋯` của nét vẽ → Bring Forward | nét vẽ ghép trên chữ ở bản xuất | `PhotoDrawingModelsTests.aDrawingLayerComposesInStackOrder` |
 | AC-32 | lớp chữ đang chọn | chạm vùng trống trên ảnh | khung chọn trên ảnh mất; panel vẫn là hàng của lớp chữ đó | `MarkupPhonePanelTests.tapOnEmptyPhotoKeepsThePanelLayer` |
-| AC-33 | lớp chữ, hàng Color | dump hàng | 6 ô màu = 4 mức xám + 2 màu, cộng ô custom | dump `iphone-panel-inventory.json` (text-1) iPhone 17 Pro 26.5, 2026-09-25: White · Grey 72 percent · Grey 40 percent · Black · Cream · Red + Custom color |
+| AC-33 | lớp chữ, hàng Color | dump hàng | 6 ô màu = 4 mức xám + 2 màu, cộng ô custom | dump (text-1) iPhone 17 Pro 26.5, 2026-09-25: White · Grey 72 percent · Grey 40 percent · Black · Cream · Red + Custom color |
 | AC-34 | lớp chữ, hàng Color | chạm ô custom, rồi `‹` | bảng màu hiện rồi đóng; panel không đổi chiều cao | ảnh iPhone 17 26.5, 2026-09-24 (bảng màu + ống hút); `MarkupPhonePanelTests.recentColorsAreNewestFirstAndCapped` |
 | AC-35 | 8 lớp, danh sách cuộn ở đầu | chạm lớp thứ 8 trên ảnh | lớp 8 được chọn, hàng của nó nằm trọn trong danh sách | ảnh iPhone 17 26.5, 2026-09-25: 8 lớp, lớp 1 kéo ra góc trên-trái, chạm nó trên ảnh → dải cuộn tới cuối, thumbnail có vòng chọn nằm trọn |
 | AC-36 | 1 lớp | chạm `+` rồi `‹` | vẫn 1 lớp, lớp cũ vẫn chọn | `MarkupPhonePanelTests.plusThenBackMakesNothing` |

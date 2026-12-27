@@ -18,7 +18,7 @@ Chỉnh một mask trên iPhone gần như không làm được: panel chỉ cò
 nhất nằm cuối một danh sách dài.
 
 Đo trên iPhone 17 (402×874, iOS 26.5), ảnh Skógafoss, `Tools/ui-drive` với
-[`iphone-mask-panel.json`](../../ShotDexUITests/scripts/iphone-mask-panel.json)
+`iphone-mask-panel.json`
 ([ảnh 1](assets/2026-09-25-mask-phone-panel/2-brush-top.jpg) ·
 [ảnh 2](assets/2026-09-25-mask-phone-panel/3-brush-scrolled.jpg) ·
 [ảnh 3](assets/2026-09-25-mask-phone-panel/4-linear-top.jpg)). Vùng thông số chạy từ y=616 tới bánh xe nhóm ở

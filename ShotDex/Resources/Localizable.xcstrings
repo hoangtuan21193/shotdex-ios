@@ -17,30 +17,6 @@
       "comment" : "Settings sidebar, ShotDex Unlock row value: days left in the free week",
       "extractionState" : "manual"
     },
-    "%lld adjustments" : {
-      "comment" : "iPad Save Edit sheet subtitle: how many things the edit changes, e.g. 9 adjustments",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld adjustment"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld adjustments"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld backups · each one watches its source" : {
       "comment" : "Backup frame subtitle: how many jobs (plural); each keeps watching its source",
       "extractionState" : "manual",
@@ -97,18 +73,6 @@
       "comment" : "Create Collage refused: too many photos picked",
       "extractionState" : "manual"
     },
-    "A video is made from photos and videos in Photos Library. Items in folders, on drives and on servers can't go into a video." : {
-      "comment" : "Create Video refused: nothing picked is in Photos Library",
-      "extractionState" : "manual"
-    },
-    "A video needs at least 1 photo or video iOS can read." : {
-      "comment" : "Create Video refused: nothing left after skipping RAWs iOS can't read",
-      "extractionState" : "manual"
-    },
-    "A video needs at least 1 photo or video." : {
-      "comment" : "Create Video refused: nothing left to use",
-      "extractionState" : "manual"
-    },
     "Add a server to back up to." : {
       "comment" : "Backup form footer: why Start is off — no connection"
     },
@@ -142,10 +106,6 @@
     },
     "Can't Create Collage" : {
       "comment" : "Create Collage refused: alert title",
-      "extractionState" : "manual"
-    },
-    "Can't Create Video" : {
-      "comment" : "Create Video refused: alert title",
       "extractionState" : "manual"
     },
     "Can't reach the App Store. Check your connection." : {
@@ -200,10 +160,6 @@
       "comment" : "Create Collage: asks before leaving out photos from other sources",
       "extractionState" : "manual"
     },
-    "Create Video with ^[%lld Item](inflect: true)?" : {
-      "comment" : "Create Video: asks before leaving out items from other sources",
-      "extractionState" : "manual"
-    },
     "Current photo" : {
       "comment" : "Slideshow presenter, VoiceOver: the photo on the external screen (no file name known)",
       "extractionState" : "manual"
@@ -220,27 +176,9 @@
       "comment" : "VoiceOver hint: On This iPad's Remove from iPad",
       "extractionState" : "manual"
     },
-    "Discard Unsaved Edits?" : {
-      "comment" : "Mac editor: leaving with file photo edits that were not saved because saving needs ShotDex Unlock",
-      "extractionState" : "manual"
-    },
     "Downloading from servers needs ShotDex Unlock." : {
       "comment" : "Unlock sheet card: Import from Server, Keep on this device or Save to Photos for a server photo",
       "extractionState" : "manual"
-    },
-    "Edited · Not Saved" : {
-      "comment" : "Editor toolbar, iOS and Mac: a file photo's edit is kept in the editor but not saved, because saving needs ShotDex Unlock; opens the Unlock sheet",
-      "extractionState" : "manual"
-    },
-    "Editing is free. Saving needs ShotDex Unlock." : {
-      "comment" : "Editor: short notice over the photo once per session when saving needs the purchase",
-      "extractionState" : "manual"
-    },
-    "Editor toolbar" : {
-      "comment" : "VoiceOver: the iPad editor's toolbar"
-    },
-    "Edit Version" : {
-      "comment" : "iPad editor toolbar: the file name, a menu of RAW / JPEG versions to edit"
     },
     "End Slideshow" : {
       "comment" : "Slideshow presenter: ends the slideshow (also Esc)",
@@ -312,14 +250,6 @@
     },
     "Keeps what was checked so far." : {
       "comment" : "VoiceOver hint: what Stop Checking does, whichever step is running",
-      "extractionState" : "manual"
-    },
-    "Keeps what was compared so far." : {
-      "comment" : "VoiceOver hint: what Stop Checking does",
-      "extractionState" : "manual"
-    },
-    "Look Amount" : {
-      "comment" : "VoiceOver: the iPad editor's look strength field, 0 to 100",
       "extractionState" : "manual"
     },
     "Match iPad Zoom" : {
@@ -406,16 +336,8 @@
       "comment" : "Unlock sheet: line under the title",
       "extractionState" : "manual"
     },
-    "Only photos and videos in Photos Library go into a video. ^[%lld item](inflect: true) from other sources will be left out." : {
-      "comment" : "Create Video: how many picked items from folders, drives or servers are left out",
-      "extractionState" : "manual"
-    },
     "Only photos in Photos Library go into a collage. ^[%lld photo](inflect: true) from other sources will be left out." : {
       "comment" : "Create Collage: how many picked photos from folders, drives or servers are left out",
-      "extractionState" : "manual"
-    },
-    "Opens Presets in the sidebar." : {
-      "comment" : "VoiceOver hint: the iPad editor's look picker",
       "extractionState" : "manual"
     },
     "Paused on External Display" : {
@@ -466,10 +388,6 @@
       "comment" : "Unlock sheet card: Save in Combine (Panorama, HDR, Focus Stack)",
       "extractionState" : "manual"
     },
-    "Saving edits needs ShotDex Unlock." : {
-      "comment" : "Unlock sheet card: Save, Export or Share in the editor, Paste Edits",
-      "extractionState" : "manual"
-    },
     "Saving Markup needs ShotDex Unlock." : {
       "comment" : "Unlock sheet card: Save as Copy or Save Changes in Markup, the tool that puts text, shapes and drawings on a photo",
       "extractionState" : "manual"
@@ -510,10 +428,6 @@
       "comment" : "Slideshow, VoiceOver: bring back the hidden controls",
       "extractionState" : "manual"
     },
-    "Show External Display" : {
-      "comment" : "Editor keyboard shortcut (B) while the external display is blank: show the edit on it again",
-      "extractionState" : "manual"
-    },
     "Show Info" : {
       "comment" : "External Display menu: show the camera line under the photo on the external screen",
       "extractionState" : "manual"
@@ -521,9 +435,6 @@
     "Showing on external display" : {
       "comment" : "VoiceOver: the photo is shown on the external screen",
       "extractionState" : "manual"
-    },
-    "Sidebar" : {
-      "comment" : "iPad editor: the left sidebar's Presets / History switch\nVoiceOver: the iPad editor's Presets and History column"
     },
     "Skip %@" : {
       "comment" : "Event Albums: VoiceOver name of a place's switch, on = photos there are left out"
@@ -572,23 +483,12 @@
       "comment" : "Banner when a video was deleted or changed while the Unlock sheet was open, before its trim could be saved",
       "extractionState" : "manual"
     },
-    "Tool" : {
-      "comment" : "VoiceOver: the iPad editor's Adjust / Crop / Mask / Heal / Markup picker"
-    },
-    "Turns on after you pick a look." : {
-      "comment" : "VoiceOver hint: the iPad editor's Look Amount field while the photo has no look",
-      "extractionState" : "manual"
-    },
     "Unlock" : {
       "comment" : "Unlock sheet: the purchase button while no price is known",
       "extractionState" : "manual"
     },
     "Unlock ShotDex" : {
       "comment" : "Unlock sheet: title",
-      "extractionState" : "manual"
-    },
-    "Unlock ShotDex…" : {
-      "comment" : "Editor, iOS and Mac: in the leave-without-saving alert, opens the Unlock sheet to save the edits held for ShotDex Unlock",
       "extractionState" : "manual"
     },
     "Unlock for %@" : {
@@ -863,20 +763,8 @@
       "comment" : "Unlock sheet card, under the sentence: servers stay browsable",
       "extractionState" : "manual"
     },
-    "Your edits haven't been saved, and saving needs ShotDex Unlock. Discarding them can't be undone." : {
-      "comment" : "Editor, iOS and Mac: leaving with file photo edits held because saving needs ShotDex Unlock",
-      "extractionState" : "manual"
-    },
-    "Your edits stay open in the editor." : {
-      "comment" : "Unlock sheet card, under the sentence: closing the sheet keeps the edits",
-      "extractionState" : "manual"
-    },
     "Your free trial ends tomorrow." : {
       "comment" : "Banner shown once, the day before the 7-day free trial ends",
-      "extractionState" : "manual"
-    },
-    "Your free week ends tomorrow." : {
-      "comment" : "Banner shown once, the day before the free week ends",
       "extractionState" : "manual"
     },
     "Your photos weren't changed." : {
@@ -977,9 +865,6 @@
     " · %@" : {
 
     },
-    " · %lld clips not checked" : {
-      "comment" : "Video Studio ducking: after the summary — clips whose sound could not be read (in iCloud with no network), so they lower nothing (plural)"
-    },
     " · deleting %lld" : {
       "comment" : "Duplicates folded row: photos marked, follows 'Keeping N'"
     },
@@ -1039,9 +924,6 @@
     "%lld opened from here" : {
       "comment" : "Delete copies sheet: how many chosen photos were opened from this source"
     },
-    "%lld photos couldn’t be rotated. Open them in the editor to try again." : {
-      "comment" : "Mac: Image › Rotate failed for several photos (more than 1)"
-    },
     "%lld picked" : {
       "comment" : "Mac inspector: picked photos in the selection"
     },
@@ -1054,9 +936,6 @@
     "1 isn’t in your Photos Library and was skipped." : {
       "comment" : "Mac: one dropped photo is only in a folder or on a server, so a Photos album can't take it"
     },
-    "1 photo couldn’t be rotated. Open it in the editor to try again." : {
-      "comment" : "Mac: Image › Rotate failed for one photo"
-    },
     "1 video wasn’t rotated. Only photos turn with Rotate." : {
       "comment" : "Mac: Image › Rotate on photos and one video"
     },
@@ -1065,12 +944,6 @@
     },
     "About ShotDex" : {
       "comment" : "iPad menu bar: ShotDex › About ShotDex"
-    },
-    "Add Keywords to %lld Photos…" : {
-      "comment" : "Selection inspector: opens Caption & Keywords for the selection (plural)"
-    },
-    "Add Keywords…" : {
-      "comment" : "Selection inspector: opens Caption & Keywords for one photo"
     },
     "Add Source" : {
       "comment" : "iPad sidebar: add a folder, drive or server"
@@ -1083,9 +956,6 @@
     },
     "Adjust Location…" : {
       "comment" : "Photo command: opens the Adjust Location sheet"
-    },
-    "Adjust groups" : {
-      "comment" : "VoiceOver: the editor's Adjust list index (Light, Color…)"
     },
     "Advanced Search…" : {
       "comment" : "Mac menu: Edit › Advanced Search…"
@@ -1141,9 +1011,6 @@
     "Crop" : {
       "comment" : "Editor tool: crop, straighten and perspective"
     },
-    "Crop groups" : {
-      "comment" : "VoiceOver: the editor's Crop list index (Crop, Straighten, Upright, Geometry)"
-    },
     "Cut" : {
       "comment" : "Mac menu: Edit › Cut"
     },
@@ -1155,9 +1022,6 @@
     },
     "Downloading the original from the server, %lld percent" : {
       "comment" : "VoiceOver: the viewer's server download ring"
-    },
-    "Drag a corner or an edge to crop, drag inside to move it, turn with two fingers to straighten. With VoiceOver, use the ratios in the panel and the Angle ruler." : {
-      "comment" : "Crop frame (VoiceOver hint)"
     },
     "Expanded" : {
       "comment" : "VoiceOver: the albums under the iPad sidebar's Albums row show"
@@ -1189,9 +1053,6 @@
     "Groups stay inside one source. Copies in other sources are left alone." : {
       "comment" : "Duplicates: the note under the Source popup's choices on iPhone, iPad and Duo"
     },
-    "Heal" : {
-      "comment" : "Editor tool"
-    },
     "Hidden in ShotDex; the file stays" : {
       "comment" : "Delete copies sheet: what Hide does to a copy"
     },
@@ -1201,16 +1062,10 @@
     "Hide Sidebar" : {
       "comment" : "iPad sidebar: put the sidebar away (⌃⌘S)"
     },
-    "Keep All %lld Photos" : {
-      "comment" : "Duplicates card: keep every photo of this group; the number is the group's size (always 2 or more)"
-    },
     "Lightroom reads these sidecars for RAW files; Capture One and Bridge read them for every format. Photos Library items keep their metadata in Photos." : {
       "comment" : "Settings → Sources: footer under Read and Write .xmp Sidecars"
     },
     "Markup" : {
-      "comment" : "Editor tool"
-    },
-    "Mask" : {
       "comment" : "Editor tool"
     },
     "Mixed · %lld to %lld stars" : {
@@ -1258,9 +1113,6 @@
     "Opened from here" : {
       "comment" : "Delete copies sheet: caption on the copy the photo was opened from"
     },
-    "Opens Caption & Keywords" : {
-      "comment" : "VoiceOver hint on the selection inspector's Add Keywords button"
-    },
     "Opens the Utilities page" : {
       "comment" : "VoiceOver hint on the iPad sidebar's Utilities title"
     },
@@ -1278,9 +1130,6 @@
     },
     "Print…" : {
       "comment" : "iPad menu bar: File › Print…"
-    },
-    "Puts the photo back to level" : {
-      "comment" : "Transform ruler: VoiceOver hint on the Reset Angle value"
     },
     "Quick Look" : {
       "comment" : "Mac menu: Image › Quick Look"
@@ -1447,9 +1296,6 @@
     "Stops the download. The preview stays." : {
       "comment" : "VoiceOver hint: tapping the server download ring"
     },
-    "Swipe up or down to turn the photo a tenth of a degree" : {
-      "comment" : "Transform ruler (VoiceOver hint)"
-    },
     "Taken" : {
       "comment" : "Selection inspector: date range of the selection"
     },
@@ -1516,9 +1362,6 @@
     "Alignment" : {
       "comment" : "Editor text row: the three alignment buttons as one group (VoiceOver)"
     },
-    "Angle" : {
-      "comment" : "Transform ruler (VoiceOver): the photo's straighten angle"
-    },
     "Another smart album is already called “%@”. Choose a different name." : {
       "comment" : "Smart album name already used by another smart album; the name as typed"
     },
@@ -1536,9 +1379,6 @@
     },
     "Filename contains %@" : {
       "comment" : "Search: token made from a word the search did not understand"
-    },
-    "Flip horizontal" : {
-      "comment" : "Transform: disc on the photo that mirrors it left to right"
     },
     "Ignore “%@”" : {
       "comment" : "VoiceOver: the invite chip's x"
@@ -1650,9 +1490,6 @@
       "comment" : "Mac toast after Remove Failed",
       "extractionState" : "manual"
     },
-    "Reset Angle" : {
-      "comment" : "Transform ruler: the value above the ruler; tap puts the angle back to 0"
-    },
     "Select photos on a drive or server, then choose File › Keep on This Mac…. Kept copies open here when the drive or server is not connected." : {
       "comment" : "On This Mac empty state: how to keep photos",
       "extractionState" : "manual"
@@ -1701,9 +1538,6 @@
     },
     "Try a different search." : {
       "comment" : "Search: under No Results"
-    },
-    "Type Pixels" : {
-      "comment" : "Editor text row: VoiceOver action on the Size stepper that opens the type-pixels alert"
     },
     "Underline" : {
       "comment" : "Editor text row: underline toggle (VoiceOver)"
@@ -1830,9 +1664,6 @@
         }
       }
     },
-    "%@ — coming soon" : {
-
-    },
     "%@ — iOS %@ can't read RAW files from this camera yet. You can still view the preview, but you can't edit the RAW." : {
       "comment" : "Viewer card for a RAW iOS can't read: the camera's name, then the iOS version",
       "localizations" : {
@@ -1851,39 +1682,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "%@ · %@ · saved to Photos, then Share" : {
-      "comment" : "Video Studio iPad Export Video: the line under Fit · Fill — length, codec, where it goes",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$@ · saved to Photos, then Share"
-          }
-        }
-      }
-    },
-    "%@ · %@ · then choose where it goes" : {
-      "comment" : "Video Studio iPad Export Video: the line under Fit · Fill for server photos",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$@ · then choose where it goes"
-          }
-        }
-      }
-    },
-    "%@ · %lld BPM" : {
-      "comment" : "Video Studio beats card on the Duo cover: the track's name and tempo — Morning Drive · 96 BPM",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$lld BPM"
           }
         }
       }
@@ -1932,9 +1730,6 @@
           }
         }
       }
-    },
-    "%@ · music" : {
-      "comment" : "Video Studio ducking graph: the bed it draws — A1 · music"
     },
     "%@ · No photos in previous years" : {
       "comment" : "On This Day card subtitle when nothing matches today's date"
@@ -2008,17 +1803,6 @@
         }
       }
     },
-    "%@ + %@" : {
-      "comment" : "Video Studio multi-select: the kinds in the group — 2 videos + 1 photo",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ + %2$@"
-          }
-        }
-      }
-    },
     "%@ × %@" : {
       "comment" : "What differs: pixel dimensions, width by height, e.g. 4032 × 3024",
       "localizations" : {
@@ -2064,17 +1848,6 @@
     "%@ bar chart" : {
 
     },
-    "%@ clip, from second %lld to %lld" : {
-      "comment" : "VoiceOver label for one clip on the Video Studio timeline: its kind and the seconds it spans",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ clip, from second %2$lld to %3$lld"
-          }
-        }
-      }
-    },
     "%@ column chart" : {
 
     },
@@ -2098,9 +1871,6 @@
     },
     "%@ ejected." : {
       "comment" : "Card import banner: the card was let go"
-    },
-    "%@ end" : {
-      "comment" : "VoiceOver: a clip's trailing edge handle on the Video Studio timeline (e.g. Clip 2 end); adjustable a frame at a time"
     },
     "%@ failed" : {
       "comment" : "Activity: count"
@@ -2159,17 +1929,6 @@
     "%@ has no Trash. This file can't be recovered." : {
       "comment" : "Deletion: second confirmation for one file on a volume with no Trash"
     },
-    "%@ in %@" : {
-      "comment" : "Video Studio Save as Look: a node's setting the look already sets — e.g. Exposure in Node 1",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ in %2$@"
-          }
-        }
-      }
-    },
     "%@ in the cloud" : {
       "comment" : "Library footer: files of a folder source that are only in iCloud Drive or another cloud, not downloaded"
     },
@@ -2178,12 +1937,6 @@
     },
     "%@ Is Full" : {
       "comment" : "Backup card: the server has no room"
-    },
-    "%@ is missing. Import it again, then pick it in LUTs." : {
-      "comment" : "Video Studio Look panel: the chosen look's LUT file was deleted — e.g. Kodak 2383 is missing"
-    },
-    "%@ is on this video's timeline. Deleting it removes the file, and the track goes silent in the preview and the export." : {
-
     },
     "%@ isn't an image ShotDex can read." : {
       "comment" : "Download from server: ImageIO could not open the file"
@@ -2418,20 +2171,11 @@
     "%@ ready to move" : {
       "comment" : "Activity, Gathering: photos waiting for Move N…"
     },
-    "%@ settings" : {
-
-    },
-    "%@ size" : {
-
-    },
     "%@ Size" : {
 
     },
     "%@ skipped" : {
       "comment" : "Activity: count"
-    },
-    "%@ start" : {
-      "comment" : "VoiceOver: a clip's leading edge handle on the Video Studio timeline (e.g. Clip 2 start); adjustable a frame at a time"
     },
     "%@ to free" : {
       "comment" : "Duplicates folded row: size of the marked photos"
@@ -2511,17 +2255,6 @@
         }
       }
     },
-    "%@, %@ by %@, %lld frames per second%@, about %lld megabytes" : {
-      "comment" : "Video Studio Export Video: VoiceOver label of a preset row — name, size, rate, codec when not H.264, estimate",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@ by %3$@, %4$lld frames per second%5$@, about %6$lld megabytes"
-          }
-        }
-      }
-    },
     "%@, %@, keeps new photos" : {
       "comment" : "VoiceOver: a kept album chip",
       "localizations" : {
@@ -2579,16 +2312,6 @@
         }
       }
     },
-    "%@, from second %lld to %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, from second %2$lld to %3$lld"
-          }
-        }
-      }
-    },
     "%@, in iCloud, not downloaded" : {
       "comment" : "VoiceOver: grid tile of a folder file that is only in the cloud; the argument is its file name"
     },
@@ -2617,9 +2340,6 @@
         }
       }
     },
-    "%@, unavailable" : {
-      "comment" : "Video Studio Video Settings: VoiceOver name of a dimmed choice, e.g. 4K, unavailable"
-    },
     "%@. %@" : {
       "localizations" : {
         "en" : {
@@ -2639,32 +2359,7 @@
     "%@%% of the short side" : {
       "comment" : "Watermark Size: the height as a share of each photo's short side"
     },
-    "%@%lld dB" : {
-      "comment" : "Video Studio ducking: a level in decibels, with a real minus sign — −12 dB",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@%2$lld dB"
-          }
-        }
-      }
-    },
-    "%@%lld ms" : {
-      "comment" : "Video Studio beats: the Offset of the beat grid in milliseconds — +50 ms",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@%2$lld ms"
-          }
-        }
-      }
-    },
     "%@×" : {
-
-    },
-    "%@s" : {
 
     },
     "%lld" : {
@@ -2728,31 +2423,6 @@
     "%lld are in albums · kept photo joins them" : {
       "comment" : "Duplicates: floating bar, marked photos that are in albums"
     },
-    "%lld beats marked on %@" : {
-      "comment" : "Video Studio beats card on the Duo cover: how many beats are on the bed's lane — 30 beats marked on A1 (plural)",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld beats marked on %2$@"
-          }
-        }
-      }
-    },
-    "%lld beats marked on %@ · found on this %@" : {
-      "comment" : "Video Studio beats card: how many beats are on the bed's lane, and that they were found on this device, not online — 30 beats marked on A1 · found on this iPhone (plural)",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld beats marked on %2$@ · found on this %3$@"
-          }
-        }
-      }
-    },
-    "%lld BPM · 4/4" : {
-      "comment" : "Video Studio beats card: the track's tempo and its (always 4/4) time signature — 96 BPM · 4/4"
-    },
     "%lld built-in" : {
       "comment" : "Settings, Resize Presets value: number of presets that ship with the app"
     },
@@ -2761,12 +2431,6 @@
     },
     "%lld cameras need a sensor format" : {
       "comment" : "Settings root, Camera Database value: number of unknown cameras, more than one"
-    },
-    "%lld can't move" : {
-      "comment" : "Video Studio beats: in the Cut to Beat summary — cuts whose clip cannot reach its bar (plural)"
-    },
-    "%lld captions" : {
-      "comment" : "Video Studio captions: how many caption blocks the lane has (plural)"
     },
     "%lld checked · %@" : {
       "comment" : "Import from Card: ticked photos and their size",
@@ -2779,61 +2443,20 @@
         }
       }
     },
-    "%lld clips" : {
-      "comment" : "Video Projects: how many clips a video project has (plural)"
-    },
-    "%lld Clips" : {
-      "comment" : "Video Studio multi-select: the footer's name for the selected clips — 3 Clips (plural)"
-    },
-    "%lld clips are waiting for iCloud" : {
-      "comment" : "Video Studio banner: clips whose originals have not downloaded yet stay in place as gaps (plural)"
-    },
-    "%lld clips couldn't be loaded and were left out. They may still be in iCloud — check your connection and add them again." : {
-
-    },
-    "%lld clips couldn't be read — they're in iCloud." : {
-      "comment" : "Video Studio captions: clips skipped because their media is not on the device (plural)"
-    },
-    "%lld clips selected" : {
-      "comment" : "Video Studio iPad multi-select: under the frame, at the head of the play row — how many clips are selected (plural)"
-    },
     "%lld could not download" : {
       "comment" : "On This iPhone: failed keeps"
     },
     "%lld custom" : {
       "comment" : "Settings, Resize Presets value: number of presets the user made"
     },
-    "%lld cuts move · largest %@" : {
-      "comment" : "Video Studio beats: the Cut to Beat preview's summary — how many cuts move and the largest move (plural)",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld cuts move · largest %2$@"
-          }
-        }
-      }
-    },
     "%lld days apart" : {
       "comment" : "Duplicates: days between the first and last photo of a group"
-    },
-    "%lld designs" : {
-      "comment" : "Settings, Widgets value: number of photo widget designs"
-    },
-    "%lld f" : {
-      "comment" : "Video Studio frame trim: a short count of frames, after a sign (−4 f) — the narrow form"
     },
     "%lld failed" : {
       "comment" : "Resize summary detail: photos that failed"
     },
     "%lld Files Not Copied" : {
       "comment" : "Backup detail row: files that failed"
-    },
-    "%lld fps" : {
-      "comment" : "Video Studio settings button: the project's frame rate, e.g. 30 fps"
-    },
-    "%lld frames" : {
-      "comment" : "Video Studio frame trim: how many frames the edge moved, after a sign (−4 frames) (plural)"
     },
     "%lld go to %@" : {
       "comment" : "Deletion confirmation: first destination, e.g. '84 go to the Trash'",
@@ -2917,29 +2540,6 @@
     "%lld incomplete conditions won’t be saved." : {
       "comment" : "Smart album count bar note"
     },
-    "%lld item" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld item"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld items"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld item couldn't be imported." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2995,9 +2595,6 @@
     "%lld items in iCloud will finish indexing once you're on Wi-Fi. Local metadata was read without using cellular data." : {
 
     },
-    "%lld items in this video" : {
-      "comment" : "Video Studio Media panel: under its name on the In Video tab — how many uses of library items the video has"
-    },
     "%lld items still waiting for iCloud." : {
 
     },
@@ -3023,9 +2620,6 @@
     },
     "%lld lenses" : {
       "comment" : "VoiceOver value of the Statistics card: lens count"
-    },
-    "%lld looks are missing their LUT and export without it." : {
-      "comment" : "Video Studio Export: how many looks (the video's and clips' own) lost their LUT file; the export goes on without it"
     },
     "%lld more jobs running" : {
       "comment" : "Mac sidebar foot: VoiceOver for the +N more line (jobs running beyond the frames shown)",
@@ -3118,17 +2712,6 @@
         }
       }
     },
-    "%lld of %lld clips · nothing leaves the device" : {
-      "comment" : "Video Studio captions: under the progress bar — clips read so far, and the privacy promise",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld clips · nothing leaves the device"
-          }
-        }
-      }
-    },
     "%lld of %lld done" : {
       "comment" : "Compress Videos: batch counter",
       "localizations" : {
@@ -3136,16 +2719,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld of %2$lld done"
-          }
-        }
-      }
-    },
-    "%lld of %lld drawn" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld drawn"
           }
         }
       }
@@ -3468,9 +3041,6 @@
     "%lld picks" : {
       "comment" : "Culling pass count of Picked photos (plural)"
     },
-    "%lld points" : {
-      "comment" : "Video Studio colour: how many points the curve has"
-    },
     "%lld px" : {
       "comment" : "Watermark Size in pixels of the previewed photo, e.g. 55 px"
     },
@@ -3505,28 +3075,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld selected · %2$@ ›"
-          }
-        }
-      }
-    },
-    "%lld selected · Add puts them at %@" : {
-      "comment" : "Video Studio Media panel: under its name while selecting — how many are picked and the playhead time Add inserts them at",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld selected · Add puts them at %2$@"
-          }
-        }
-      }
-    },
-    "%lld selected, %@ seconds" : {
-      "comment" : "Video Studio multi-select: VoiceOver name of the pill over the timeline — how many clips are selected and how long they run (plural)",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld selected, %2$@ seconds"
           }
         }
       }
@@ -3576,9 +3124,6 @@
       "comment" : "System progress subtitle for the on-server check"
     },
     "%lld★" : {
-
-    },
-    "%llds" : {
 
     },
     "%llds per photo" : {
@@ -3684,9 +3229,6 @@
     "+%lld more" : {
 
     },
-    "+1 Frame" : {
-      "comment" : "Video Studio frame trim: moves the trimmed edge one frame later"
-    },
     "~%@ — not enough free space (need %@ more)" : {
       "comment" : "Panorama size estimate when the device is full",
       "localizations" : {
@@ -3705,20 +3247,11 @@
       "comment" : "Slideshow presenter: the keyboard keys, under the play controls",
       "extractionState" : "manual"
     },
-    "−%lld" : {
-
-    },
-    "−1 Frame" : {
-      "comment" : "Video Studio frame trim: moves the trimmed edge one frame earlier"
-    },
     "0" : {
 
     },
     "1 camera needs a sensor format" : {
       "comment" : "Settings root, Camera Database value with one unknown camera"
-    },
-    "1 design" : {
-      "comment" : "Settings, Widgets value: one photo widget design"
     },
     "1 goes to %@" : {
       "comment" : "Deletion confirmation: one file, first destination"
@@ -3782,65 +3315,17 @@
     "1 video" : {
       "comment" : "Mac index status: one indexed video\nMac toolbar subtitle"
     },
-    "2 Bars" : {
-      "comment" : "Video Studio Cut to Beat: cuts land every second bar"
-    },
-    "4 Bars" : {
-      "comment" : "Video Studio Cut to Beat: cuts land every fourth bar"
-    },
     "4K" : {
       "comment" : "Compress Videos size: cap at 4K"
     },
-    "4K needs 4K clips — %lld of your %lld clips are %@." : {
-      "comment" : "Video Studio Video Settings: why 4K is dimmed — how many clips fall short, and the resolution they all are",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "4K needs 4K clips — %1$lld of your %2$lld clips are %3$@."
-          }
-        }
-      }
-    },
-    "4K needs 4K clips — %lld of your %lld clips are smaller than 4K." : {
-      "comment" : "Video Studio Video Settings: why 4K is dimmed — how many clips fall short, at mixed resolutions",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "4K needs 4K clips — %1$lld of your %2$lld clips are smaller than 4K."
-          }
-        }
-      }
-    },
-    "4K needs 4K clips — 1 of your %lld clips is %@." : {
-      "comment" : "Video Studio Video Settings: why 4K is dimmed — one clip falls short, and its resolution",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "4K needs 4K clips — 1 of your %1$lld clips is %2$@."
-          }
-        }
-      }
-    },
-    "4K needs 4K clips — 1 of your %lld clips is smaller than 4K." : {
-      "comment" : "Video Studio Video Settings: why 4K is dimmed — one clip falls short"
-    },
     "35mm Equivalent" : {
       "comment" : "Info panel row label"
-    },
-    "255" : {
-
     },
     "1080p" : {
       "comment" : "Compress Videos size: cap at 1080p"
     },
     "A" : {
 
-    },
-    "A clip with its own look uses it instead of the video look. Use Video Look hands it back." : {
-      "comment" : "Video Studio iPad Look panel, a clip selected: what a clip's own look means"
     },
     "A daily reminder of what you shot on this date in past years, and how much space it takes. Days with nothing are skipped." : {
 
@@ -3866,9 +3351,6 @@
     "A folder on any saved connection." : {
       "comment" : "Server export: Other Folder row detail"
     },
-    "A mask limits Light, Color, Detail and Effects to one area." : {
-
-    },
     "A message carries your words, the app and iOS version, the device model and roughly how many photos you have. Never a photo, a name or an email address." : {
 
     },
@@ -3878,9 +3360,6 @@
     "A new photo. The originals stay on the server." : {
       "comment" : "Server export: Photos Library row detail, one photo made from several server photos"
     },
-    "A new still photo with the metadata you choose. No Location also leaves the copy's place empty in Photos; No Metadata dates it today." : {
-
-    },
     "A new video. The originals stay on the server." : {
       "comment" : "Server export: Photos Library row detail, a video made from server photos"
     },
@@ -3889,9 +3368,6 @@
     },
     "A photo or two on a day is left alone." : {
 
-    },
-    "A qualifier picks by colour or brightness, not by place, so there is nothing to follow." : {
-      "comment" : "Video Studio colour: why a qualifier cannot be tracked"
     },
     "A smart album needs a name." : {
       "comment" : "Rename smart album: empty name"
@@ -3904,9 +3380,6 @@
     },
     "A token with no value is left out with its separator. RAW + JPEG pairs share one name." : {
       "comment" : "File Name screen footer"
-    },
-    "A window grades part of the frame. Brush, subject and sky are photo-only — they need a pass per frame." : {
-      "comment" : "Video Studio colour: empty state for windows, and which kinds are absent"
     },
     "about %@" : {
       "comment" : "New Backup: estimated size still to copy"
@@ -3956,9 +3429,6 @@
     "Acknowledgements" : {
       "comment" : "Settings → Camera Database: section header over the data credits"
     },
-    "Active" : {
-      "comment" : "Video Studio colour: VoiceOver value for a node that is running"
-    },
     "Actual" : {
 
     },
@@ -3968,14 +3438,8 @@
     "Add" : {
       "comment" : "Add a Source: asks for Photos access"
     },
-    "Add (%lld)" : {
-      "comment" : "Video Studio Media panel: adds the picked items at the playhead, with how many"
-    },
     "Add %@" : {
       "comment" : "Settings → Movie languages: add a language to the list"
-    },
-    "Add %@ window" : {
-      "comment" : "Video Studio colour: adds one local grade"
     },
     "Add a Caption" : {
       "comment" : "Placeholder of the caption field\nPlaceholder of the caption field in Photo Info"
@@ -3994,9 +3458,6 @@
     },
     "Add a Source" : {
       "comment" : "Add a Source: sheet title\nCollections: + beside Sources"
-    },
-    "Add a track from Files — it's saved here for reuse." : {
-
     },
     "Add as Source" : {
       "comment" : "Connection form: index this server's Folder like a folder"
@@ -4022,9 +3483,6 @@
     "Add Connection…" : {
 
     },
-    "Add Design" : {
-
-    },
     "Add Folder or Drive…" : {
       "comment" : "Empty library: opens Add a Source"
     },
@@ -4034,28 +3492,10 @@
     "Add Keywords" : {
       "comment" : "Bulk sheet section: keywords to add"
     },
-    "Add layer" : {
-
-    },
     "Add Layer" : {
 
     },
-    "Add Marker" : {
-      "comment" : "Video Studio keyboard shortcut (M)\nVideo Studio transport: pins a note at the playhead"
-    },
-    "Add Music" : {
-      "comment" : "Video Studio: title of the Music tool's panel"
-    },
-    "Add Music from Files…" : {
-
-    },
-    "Add Node" : {
-      "comment" : "Video Studio colour: adds a correction after the selected one"
-    },
     "Add photo" : {
-
-    },
-    "Add photo or video" : {
 
     },
     "Add photo slot" : {
@@ -4076,12 +3516,6 @@
     "Add Provider…" : {
       "comment" : "Settings › AI: add an AI service"
     },
-    "Add Snapshot" : {
-
-    },
-    "Add Text" : {
-      "comment" : "Video Studio: adds a caption block at the playhead in the last-used font"
-    },
     "Add Title" : {
 
     },
@@ -4094,14 +3528,8 @@
     "Add to this message" : {
 
     },
-    "Add Track" : {
-
-    },
     "Add Watermark" : {
       "comment" : "Watermark screen switch"
-    },
-    "Add widgets by touching and holding the Home Screen. A photo widget draws the time, the date, the month, today's events or the weather over a photo you choose — make a design for each one you want. On This Day needs no setting up." : {
-
     },
     "Added" : {
       "comment" : "Add a Source: the Photos library is already a source"
@@ -4186,12 +3614,6 @@
     "Address" : {
       "comment" : "AI provider form: server address"
     },
-    "Adds a caption in this font" : {
-      "comment" : "Video Studio media pool: what tapping a font row does"
-    },
-    "Adds this to the end of the video track" : {
-      "comment" : "Video Studio media pool: what tapping an item does"
-    },
     "Adjust" : {
       "comment" : "Video Studio compare, iPad portrait: the column of exposure, contrast, saturation and warmth"
     },
@@ -4202,9 +3624,6 @@
 
     },
     "Adjust Location" : {
-
-    },
-    "Adjust to resize the panel" : {
 
     },
     "Adjusting %lld photos. The earliest photo moves to this date and the rest shift by the same amount, keeping their order." : {
@@ -4231,9 +3650,6 @@
     "Advanced Search" : {
 
     },
-    "After" : {
-      "comment" : "Video Studio compare: the label on the edited frame"
-    },
     "AI" : {
       "comment" : "Settings › AI title"
     },
@@ -4258,18 +3674,6 @@
     "Albums you make in Photos or in ShotDex show up here." : {
 
     },
-    "Align" : {
-
-    },
-    "Align Center" : {
-      "comment" : "Video Studio iPad text inspector: centers the caption's lines"
-    },
-    "Align Left" : {
-      "comment" : "Video Studio iPad text inspector: aligns the caption's lines to the left"
-    },
-    "Align Right" : {
-      "comment" : "Video Studio iPad text inspector: aligns the caption's lines to the right"
-    },
     "Aligning…" : {
 
     },
@@ -4281,12 +3685,6 @@
     },
     "All %@ done · writing the log and reading the folders again…" : {
       "comment" : "Activity: a common-photos run past its last photo"
-    },
-    "All %lld spots come off the photo. Undo brings them back." : {
-
-    },
-    "All Clips" : {
-      "comment" : "Video Studio Look panel: a tapped look becomes the whole video's and clears every clip's own"
     },
     "All Folders" : {
       "comment" : "Smart album Source condition: no folder chosen, the whole source"
@@ -4329,9 +3727,6 @@
     },
     "Allow access to check for duplicates." : {
       "comment" : "Duplicates banner when access is denied: what to do"
-    },
-    "Allow access to your photo library in Settings to add photos and videos here." : {
-      "comment" : "Video Studio Media panel: body when Photos access is denied"
     },
     "Allow Calendar Access" : {
 
@@ -4390,9 +3785,6 @@
     "Amount" : {
       "comment" : "Video Studio Look panel: how much of the chosen look is mixed in, 0–100\nVideo Studio compare, iPad portrait: how strongly the look applies\nVideo Studio ducking: how far the music goes down under a voice, in dB"
     },
-    "An approximation, for a curve this list does not name." : {
-      "comment" : "Video Studio colour: what Generic Log is"
-    },
     "An email carries whatever you write, plus the app and iOS versions and the device model, which are filled in for you. Never a photo." : {
 
     },
@@ -4411,15 +3803,6 @@
     "An SMB, SFTP or WebDAV share on a NAS, indexed like a folder. Originals download when you open them." : {
       "comment" : "Add a Source: Server option"
     },
-    "Animate" : {
-
-    },
-    "Animate In" : {
-      "comment" : "Video Studio iPad text panel: title of the pop-up that picks how the caption comes in — Animate In: Fade"
-    },
-    "Animate Out" : {
-      "comment" : "Video Studio iPad text panel: title of the pop-up that picks how the caption goes out — Animate Out: None"
-    },
     "animated" : {
       "comment" : "Photo rule value: an animated image (GIF)"
     },
@@ -4429,14 +3812,8 @@
     "Any" : {
       "comment" : "Rating filter: no constraint on stars"
     },
-    "Any Clip Sound" : {
-      "comment" : "Video Studio ducking: the music goes down whenever a clip has sound of its own"
-    },
     "any keyword" : {
       "comment" : "Chip: photos with at least one keyword"
-    },
-    "Any ratio · 720p–4K · 24/30/60" : {
-      "comment" : "Video Studio Export Video: the Custom row's line before Video Settings are known"
     },
     "Any service that speaks the OpenAI chat API." : {
       "comment" : "AI provider form: compatible service help"
@@ -4468,41 +3845,11 @@
     "Apple Intelligence" : {
       "comment" : "Built-in AI"
     },
-    "Applies the copied look — tone, colour, curve and film look. The crop, masks and markup of each photo are left alone." : {
-
-    },
-    "Applies to the %lld videos" : {
-      "comment" : "Video Studio multi-select: under Speed, which clips it changes — Applies to the 2 videos; one: Applies to the video (plural)"
-    },
     "Apply" : {
       "comment" : "Write the bulk caption and keyword changes"
     },
-    "Apply keeps the crop. Cancel puts the frame back." : {
-
-    },
-    "Apply look %@" : {
-
-    },
-    "Apply look %@, Imported" : {
-
-    },
-    "Apply Previous" : {
-
-    },
-    "Apply to" : {
-      "comment" : "Video Studio clip Look block: label before This Clip · Selected · All Clips"
-    },
     "Apply To" : {
       "comment" : "Video Studio iPad Look panel: header over All Clips · This Clip — where a tapped look goes"
-    },
-    "APPLY TO" : {
-      "comment" : "Video Studio Look panel: header over All Clips · This Clip — where a tapped look goes"
-    },
-    "Apply to %lld Clips" : {
-      "comment" : "Video Studio beats: commits the Cut to Beat preview (plural)"
-    },
-    "Apply to All" : {
-      "comment" : "Video Studio: puts this transition on every cut in the project"
     },
     "Apply to Remaining Conflicts" : {
 
@@ -4511,9 +3858,6 @@
 
     },
     "Arrange" : {
-
-    },
-    "Arrangement" : {
 
     },
     "Artist" : {
@@ -4528,25 +3872,13 @@
     "Audio" : {
       "comment" : "Name of one file behind a photo, as an Info panel heading\nVideo Studio iPad clip panel: header over the clips' volume"
     },
-    "Audio Levels" : {
-      "comment" : "Video Studio: the level meter beside the viewer"
-    },
     "Audio Track" : {
       "comment" : "Info panel section title"
     },
     "Auto" : {
 
     },
-    "Auto Captions" : {
-      "comment" : "Video Studio captions: the row under Add Text that turns speech in the clips into captions"
-    },
     "Auto Crop" : {
-
-    },
-    "Auto Straighten" : {
-
-    },
-    "Auto Sync" : {
 
     },
     "Automatic Backup" : {
@@ -4570,31 +3902,13 @@
     "B" : {
 
     },
-    "B&W Mix" : {
-
-    },
     "Back" : {
       "comment" : "Import from Card: leave the screen\nVideo Studio: leaves the editor"
-    },
-    "Back · Forward a Frame" : {
-      "comment" : "Video Studio keyboard card row: Shift-Left, Shift-Right"
-    },
-    "Back a Frame" : {
-      "comment" : "Video Studio keyboard shortcut (⇧←)\nVideo Studio transport"
-    },
-    "Back a Second" : {
-      "comment" : "Video Studio keyboard shortcut (←)"
     },
     "Back to %@" : {
       "comment" : "VoiceOver: the Watermark screen's back button"
     },
     "Back to layers" : {
-
-    },
-    "Back to masks" : {
-
-    },
-    "Back to the list" : {
 
     },
     "Back up a whole library to your NAS." : {
@@ -4620,9 +3934,6 @@
     },
     "Background" : {
       "comment" : "Video Studio iPad Video Settings: label of Blur · Color · Image — what shows around a fitted clip"
-    },
-    "BACKGROUND" : {
-      "comment" : "Video Studio Video Settings: section header over what shows around a fitted clip"
     },
     "Backing Up · %lld%%" : {
       "comment" : "Backup card: first run, percent done"
@@ -4650,62 +3961,11 @@
         }
       }
     },
-    "Backward · Stop · Forward" : {
-      "comment" : "Video Studio keyboard card row: J, K, L"
-    },
     "Balanced" : {
       "comment" : "Compress Videos quality level"
     },
-    "Basic" : {
-
-    },
-    "Beat %lld · %@ · %@" : {
-      "comment" : "Video Studio beats: the pill over the ruler while a clip edge sticks to a beat — Beat 14 · 0:08.75 · −0.45s",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Beat %1$lld · %2$@ · %3$@"
-          }
-        }
-      }
-    },
-    "Beat %lld, %@, minus %@ seconds" : {
-      "comment" : "Video Studio beats: VoiceOver reading of the snap pill — Beat 14, 0:08.75, minus 0.45 seconds",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Beat %1$lld, %2$@, minus %3$@ seconds"
-          }
-        }
-      }
-    },
-    "Beat %lld, %@, plus %@ seconds" : {
-      "comment" : "Video Studio beats: VoiceOver reading of the snap pill — Beat 14, 0:08.75, plus 0.45 seconds",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Beat %1$lld, %2$@, plus %3$@ seconds"
-          }
-        }
-      }
-    },
-    "Beats" : {
-      "comment" : "Video Studio: the music command that marks a song's beats"
-    },
-    "Before" : {
-      "comment" : "Video Studio compare: the label on the original frame, and VoiceOver's name for it and for the Split handle"
-    },
     "Before and After" : {
       "comment" : "Video Studio keyboard shortcut (\\)\nVideo Studio: compares the clips with and without the look\nWatermark screen: show the photo without the watermark while on"
-    },
-    "Before drops the look, adjustments, color and overlays — the same thing holding the frame shows." : {
-      "comment" : "Video Studio compare, iPad portrait: the note under the Compare column"
-    },
-    "Before shows" : {
-      "comment" : "Video Studio compare, iPad portrait: the row saying what the Before side is"
     },
     "before the first copy" : {
       "comment" : "Backup card: the destination is listed before anything is copied"
@@ -4719,9 +3979,6 @@
     "Black" : {
       "comment" : "Video Studio Video Settings: the black background swatch"
     },
-    "Black and White" : {
-      "comment" : "Sync sheet group"
-    },
     "Blending…" : {
 
     },
@@ -4734,12 +3991,6 @@
     "Blur" : {
       "comment" : "Video Studio Video Settings: the background is the clip itself, blurred; also the slider's name"
     },
-    "Blur In" : {
-
-    },
-    "Blur Out" : {
-
-    },
     "Blurred photo background" : {
 
     },
@@ -4749,20 +4000,11 @@
     "Border" : {
 
     },
-    "Both clips are long enough for this." : {
-      "comment" : "Video Studio transition sheet: the requested length fits"
-    },
     "Both files of this RAW+JPEG pair are renamed. Extensions stay as they are." : {
       "comment" : "Server browser: Rename alert for a RAW+JPEG pair"
     },
     "both on %@" : {
       "comment" : "Duplicates: two identical copies in one source"
-    },
-    "Both sides play and scrub together · %@" : {
-      "comment" : "Video Studio compare: under the two frames, with the playhead"
-    },
-    "Both sides play together · %@" : {
-      "comment" : "Video Studio compare, Duo: under the two frames, with the playhead"
     },
     "bottom" : {
       "comment" : "Watermark position"
@@ -4779,9 +4021,6 @@
     "Boundary Warp" : {
 
     },
-    "Box" : {
-      "comment" : "Video Studio caption style: white text on a dark box"
-    },
     "Bracket · %lld frames · %@" : {
       "comment" : "Duplicates: source-set card title, e.g. Bracket · 5 frames · ±2 EV",
       "localizations" : {
@@ -4796,13 +4035,7 @@
     "Brand" : {
       "comment" : "Mac filter bar chip key: camera brand"
     },
-    "Brightness against position across frame." : {
-      "comment" : "Video Studio scopes: waveform"
-    },
     "Bring Forward" : {
-
-    },
-    "Browse" : {
 
     },
     "Browse and download from Dropbox, Google Drive and other cloud folders" : {
@@ -4814,17 +4047,11 @@
     "Browse and import photos from Dropbox, Google Drive, OneDrive or iCloud Drive, and upload to them. The service's app must be installed." : {
 
     },
-    "Browse Looks" : {
-
-    },
     "Brush" : {
       "comment" : "Focus Stack retouch slider: brush width"
     },
     "Brush size" : {
       "comment" : "Focus Stack retouch slider: brush width, accessibility name"
-    },
-    "BT.2100, as shot on iPhone and many broadcast cameras." : {
-      "comment" : "Video Studio colour: where HLG comes from"
     },
     "Bucket" : {
 
@@ -4844,9 +4071,6 @@
     "Bulk Fill presets use a centered crop for every photo." : {
 
     },
-    "Burn into video" : {
-      "comment" : "Video Studio captions: the switch that draws the captions into every exported frame"
-    },
     "burst" : {
       "comment" : "Photo rule value: a frame of a burst"
     },
@@ -4864,12 +4088,6 @@
         }
       }
     },
-    "Bypass" : {
-      "comment" : "Video Studio colour: switches a node off without deleting it"
-    },
-    "Bypassed" : {
-      "comment" : "Video Studio colour: VoiceOver value for a node that is switched off"
-    },
     "Calendar" : {
 
     },
@@ -4878,9 +4096,6 @@
     },
     "Calendar access is off" : {
 
-    },
-    "Calibration" : {
-      "comment" : "Sync sheet group"
     },
     "Camera" : {
       "comment" : "File name token chip\nMac filter bar chip key: camera body\nSearch suggestion kind: a camera model\nWhat differs: row label\nCard import: a camera on the cable that gives no name\nMac sidebar: what a camera row is (a camera on the USB cable), for VoiceOver\nMac Import from Card header: the source is a camera on the USB cable"
@@ -4893,9 +4108,6 @@
     },
     "Camera Database" : {
 
-    },
-    "Camera, lens, 85mm, ISO 3200…" : {
-      "comment" : "Video Studio Media panel: placeholder of the search field — the Library's query language"
     },
     "Cameras" : {
       "comment" : "Statistics card in Utilities: label under the count of camera bodies"
@@ -4935,9 +4147,6 @@
     "Can't reach %@. Check that it's on and on the same network." : {
       "comment" : "File server error"
     },
-    "Can't read this track" : {
-      "comment" : "Video Studio beats card: the music file could not be decoded"
-    },
     "Can't Reopen This" : {
 
     },
@@ -4947,14 +4156,8 @@
     "Cancel" : {
       "comment" : "AI provider form: keep editing\nAI provider form: keep it\nAI provider form: leave without saving\nAlert button\nBackup form: close without saving\nClose the bulk sheet without writing\nDelete: cancel\nDismiss the failed-write alert\nDuplicates Quick clean: close without marking\nDuplicates: stop the check in progress\nExport sheet: close without exporting\nExport: do not replace\nExport: stop the run (asks first)\nFile Servers: keep the connection\nProgress card: stops the running job\nSettings › Sources: keep the source\nSync sheet: close without syncing\nVideo Studio colour: dismisses the node rename prompt\nVideo Studio: leaves search\nViewer: stops downloading a cloud file"
     },
-    "Cancel Export" : {
-      "comment" : "Video Studio Export: stops the export in progress"
-    },
     "Cancel Export and Remove Copies" : {
 
-    },
-    "Cancel Export?" : {
-      "comment" : "Video Studio Export: title of the confirmation before stopping a running export"
     },
     "Cancel this export?" : {
 
@@ -4980,12 +4183,6 @@
     "Captions" : {
       "comment" : "Video Studio captions: the caption lane C1, and its name in the session footer"
     },
-    "CAPTIONS · %lld" : {
-      "comment" : "Video Studio captions: the header over the list of caption blocks, with how many there are"
-    },
-    "Captions stopped at %lld%%" : {
-      "comment" : "Video Studio captions: the card on a reopened project whose recognition was interrupted"
-    },
     "Capture Kind" : {
       "comment" : "A filter condition a smart album cannot save"
     },
@@ -5010,14 +4207,8 @@
     "center" : {
       "comment" : "Watermark position"
     },
-    "Centre %@" : {
-
-    },
     "Change date" : {
 
-    },
-    "Change Marker Color" : {
-      "comment" : "Video Studio transport: cycles the color of the marker at the playhead"
     },
     "Change Photo" : {
 
@@ -5028,13 +4219,7 @@
     "changed on server" : {
       "comment" : "Common photos log reason: a copy changed since the scan"
     },
-    "Changes apply right away — Export uses them." : {
-      "comment" : "Video Studio Video Settings: under the Output row"
-    },
     "Changes apply to new events only. Albums already in Photos stay as they are." : {
-
-    },
-    "Channel" : {
 
     },
     "Chart" : {
@@ -5054,9 +4239,6 @@
     },
     "Check Library" : {
       "comment" : "Duplicates: run the first check"
-    },
-    "Check None" : {
-      "comment" : "Sync sheet: untick every group"
     },
     "Check the user name and password." : {
       "comment" : "Backup card: what to do after a refused sign-in"
@@ -5125,9 +4307,6 @@
     "Choose a Connection" : {
       "comment" : "Server export: pick the connection for Other Folder"
     },
-    "Choose a Sticker…" : {
-      "comment" : "Video Studio media pool: opens the picker for a sticker image"
-    },
     "Choose Album" : {
 
     },
@@ -5151,9 +4330,6 @@
     },
     "Choose Home" : {
       "comment" : "Server folder picker: pick the SFTP home folder"
-    },
-    "Choose how to select the area. You can add and subtract several kinds inside one mask." : {
-
     },
     "Choose Image" : {
 
@@ -5182,9 +4358,6 @@
     "Choose videos to compress to HEVC" : {
       "comment" : "VoiceOver detail on the Utilities Compress Videos row"
     },
-    "Choose where it goes next" : {
-      "comment" : "Video Studio Export, server photos: the file goes to the export sheet after rendering"
-    },
     "Choose where the photos go." : {
       "comment" : "Card import footer: no destination yet"
     },
@@ -5197,22 +4370,7 @@
     "Cinematic" : {
       "comment" : "Photo rule value: a Cinematic mode video"
     },
-    "Clarity" : {
-      "comment" : "Video Studio Look panel: a photo setting skipped on video"
-    },
-    "Clean" : {
-      "comment" : "Video Studio caption style: white text with a shadow"
-    },
     "Clear" : {
-
-    },
-    "Clear All" : {
-
-    },
-    "Clear All Spots" : {
-
-    },
-    "Clear all spots?" : {
 
     },
     "Clear Captions" : {
@@ -5224,19 +4382,10 @@
     "Clear Flag" : {
       "comment" : "Flag menu: remove Pick or Reject"
     },
-    "Clear Guides" : {
-
-    },
-    "Clear In and Out" : {
-      "comment" : "Video Studio keyboard shortcut (⌥X)"
-    },
     "Clear Index" : {
 
     },
     "Clear Local Metadata Index" : {
-
-    },
-    "Clear Reference" : {
 
     },
     "Clear Results" : {
@@ -5257,9 +4406,6 @@
     "Clear the People and Pets results?" : {
 
     },
-    "Clear Track" : {
-      "comment" : "Video Studio colour: puts the window back where it was drawn"
-    },
     "Clear the search to filter" : {
       "comment" : "iPad toolbar: pointer help on Filter while search results show"
     },
@@ -5268,15 +4414,6 @@
     },
     "Clears people and cars that moved between frames. Shoot from a tripod." : {
       "comment" : "Stack Exposures: what Darken is for"
-    },
-    "Click adds · drag to place" : {
-      "comment" : "Video Studio iPad: under the library cell the pointer skims — a click adds it at the playhead, a drag places it"
-    },
-    "Clip %lld" : {
-      "comment" : "Video Studio viewer header: the video clip under the playhead, by its position on the track"
-    },
-    "clips' own looks" : {
-      "comment" : "Video Studio Save as Look: the looks single clips have, which stay in the video"
     },
     "Close" : {
       "comment" : "Culling pass: leave the pass\nFrame picker: leave the empty state\nVideo Studio: closes a panel"
@@ -5299,9 +4436,6 @@
     "Codec" : {
       "comment" : "Info panel row label\nVideo Studio iPad Video Settings: label of H.264 · HEVC"
     },
-    "CODEC" : {
-      "comment" : "Video Studio Video Settings: section header over H.264 / HEVC"
-    },
     "Collage" : {
       "comment" : "Kind of thing in the Creations list\nServer export: kind of the one file a tool made"
     },
@@ -5317,17 +4451,8 @@
     "Collapse %@" : {
       "comment" : "VoiceOver: fold an inspector section"
     },
-    "Collapse histogram" : {
-
-    },
     "Color" : {
       "comment" : "Video Studio Video Settings: the background is one color"
-    },
-    "Color in %@" : {
-      "comment" : "Video Studio Save as Look: a node's colour settings, which the look already sets — e.g. Color in Node 1"
-    },
-    "Color Mixer" : {
-      "comment" : "Sync sheet group\nVideo Studio colour: per-band HSL"
     },
     "Color Model" : {
       "comment" : "Info panel row label"
@@ -5335,23 +4460,11 @@
     "Color Space" : {
       "comment" : "Export sheet row: the color profile the files are written in\nInfo panel row label"
     },
-    "Colour" : {
-
-    },
-    "Colour controls" : {
-
-    },
     "Combine Photos" : {
       "comment" : "Photo command"
     },
     "Combining…" : {
       "comment" : "Stack screen status while frames are combined"
-    },
-    "Command" : {
-      "comment" : "VoiceOver: the Command key"
-    },
-    "Commands" : {
-      "comment" : "Video Studio: VoiceOver name of the selected item's row of commands"
     },
     "Common" : {
       "comment" : "Mac sidebar foot: a stopped common-photos run, short name beside Paused/Resume"
@@ -5369,9 +4482,6 @@
     },
     "Compare" : {
       "comment" : "Video Studio compare: the iPad dock's column title over Side by Side · Split"
-    },
-    "COMPARE" : {
-      "comment" : "Video Studio Look panel: the header over Split · Hold to Compare"
     },
     "Compare · %lld photos" : {
       "comment" : "Compare title: how many photos of the selection are compared"
@@ -5457,9 +4567,6 @@
     "Connect “%@” or turn off backup." : {
       "comment" : "Card import footer: backup is on but its drive is unplugged"
     },
-    "Connect %@ to edit this photo." : {
-      "comment" : "Viewer: the drive holding this photo is unplugged; Edit and Export are dimmed"
-    },
     "Connect a card reader or the camera over USB-C; the card shows under Sources." : {
       "comment" : "Add a Source: memory card hint"
     },
@@ -5517,9 +4624,6 @@
     "Continue with %lld" : {
 
     },
-    "Control" : {
-      "comment" : "VoiceOver: the Control key"
-    },
     "Conversation" : {
 
     },
@@ -5550,9 +4654,6 @@
     "Copy" : {
       "comment" : "Activity, Gathering: the set copies\nCard import progress row\nPhoto command"
     },
-    "Copy Edits" : {
-
-    },
     "Copying %@ · %@" : {
       "comment" : "Activity: a Copy going",
       "localizations" : {
@@ -5573,14 +4674,8 @@
     "Corners" : {
 
     },
-    "Corrections run left to right. Long-press a node to reorder, rename or bypass it." : {
-      "comment" : "Video Studio colour: how the node chain works"
-    },
     "Could not download. Check the connection and try again." : {
       "comment" : "Keep on This iPhone: a download failed"
-    },
-    "Couldn't add the sticker." : {
-
     },
     "Couldn't add the watermark." : {
       "comment" : "Export summary: the stamp step failed"
@@ -5639,19 +4734,10 @@
     "Couldn't finish writing to Photos. Tap Create to try again." : {
       "comment" : "Event Albums: PhotoKit refused a change"
     },
-    "Couldn't follow that window. Move the playhead to a frame where the subject is clear and try again." : {
-      "comment" : "Video Studio colour: the window tracker did not get a usable track"
-    },
-    "Couldn't Import LUT" : {
-
-    },
     "Couldn't Load Photos" : {
       "comment" : "Alert title: the frames for a stack could not be loaded or combined for the preview"
     },
     "Couldn't load the photos for this collage." : {
-
-    },
-    "Couldn't load the selected items." : {
 
     },
     "Couldn't move ^[%lld file](inflect: true) to %@: %@" : {
@@ -5673,9 +4759,6 @@
     },
     "Couldn't prepare the sound of this video." : {
       "comment" : "Compress Videos: writer refused the audio input"
-    },
-    "Couldn't prepare the video composition." : {
-
     },
     "Couldn't prepare the video encoder." : {
       "comment" : "Compress Videos: writer refused the video input"
@@ -5728,9 +4811,6 @@
     "Couldn't Save Video" : {
 
     },
-    "Couldn't save your video draft" : {
-      "comment" : "Video Studio: banner and alert when the draft could not be written (disk full, database error)"
-    },
     "Couldn't start reading." : {
       "comment" : "Compress Videos: reader did not start"
     },
@@ -5773,9 +4853,6 @@
     "Create Collage" : {
       "comment" : "Photo command"
     },
-    "Create Video" : {
-      "comment" : "Photo command"
-    },
     "Creating Albums…" : {
       "comment" : "Event Albums: writing to Photos"
     },
@@ -5788,22 +4865,7 @@
     "Credit" : {
       "comment" : "Info panel row label"
     },
-    "Crop %@ corner" : {
-
-    },
-    "Crop %@ edge" : {
-
-    },
-    "Crop and Straighten" : {
-      "comment" : "Sync sheet group"
-    },
-    "Crop frame" : {
-
-    },
     "Crop Mode" : {
-
-    },
-    "Crossfade" : {
 
     },
     "Cull %lld Photos" : {
@@ -5818,18 +4880,6 @@
     "Current Version" : {
       "comment" : "Export As: rendered at a preset"
     },
-    "Curve" : {
-
-    },
-    "Curve in %@" : {
-      "comment" : "Video Studio Save as Look: a node's tone curve, which the look already sets — e.g. Curve in Node 1"
-    },
-    "Curve Type" : {
-
-    },
-    "Curves" : {
-      "comment" : "Video Studio colour: the point tone curve"
-    },
     "Custom" : {
       "comment" : "Collage aspect ratio that matches no preset\nFile Name screen: section for a typed template\nFile name template typed by the user\nVideo Studio Export: the row that exports at the project's own Video Settings; a tap opens them"
     },
@@ -5842,16 +4892,10 @@
     "Custom Color" : {
       "comment" : "Video Studio Video Settings: picks a background color of one's own"
     },
-    "Custom Date Format…" : {
-
-    },
     "Custom presets store a name, pixel dimensions, Fill or Fit behavior, quality and output format." : {
 
     },
     "Custom Range…" : {
-
-    },
-    "Custom Time Format…" : {
 
     },
     "Custom…" : {
@@ -5859,12 +4903,6 @@
     },
     "Customize" : {
 
-    },
-    "Cut Clips to Beat" : {
-      "comment" : "Video Studio beats: opens the preview that moves every cut to the nearest bar"
-    },
-    "Cut to Beat" : {
-      "comment" : "Video Studio beats: header over the Cut to Beat preview"
     },
     "Cylindrical" : {
 
@@ -5964,9 +5002,6 @@
     "Deghost" : {
       "comment" : "HDR control: how hard the merge looks for things that moved between frames"
     },
-    "Dehaze" : {
-      "comment" : "Video Studio Look panel: a photo setting skipped on video"
-    },
     "delete" : {
       "comment" : "VoiceOver: compare filmstrip photo is marked for deletion"
     },
@@ -5987,9 +5022,6 @@
     "Delete “%@”?" : {
       "comment" : "Delete smart album prompt\nFile Servers: delete connection alert title"
     },
-    "Delete %@" : {
-
-    },
     "Delete %@?" : {
       "comment" : "AI provider form: delete alert title"
     },
@@ -5998,52 +5030,6 @@
     },
     "Delete %lld from This Device" : {
 
-    },
-    "Delete %lld marked photo" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Delete %lld marked photo"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Delete %lld marked photos"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Delete %lld Photo" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Delete %lld Photo"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Delete %lld Photos"
-                }
-              }
-            }
-          }
-        }
-      }
     },
     "Delete %lld photos" : {
       "comment" : "VoiceOver: the Delete button"
@@ -6098,35 +5084,11 @@
     "Delete Backup" : {
       "comment" : "Backup: delete the job"
     },
-    "Delete Clip" : {
-      "comment" : "Video Studio transport: removes the selected clip"
-    },
-    "Delete Clip at Playhead" : {
-      "comment" : "Video Studio transport: removes the clip under the playhead"
-    },
     "Delete condition" : {
 
     },
     "Delete Connection" : {
       "comment" : "File Servers: confirm delete"
-    },
-    "Delete Draft" : {
-      "comment" : "Video Projects: menu action that deletes a video draft — never the photos or videos it uses"
-    },
-    "Delete Draft?" : {
-      "comment" : "Video Projects: title of the confirmation before a draft is deleted"
-    },
-    "Delete layer" : {
-
-    },
-    "Delete Mask" : {
-
-    },
-    "Delete Music in Use?" : {
-
-    },
-    "Delete Node" : {
-      "comment" : "Video Studio colour"
     },
     "Delete Original" : {
       "comment" : "Compare Videos: move this video's original to Recently Deleted"
@@ -6140,29 +5102,17 @@
     "Delete Point" : {
 
     },
-    "Delete Point Color" : {
-
-    },
     "Delete Provider" : {
       "comment" : "AI provider form: remove it"
     },
     "Delete Smart Album" : {
       "comment" : "Delete smart album: confirm\nSmart album ⋯ menu"
     },
-    "Delete Spot" : {
-
-    },
     "Delete the folder “%@” and everything in it?" : {
       "comment" : "Server browser: delete a folder"
     },
     "Delete this backup?" : {
       "comment" : "Backup: confirm deleting a job"
-    },
-    "Delete This Shape" : {
-
-    },
-    "Delete window" : {
-      "comment" : "Video Studio colour"
     },
     "Deleted ^[%lld file](inflect: true) permanently." : {
       "comment" : "Deletion banner: files on a volume with no Trash"
@@ -6187,20 +5137,11 @@
     "Depth Map" : {
       "comment" : "Focus Stack method: pick each point from its sharpest frame, smoothed like a depth map"
     },
-    "Deselect" : {
-      "comment" : "Video Studio keyboard shortcut (Esc)"
-    },
     "Deselect All" : {
 
     },
     "Destination" : {
       "comment" : "Backup form section\nExport sheet section\nImport option row\nImport option screen title"
-    },
-    "Detail" : {
-      "comment" : "Sync sheet group"
-    },
-    "detected" : {
-      "comment" : "Video Studio iPad clip inspector: after the tempo — 96 BPM · 4/4 detected"
     },
     "Diagnostic Log" : {
 
@@ -6210,12 +5151,6 @@
     },
     "Digital Zoom" : {
       "comment" : "Info panel row label"
-    },
-    "Dim photo" : {
-
-    },
-    "Dim Photo" : {
-
     },
     "Dimensions" : {
       "comment" : "Info panel row label\nWhat differs: row label, pixel width by height"
@@ -6229,19 +5164,10 @@
     "Discard Changes?" : {
       "comment" : "Advanced Search: closing with conditions not applied"
     },
-    "Discard changes to %@?" : {
-
-    },
     "Discard this collage?" : {
 
     },
     "Discard this combine?" : {
-
-    },
-    "Discard this editing session?" : {
-
-    },
-    "Discard this video?" : {
 
     },
     "Display" : {
@@ -6276,9 +5202,6 @@
     },
     "Double-click a video to compare it. Originals go to Recently Deleted." : {
       "comment" : "Mac Compress Videos summary: under the buttons"
-    },
-    "Double-tap the Pencil to switch between trim and scrub." : {
-      "comment" : "Video Studio iPad frame trim: what a double-tap on the Apple Pencil does"
     },
     "Download" : {
       "comment" : "Viewer: downloads a file that is only in the cloud"
@@ -6377,62 +5300,14 @@
         }
       }
     },
-    "Downloading from iCloud…" : {
-
-    },
-    "Downloading from iCloud… %lld%%" : {
-
-    },
-    "Draft" : {
-      "comment" : "Video Projects: label on a video project that has never been exported"
-    },
-    "Drag a line along something that should be level" : {
-
-    },
-    "Drag a line along something that should be level, like the horizon or a table edge." : {
-
-    },
-    "Drag a line of text to move it, or drag the background to move the photo. Pinch to resize whatever is selected." : {
-
-    },
-    "Drag a line on the preview to move it, and pinch it to resize. Guides appear when it lines up with the middle, an edge, or another line. The arrows below move it a step at a time, for when a finger is not precise enough. Drag the photo itself — or tap the Photo chip first — to reframe it." : {
-
-    },
     "Drag a photo to where it belongs, or off the panorama to set it aside." : {
-
-    },
-    "Drag on the photo — the loupe shows the pixel under your finger. Lift to pick it." : {
 
     },
     "Drag onto the panorama where it belongs" : {
 
     },
-    "Drag slowly to step one frame · pinch in to return" : {
-      "comment" : "Video Studio timeline at Frame zoom: the hint under the pill"
-    },
-    "Drag the white line across the frame. Before drops the look, adjustments, color and overlays." : {
-      "comment" : "Video Studio Look panel: under COMPARE when Split is chosen"
-    },
-    "Drag to adjust" : {
-
-    },
-    "Drag to compare" : {
-      "comment" : "Video Studio compare: VoiceOver hint on the Split handle"
-    },
-    "Drag to move" : {
-
-    },
-    "Drag to move the crop" : {
-
-    },
     "Drag to move this photo in the panorama" : {
 
-    },
-    "Drag to resize the crop" : {
-
-    },
-    "Drag up for a taller timeline, down for a bigger preview" : {
-      "comment" : "Hint for the Video Studio timeline divider"
     },
     "Draw" : {
 
@@ -6443,23 +5318,11 @@
     "Drop a folder here" : {
       "comment" : "Empty library: drop zone, VoiceOver"
     },
-    "Drop between clips · back on the grid cancels" : {
-      "comment" : "Video Studio Media panel: under its name while an item is being dragged"
-    },
     "Drop here to set aside" : {
 
     },
     "Drop one folder at a time." : {
       "comment" : "Sources: several items dropped"
-    },
-    "Duck in" : {
-      "comment" : "Video Studio ducking: how long the music takes to go down before a voice starts"
-    },
-    "Duck Under" : {
-      "comment" : "Video Studio ducking: header over Voices and Any Clip Sound — what makes the music go down"
-    },
-    "Ducking" : {
-      "comment" : "Video Studio: the music command that lowers music under speech"
     },
     "Duplicate" : {
       "comment" : "Photo command\nSmart album tile menu\nSmart album ⋯ menu\nVideo Studio colour: copies a node after itself\nVideo Studio: the command that copies the selected item right after it"
@@ -6500,16 +5363,10 @@
     "Edit Backup" : {
       "comment" : "Backup form title when editing"
     },
-    "Edit Captions" : {
-      "comment" : "Video Studio captions: the Auto Captions row once the project has a caption lane — opens it"
-    },
     "Edit Chart" : {
 
     },
     "Edit Connection" : {
-
-    },
-    "Edit Curve" : {
 
     },
     "Edit JPEG" : {
@@ -6530,15 +5387,6 @@
     "Edit Smart Album…" : {
       "comment" : "Smart album ⋯ menu"
     },
-    "Edit text full screen" : {
-
-    },
-    "Edit this mask's curve" : {
-
-    },
-    "Edit this photo first, then save the edit here to put it on any other photo." : {
-
-    },
     "Edit which version?" : {
       "comment" : "Action sheet title: a photo has a RAW and a JPEG"
     },
@@ -6553,9 +5401,6 @@
     },
     "Edited · Saved" : {
       "comment" : "Editor toolbar: a file photo's recipe is saved as it changes"
-    },
-    "Edited %@" : {
-      "comment" : "Video Projects: when a draft was last changed; the argument is a relative time such as '5 min. ago'"
     },
     "Editor Error" : {
 
@@ -6572,12 +5417,6 @@
     "Elsewhere" : {
       "comment" : "Utilities tab group: photos kept on other devices and services"
     },
-    "Empty slot, double tap to choose a photo" : {
-
-    },
-    "Enable" : {
-      "comment" : "Video Studio colour: switches a bypassed node back on"
-    },
     "Enclosing Folder" : {
       "comment" : "Server folder picker: open the folder above"
     },
@@ -6587,34 +5426,14 @@
     "End of Set" : {
       "comment" : "Culling summary card title"
     },
-    "End to Playhead" : {
-      "comment" : "Video Studio Trim: cuts the selected clip's end to the playhead"
-    },
-    "Ends on beat %lld · %@ · hold to move freely" : {
-      "comment" : "Video Studio beats: under the Duration slider when the still's end sticks to a beat — which beat, when, and how to let go of it",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Ends on beat %1$lld · %2$@ · hold to move freely"
-          }
-        }
-      }
-    },
     "Enter a name to export." : {
       "comment" : "Server export: the typed name leaves nothing"
-    },
-    "Enter value" : {
-
     },
     "Enter Value…" : {
 
     },
     "Erase" : {
 
-    },
-    "Escape" : {
-      "comment" : "VoiceOver: the Escape key"
     },
     "Estimated size" : {
 
@@ -6634,15 +5453,6 @@
     "Event Albums needs Full Photos Access." : {
       "comment" : "Event Albums: limited or denied access"
     },
-    "Events Listed: %lld" : {
-
-    },
-    "Every Bar" : {
-      "comment" : "Video Studio beats: snap only to the first beat of each bar"
-    },
-    "Every Beat" : {
-      "comment" : "Video Studio beats: snap to every beat of the bar"
-    },
     "Every camera in your library has a known sensor format." : {
 
     },
@@ -6651,9 +5461,6 @@
     },
     "Every copy is decided or protected." : {
       "comment" : "Duplicates Quick clean sheet: why it is empty"
-    },
-    "Every cut moves to the nearest bar. One undo." : {
-      "comment" : "Video Studio beats on the Duo cover: under Cut Clips to Beat — what it does, short"
     },
     "Every folder" : {
       "comment" : "Uploaded to Server, wide layout: under the card that holds every uploaded photo"
@@ -6672,9 +5479,6 @@
     },
     "Every photo scanned" : {
       "comment" : "Settings root, People and Pets value once the scan is complete"
-    },
-    "Everything in this look applies to video." : {
-      "comment" : "Video Studio Look panel: nothing in the chosen look is skipped on video"
     },
     "Everything not put in an event" : {
       "comment" : "Event Albums: detail under Unprocessed Album"
@@ -6700,9 +5504,6 @@
     "Expand %@" : {
       "comment" : "VoiceOver: unfold an inspector section"
     },
-    "Expand Text Field" : {
-      "comment" : "Video Studio captions: opens the full-screen text editor for the selected caption"
-    },
     "Export" : {
       "comment" : "Editor: the save button on server photos (FS-17.06)\nExport sheet section: what is written\nExport sheet title\nServer export sheet title\nServer export: run\nSettings: section header over Resize Presets\nVideo Studio Export: starts the export\nVideo Studio: renders the video and saves it"
     },
@@ -6715,12 +5516,6 @@
     "Export EXIF (CSV)" : {
       "comment" : "Photo command"
     },
-    "Export for %@" : {
-      "comment" : "Video Studio Export Video: the export button, naming the chosen preset"
-    },
-    "Export in the rail uses the chosen preset." : {
-      "comment" : "Video Studio Duo cover Export Video: under the presets — the rail's Export button exports with the chosen one"
-    },
     "Export of %@" : {
       "comment" : "Duplicates: caption — this copy is an export of the named original"
     },
@@ -6729,15 +5524,6 @@
     },
     "Export Remaining" : {
       "comment" : "Export: write what is not written yet"
-    },
-    "Export stopped when you left ShotDex. Export again to finish." : {
-      "comment" : "Video Studio Export: the export was cancelled because the app went to the background"
-    },
-    "Export Video" : {
-      "comment" : "Video Studio: title of the export panel"
-    },
-    "Export XMP Preset" : {
-
     },
     "Export…" : {
       "comment" : "Collage of server photos: choose where the collage goes\nCombine of server photos: choose where the result goes\nPanorama of server photos: choose where the result goes\nPhoto command: write the selection to a folder in Files or a saved server\nVideo Studio Export, server photos: renders, then asks where the file goes\nVideo Studio keyboard shortcut (⌘E): opens Export, does not export"
@@ -6764,17 +5550,8 @@
         }
       }
     },
-    "Exporting %lld%%" : {
-      "comment" : "Video Studio Export (iPad): headline while the video renders"
-    },
-    "Exporting, %lld percent" : {
-      "comment" : "Video Studio Export: VoiceOver reading of the progress bar"
-    },
     "Exporting…" : {
       "comment" : "Server export progress headline, one file"
-    },
-    "Exporting… %lld%%" : {
-      "comment" : "Video Studio Export: progress while the video is rendered"
     },
     "Exposure" : {
       "comment" : "Info panel section title"
@@ -6788,16 +5565,6 @@
     "Exposure Program" : {
       "comment" : "Info panel row label"
     },
-    "Eye %lld of %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Eye %1$lld of %2$lld"
-          }
-        }
-      }
-    },
     "Eyes closed" : {
       "comment" : "Duplicates: caption — someone in this photo has their eyes closed"
     },
@@ -6807,23 +5574,11 @@
     "Fade" : {
       "comment" : "Video Studio clip panel: header over the clip's fade in and fade out"
     },
-    "Fade Black" : {
-
-    },
-    "Fade in" : {
-      "comment" : "Video Studio iPad clip panel: the fade-in slider"
-    },
-    "Fade out" : {
-      "comment" : "Video Studio iPad clip panel: the fade-out slider"
-    },
     "Failed" : {
       "comment" : "Common photos log status"
     },
     "Failures" : {
 
-    },
-    "Faster" : {
-      "comment" : "Video Studio keyboard shortcut (L pressed again: 2×, 4×)"
     },
     "favorite" : {
       "comment" : "Duplicates: why a photo was kept — it is a favorite\nPhoto rule value: Photo is favorite"
@@ -6903,15 +5658,6 @@
     "Fill" : {
       "comment" : "Video Studio: the frame label's framing word — clips fill the frame"
     },
-    "Fill (Crop)" : {
-      "comment" : "Video Studio Export Video: the preset's frame filled, the project cropped from the middle\nVideo Studio Video Settings: the clip fills the frame, cropped from the middle"
-    },
-    "Fill Screen" : {
-
-    },
-    "Fills the spot from the next best place around it" : {
-
-    },
     "Filmstrip" : {
       "comment" : "VoiceOver: the culling pass's strip of thumbnails"
     },
@@ -6927,9 +5673,6 @@
     "Find People and Pets" : {
 
     },
-    "Finding beats…" : {
-      "comment" : "Video Studio beats card: the track is being analysed on the device"
-    },
     "Finding overlaps…" : {
 
     },
@@ -6939,56 +5682,23 @@
     "Finding place name…" : {
 
     },
-    "Finds every red pupil in the photo and fixes it" : {
-
-    },
     "Finds the days you took lots of photos away from home and makes an album for each one in Photos." : {
       "comment" : "Event Albums intro"
     },
     "Finish configuring the chart to see a preview." : {
 
     },
-    "Finishing this photo…" : {
-      "comment" : "Editor batch save: cancelling, the photo in flight is still being written"
-    },
     "Firmware / Software" : {
       "comment" : "Info panel row label"
     },
-    "First frame · %@" : {
-      "comment" : "Video Studio frame trim: the label over the viewer — it shows the clip's first frame, at this time"
-    },
     "Fit" : {
       "comment" : "Video Studio: the frame label's framing word — clips fit on the background\nWatermark screen zoom level: the whole photo in the preview\niPad viewer toolbar: the zoom popup's level — the whole photo"
-    },
-    "Fit on Background" : {
-      "comment" : "Video Studio Export Video: the project's frame whole, on its background, inside the preset's frame\nVideo Studio Video Settings: the whole clip shows, on the background"
-    },
-    "Fit or Fill" : {
-
-    },
-    "Fit Photo" : {
-
-    },
-    "Fit Timeline" : {
-      "comment" : "Video Studio keyboard shortcut (⇧Z)"
-    },
-    "Fit Timeline to Window" : {
-      "comment" : "Video Studio transport: rescales the timeline so the whole project fits"
-    },
-    "Fits %@" : {
-
-    },
-    "Fix Red Eye" : {
-
     },
     "Flag" : {
       "comment" : "Menu: the Pick/Reject submenu"
     },
     "Flash" : {
       "comment" : "Info panel row label"
-    },
-    "Flip Horizontal" : {
-
     },
     "Focal" : {
       "comment" : "Mac filter bar chip key: focal length range"
@@ -7064,17 +5774,8 @@
     "Folders, drives and servers are indexed in place. ShotDex never edits file contents; ratings and keywords go to .xmp sidecars." : {
       "comment" : "Settings → Sources: footer under the list of sources"
     },
-    "Following the subject from the playhead." : {
-      "comment" : "Video Studio colour: the tracker is running"
-    },
     "Font" : {
       "comment" : "Video Studio iPad text panel: title of the pop-up that picks the caption's font — Font: SF Pro"
-    },
-    "Fonts you use appear here, ready to reuse." : {
-      "comment" : "Video Studio media pool: empty state for the text tab"
-    },
-    "Fonts You Used" : {
-      "comment" : "Video Studio media pool Text tab: header over the fonts the user has used before"
     },
     "Forget Saved Key" : {
 
@@ -7084,12 +5785,6 @@
     },
     "Forward" : {
 
-    },
-    "Forward a Frame" : {
-      "comment" : "Video Studio keyboard shortcut (⇧→)\nVideo Studio transport"
-    },
-    "Forward a Second" : {
-      "comment" : "Video Studio keyboard shortcut (→)"
     },
     "Found from where you take photos most often. Photos taken here never go into an event album." : {
       "comment" : "Event Albums: footer under the places"
@@ -7111,26 +5806,8 @@
     "Frame Rate" : {
       "comment" : "Info panel row label\nVideo Studio iPad Video Settings: label of 24 · 30 · 60"
     },
-    "FRAME RATE" : {
-      "comment" : "Video Studio Video Settings: section header over 24 / 30 / 60"
-    },
     "Frame Saved" : {
 
-    },
-    "Frame steps when held still" : {
-      "comment" : "Video Studio iPad Pencil switch: a Pencil held still for a moment then moves the edge one frame per 12 points"
-    },
-    "Frame steps with haptics" : {
-      "comment" : "Video Studio Precision switch: a haptic tick for every frame the edge or the playhead moves"
-    },
-    "Frame Zoom" : {
-      "comment" : "Video Studio frame trim: the command that zooms the timeline in until one frame is 12 points wide, or back"
-    },
-    "Frame zoom · 1 frame = %lld pt" : {
-      "comment" : "Video Studio timeline: the pill shown at the deepest zoom, where one frame is this many points wide"
-    },
-    "Frame zoom on pinch" : {
-      "comment" : "Video Studio Precision switch: a pinch on the timeline can zoom in until one frame is 12 points wide"
     },
     "Frames are lined up before merging, so a handheld series still works — a tripod still works better." : {
 
@@ -7138,26 +5815,8 @@
     "Frames are lined up before stacking, so a handheld sequence still works — a tripod still works better." : {
 
     },
-    "Framing" : {
-      "comment" : "Video Studio iPad Video Settings: label of Fit on Background · Fill (Crop)"
-    },
     "Free up space on the server, then retry." : {
       "comment" : "Backup card: what to do when the server is full"
-    },
-    "freeze" : {
-      "comment" : "Video Studio session footer: the kind of a selected held frame, after its length — 2.0s · freeze"
-    },
-    "Freeze" : {
-      "comment" : "Kind of timeline clip — a frozen frame — read by VoiceOver"
-    },
-    "Freeze · clip %lld" : {
-      "comment" : "Video Studio In Video row: a held frame and its place on the track"
-    },
-    "Freeze %lld" : {
-      "comment" : "Video Studio viewer header: the held frame under the playhead, by its position on the track"
-    },
-    "Freeze Frame" : {
-      "comment" : "Video Studio transport: holds the frame under the playhead as a still"
     },
     "Frequent Place" : {
       "comment" : "Event Albums: another place the person photographs often"
@@ -7183,9 +5842,6 @@
     "Full HDR on" : {
       "comment" : "Settings root, Playback value"
     },
-    "Full resolution at maximum quality. If Photos doesn't support HEIC for this photo, ShotDex falls back to JPEG and tells you." : {
-
-    },
     "Full size keeps every pixel the frames had." : {
 
     },
@@ -7204,26 +5860,8 @@
     "Gap" : {
 
     },
-    "Generic Log" : {
-      "comment" : "Video Studio colour: an approximate de-log for cameras whose curve is not listed"
-    },
-    "Geometry" : {
-      "comment" : "Sync sheet group"
-    },
     "Getting ready…" : {
       "comment" : "Duplicates header: before the first batch of the check"
-    },
-    "Go to End" : {
-      "comment" : "Video Studio keyboard shortcut (End)\nVideo Studio transport"
-    },
-    "Go to Start" : {
-      "comment" : "Video Studio keyboard shortcut (Home)\nVideo Studio transport"
-    },
-    "Grade" : {
-
-    },
-    "Grading" : {
-      "comment" : "Sync sheet group"
     },
     "Grant Access…" : {
       "comment" : "Sources: choose a folder again after its permission was lost"
@@ -7285,9 +5923,6 @@
     "Headline" : {
       "comment" : "Info panel row label"
     },
-    "Heal and Clone Spots" : {
-      "comment" : "Sync sheet group"
-    },
     "HEIC" : {
 
     },
@@ -7302,9 +5937,6 @@
     },
     "Help" : {
       "comment" : "Settings heading over Support"
-    },
-    "HEVC is about 40% smaller; some older devices can’t play it." : {
-      "comment" : "Video Studio Video Settings: under the codec choice"
     },
     "Hid ^[%lld photo](inflect: true) on %@." : {
       "comment" : "Deletion banner: server photos hidden",
@@ -7356,19 +5988,7 @@
     "Hide Inspector" : {
       "comment" : "Watermark screen on iPad: hide the controls column"
     },
-    "Hide Mask Overlay" : {
-
-    },
-    "Hide Media" : {
-      "comment" : "Video Studio: closes the library column"
-    },
-    "Hide or Show Tools" : {
-
-    },
     "Hide this photo?" : {
-
-    },
-    "Hide Tools" : {
 
     },
     "High" : {
@@ -7379,30 +5999,6 @@
     },
     "Histogram" : {
       "comment" : "Video Studio scope: tonal distribution"
-    },
-    "History" : {
-
-    },
-    "History covers this editing session. Recall last ShotDex edit restores the recipe stored in Photos instead." : {
-
-    },
-    "HLG" : {
-      "comment" : "Video Studio colour: Hybrid Log-Gamma input transform"
-    },
-    "hold ⌘ for this list" : {
-      "comment" : "Video Studio keyboard card: holding the Command key brings the list back"
-    },
-    "Hold ⌘ to see these again" : {
-      "comment" : "Video Studio keyboard card on the Duo's inner display: subtitle under the title"
-    },
-    "Hold a clip edge to trim frame by frame. Pinch the timeline out until one frame is 12 pt." : {
-      "comment" : "Video Studio frame trim: the note under the Precision switches"
-    },
-    "Hold a finger on the frame to see the original. Before drops the look, adjustments, color and overlays." : {
-      "comment" : "Video Studio Look panel: under COMPARE when Hold to Compare is chosen"
-    },
-    "Hold to Compare" : {
-      "comment" : "Video Studio compare: holding a finger on the frame shows the original"
     },
     "Holds fine crossing detail — hair, bristles, fur." : {
       "comment" : "Focus Stack: when to use Weighted"
@@ -7416,17 +6012,8 @@
     "Host" : {
 
     },
-    "Hover shows the trim point" : {
-      "comment" : "Video Studio iPad Pencil switch: a hovering Pencil shows where the edge would land"
-    },
-    "How many pixels at each tone." : {
-      "comment" : "Video Studio scopes: histogram"
-    },
     "How ShotDex reads, shows and shares your photos" : {
       "comment" : "Settings: the line under the large title, saying what the screen is for"
-    },
-    "HSL Mixer · %@" : {
-
     },
     "Hue %lld degrees, saturation %lld percent" : {
       "localizations" : {
@@ -7434,16 +6021,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Hue %1$lld degrees, saturation %2$lld percent"
-          }
-        }
-      }
-    },
-    "Hue %lld°, %lld%%" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Hue %1$lld°, %2$lld%%"
           }
         }
       }
@@ -7487,26 +6064,11 @@
     "Image" : {
       "comment" : "Video Studio Video Settings: the background is a library photo"
     },
-    "Image unavailable — choose another." : {
-      "comment" : "Video Studio Video Settings: the background photo was deleted or can no longer be read"
-    },
-    "Import" : {
-
-    },
-    "Import .cube" : {
-
-    },
     "Import %lld Photos" : {
       "comment" : "Import from Card: the import button"
     },
-    "Import a .cube file from Files to use it as a look." : {
-
-    },
     "Import from Card" : {
       "comment" : "Import from Card: screen title\nVoiceOver hint of a card's row in Sources"
-    },
-    "Import Look…" : {
-      "comment" : "Video Studio Look panel: brings Lightroom presets, .shotdexlook files and .cube LUTs in from Files"
     },
     "Import Options" : {
       "comment" : "Import from Card: the options panel title"
@@ -7525,20 +6087,11 @@
         }
       }
     },
-    "Import XMP" : {
-
-    },
-    "Import XMP Preset" : {
-
-    },
     "Imported" : {
       "comment" : "Import from Card: tile already imported\nVoiceOver: card tile already imported"
     },
     "Imported %lld photos." : {
       "comment" : "Card import finished banner"
-    },
-    "Imported LUT" : {
-
     },
     "Importing %@" : {
       "comment" : "Collections: a card being imported, with its progress"
@@ -7556,9 +6109,6 @@
     },
     "Importing from %@" : {
       "comment" : "Card import progress title\nSystem progress title for a card import"
-    },
-    "In" : {
-      "comment" : "Video Studio clip panel: the fade-in slider under FADE\nVideo Studio clip panel: the fade-in slider under FADE; also the short title on the iPad text inspector's Animate In pop-up — In: Fade"
     },
     "In %lld albums" : {
       "comment" : "Duplicates wide card: number of albums the photo is in"
@@ -7617,9 +6167,6 @@
     "In Photos Now" : {
       "comment" : "Event Albums section: what is already in Photos"
     },
-    "In Point" : {
-      "comment" : "Video Studio ruler: the In flag of the In–Out range (VoiceOver)"
-    },
     "In Progress" : {
 
     },
@@ -7628,12 +6175,6 @@
     },
     "In the Original Folder" : {
       "comment" : "Server export: placement section"
-    },
-    "in this video" : {
-      "comment" : "Video Studio Media panel: VoiceOver, after an item that is already in the video — Video, 0:06, in this video"
-    },
-    "In Video · %lld" : {
-      "comment" : "Video Studio Media panel tab: what of the library is in this video, and how many uses"
     },
     "In Your Library" : {
 
@@ -7652,9 +6193,6 @@
     },
     "Index on This Device" : {
 
-    },
-    "Index progress" : {
-      "comment" : "Settings, Your library card: VoiceOver name of the progress bar"
     },
     "Index the photos you already have, in Photos, in folders and drives, and on your NAS." : {
       "comment" : "Empty library: what ShotDex does, short"
@@ -7742,14 +6280,8 @@
     "Ink and color, %@" : {
 
     },
-    "Input Transform" : {
-      "comment" : "Video Studio Save as Look: the de-log step, which a photo look does not keep\nVideo Studio colour: undoing the camera's encoding"
-    },
     "Insert %@" : {
       "comment" : "File name token chip, VoiceOver label"
-    },
-    "Insert at Playhead" : {
-      "comment" : "Video Studio Media panel: VoiceOver action — adds the item at the playhead, as a tap does"
     },
     "Insights" : {
 
@@ -7779,15 +6311,6 @@
     },
     "Interrupted at %@" : {
       "comment" : "Activity: a run a quit or crash stopped"
-    },
-    "Invert" : {
-
-    },
-    "Invert Selection" : {
-
-    },
-    "Invert window" : {
-      "comment" : "Video Studio colour: grades outside the window instead of inside"
     },
     "iOS %@ can't read RAW files like this .%@ yet. You can still view the preview, but you can't edit the RAW." : {
       "comment" : "Viewer card for a RAW iOS can't read, with no camera name: the iOS version, then the extension",
@@ -7943,9 +6466,6 @@
     "Keep Both saves the new file under the next free name, such as %@." : {
       "comment" : "Upload to Server conflict: how Keep Both names the new file"
     },
-    "Keep Changes" : {
-      "comment" : "Video Studio: the ✓ that ends a selection keeping what it changed"
-    },
     "Keep Editing" : {
 
     },
@@ -8008,9 +6528,6 @@
     },
     "Keep ShotDex open. Files already exported stay in “%@” if you stop." : {
       "comment" : "Export progress footer"
-    },
-    "Keep the photo as it looks now under a name, and come back to it later — even after closing the editor." : {
-
     },
     "Keep Uploading" : {
 
@@ -8095,9 +6612,6 @@
     "Key ends in %@" : {
       "comment" : "Settings › AI: the last four characters of a saved key"
     },
-    "Keyboard connected" : {
-      "comment" : "Video Studio keyboard card: a hardware keyboard is attached"
-    },
     "Keyboard Shortcuts" : {
       "comment" : "Video Studio: title of the card that lists the keyboard shortcuts (phone, Duo)"
     },
@@ -8116,9 +6630,6 @@
     "Kind" : {
 
     },
-    "Language" : {
-      "comment" : "Video Studio captions command and row: the language the speech is recognised in"
-    },
     "Larger" : {
       "comment" : "Watermark Size stepper: plus"
     },
@@ -8131,9 +6642,6 @@
     "Last Checked" : {
       "comment" : "Backup detail row"
     },
-    "Last frame · %@" : {
-      "comment" : "Video Studio frame trim: the label over the viewer — it shows the clip's last frame, at this time"
-    },
     "Last Indexed" : {
 
     },
@@ -8143,36 +6651,14 @@
     "Layer actions" : {
 
     },
-    "Layer name" : {
-
-    },
     "Layers" : {
 
-    },
-    "Layers · %lld %@ · front to back" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Layers · %1$lld %2$@ · front to back"
-          }
-        }
-      }
     },
     "Layout" : {
       "comment" : "Collage panel tab: template and slot count"
     },
-    "Leave it empty to go back to its number." : {
-      "comment" : "Video Studio colour: what an empty node name does"
-    },
     "Leave ShotDex open to finish faster." : {
       "comment" : "Backup detail: a long queue goes faster with the app open"
-    },
-    "Leave the picture as recorded." : {
-      "comment" : "Video Studio colour: what None does"
-    },
-    "Leave Without Saving" : {
-      "comment" : "Video Studio: closes the studio although the latest draft could not be written"
     },
     "Leaves out what moved a lot between frames — people, cars." : {
       "comment" : "HDR: what Deghost Low is for"
@@ -8180,20 +6666,11 @@
     "left" : {
       "comment" : "Watermark position"
     },
-    "Left Arrow" : {
-      "comment" : "VoiceOver: the Left Arrow key"
-    },
     "Legibility" : {
 
     },
     "Lens" : {
       "comment" : "File name token chip\nInfo panel row label\nMac filter bar chip key: lens\nSearch suggestion kind\nWhat differs: row label"
-    },
-    "Lens Blur" : {
-      "comment" : "Sync sheet group"
-    },
-    "Lens Correction" : {
-      "comment" : "Video Studio Look panel: a photo setting skipped on video"
     },
     "Lens Make" : {
       "comment" : "Info panel row label"
@@ -8243,29 +6720,14 @@
     "Limited Access" : {
       "comment" : "Settings → Photo Library: photo access"
     },
-    "Limited Photos access" : {
-      "comment" : "Video Studio Media panel: under its name when Photos access is limited"
-    },
     "Limits how many bars/slices appear." : {
 
-    },
-    "Line %lld is not three numbers." : {
-      "comment" : "LUT import: a table row could not be read"
     },
     "Lining frames up…" : {
       "comment" : "Stack screen status while frames are aligned"
     },
-    "Link Zoom" : {
-
-    },
-    "Linked" : {
-
-    },
     "List" : {
       "comment" : "Movies view: rows"
-    },
-    "Listening for voices…" : {
-      "comment" : "Video Studio ducking: the clips' sound is being analysed on the device; also shown while an export waits for it"
     },
     "Listing files on %@" : {
       "comment" : "On-server check popover: the server's file list is being read"
@@ -8305,9 +6767,6 @@
     "Loading %lld photos…" : {
       "comment" : "Stack screen status while the preview frames load"
     },
-    "Loading full-quality preview…" : {
-
-    },
     "Loading full-resolution frames…" : {
       "comment" : "Stack screen status while originals load for saving"
     },
@@ -8326,29 +6785,11 @@
     "Location removed" : {
 
     },
-    "Lock" : {
-      "comment" : "Video Studio track menu: stops the track being selected or dragged"
-    },
-    "Lock %@" : {
-      "comment" : "Video Studio track switch: stops the named lane being selected or dragged; the trait says whether it is on"
-    },
     "Logo" : {
       "comment" : "Watermark preset contents: an image"
     },
     "Long-press a backup to edit, back up now or delete it." : {
       "comment" : "Backup footnote: where the job actions are"
-    },
-    "Look" : {
-      "comment" : "Sync sheet group: the film look or LUT and its amount\nVideo Studio multi-select: header over the look tiles that apply to every selected clip\nVideo Studio: the bottom-row tool that changes the whole video's look — filter, adjustments, colour"
-    },
-    "Look %@" : {
-      "comment" : "Video Studio Look panel: VoiceOver on a look tile\nVideo Studio: VoiceOver, after a timeline clip that has a look of its own — the look's name follows"
-    },
-    "Look %@, imported from Lightroom" : {
-      "comment" : "Video Studio Look panel: VoiceOver on a look tile brought in from a Lightroom preset"
-    },
-    "Look for This Clip" : {
-      "comment" : "Video Studio: header of a selected clip's own look block"
     },
     "Look Up Place Names" : {
 
@@ -8368,19 +6809,10 @@
     "Loop" : {
 
     },
-    "Loop Playback" : {
-      "comment" : "Video Studio transport: restarts the project when it reaches the end"
-    },
     "Low" : {
       "comment" : "HDR Deghost level"
     },
     "Low Power Mode is slowing indexing down" : {
-
-    },
-    "LUT" : {
-      "comment" : "Video Studio colour: an imported .cube lookup table"
-    },
-    "LUT deleted · this photo renders without it" : {
 
     },
     "Mac went to sleep at %@ of %@. Resumes when it wakes." : {
@@ -8400,9 +6832,6 @@
     "Make" : {
       "comment" : "Info panel row label"
     },
-    "Make a video from these photos" : {
-
-    },
     "Manage" : {
 
     },
@@ -8418,54 +6847,11 @@
     "Margin" : {
       "comment" : "Watermark screen slider: gap from the photo's edges"
     },
-    "Mark In" : {
-      "comment" : "Video Studio keyboard shortcut (I)"
-    },
-    "Mark In · Out" : {
-      "comment" : "Video Studio keyboard card row: I, O"
-    },
-    "Mark Out" : {
-      "comment" : "Video Studio keyboard shortcut (O)"
-    },
     "Mark Photo B for Deletion" : {
       "comment" : "Compare keyboard shortcut: mark the photo in pane B; nothing is deleted yet"
     },
-    "Marker at %@" : {
-      "comment" : "Video Studio: a note pinned to a point on the timeline"
-    },
-    "Markup Layers" : {
-      "comment" : "Sync sheet group"
-    },
     "Markup opens photos in Photos and in folders you can reach now. Connect the drive or folder and try again." : {
       "comment" : "Markup: why a photo kept only on a drive, in a folder or on a server did not open"
-    },
-    "Mask actions" : {
-
-    },
-    "Mask color" : {
-
-    },
-    "Mask effect" : {
-
-    },
-    "Mask name" : {
-
-    },
-    "Mask Overlay" : {
-
-    },
-    "Masks" : {
-      "comment" : "Sync sheet group"
-    },
-    "Masks · %lld %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Masks · %1$lld %2$@"
-          }
-        }
-      }
     },
     "Match" : {
 
@@ -8514,12 +6900,6 @@
     "Measured" : {
 
     },
-    "Media" : {
-      "comment" : "Video Studio media pool tab: photos and videos to add as clips\nVideo Studio: the bottom-row tool that adds photos and videos to the timeline"
-    },
-    "Media Pool" : {
-      "comment" : "Video Studio: shows or hides the library column"
-    },
     "Media Subtypes" : {
       "comment" : "Info panel row label"
     },
@@ -8540,9 +6920,6 @@
     },
     "Memory card" : {
       "comment" : "Collections: what a card row is"
-    },
-    "Merge" : {
-      "comment" : "Video Studio captions command: joins the selected caption with the next one"
     },
     "Merge to HDR" : {
       "comment" : "Duplicates bracket card: open the HDR merge on these frames"
@@ -8571,9 +6948,6 @@
     "Method" : {
 
     },
-    "MID" : {
-
-    },
     "Middle" : {
       "comment" : "Video Studio caption position"
     },
@@ -8582,9 +6956,6 @@
     },
     "Missing file" : {
       "comment" : "Watermark preset chip: its logo image is gone; it cannot be chosen"
-    },
-    "Mix" : {
-
     },
     "Mixed" : {
       "comment" : "Video Studio multi-select: the value of a control whose selected clips are set differently — Speed Mixed, Look Mixed"
@@ -8605,9 +6976,6 @@
       "comment" : "Info panel row label"
     },
     "Monospaced Digits" : {
-
-    },
-    "Monospaced digits keep the numbers from shifting as they change. A typeface another app installed may not be available to the widget; it falls back to the system font." : {
 
     },
     "Month" : {
@@ -8634,44 +7002,20 @@
     "More actions" : {
       "comment" : "VoiceOver: Compare's overflow menu"
     },
-    "More editor actions" : {
-
-    },
-    "More Fonts…" : {
-      "comment" : "Video Studio iPad text panel: last row of the font pop-up, opens the font picker"
-    },
     "More photo info" : {
       "comment" : "Duplicates: reason chip — the copies are the same size and the kept one carries more camera, lens and location details"
-    },
-    "More Playhead Tools" : {
-      "comment" : "Video Studio transport: the overflow menu on a phone"
-    },
-    "More ratios" : {
-
-    },
-    "More ratios, %@" : {
-
     },
     "More selection actions" : {
       "comment" : "Server browser: the selection's ⋯ menu"
     },
-    "More…" : {
-
-    },
     "Most space first" : {
       "comment" : "Duplicates sort order: groups that free the most space first"
-    },
-    "Motion" : {
-      "comment" : "Video Studio clip panel: header over the clip's motion effects — zoom, pan, shake"
     },
     "Move" : {
       "comment" : "Activity, Gathering: the set moves\nDeletion confirmation button\nVideo Studio multi-select: command that moves the selected clips to another place without dragging"
     },
     "Move %lld" : {
       "comment" : "Conditions bar: move the Rejected photos shown to the Trash (count)"
-    },
-    "Move %lld clips here" : {
-      "comment" : "Video Studio multi-select: the pill over the drop line — where the selected clips will go (plural)"
     },
     "Move ^[%lld photo](inflect: true)?" : {
       "comment" : "Grid: confirmation title when files go to the Trash"
@@ -8694,20 +7038,11 @@
     "Move Earlier" : {
       "comment" : "Video Studio colour: runs this correction before the one on its left"
     },
-    "Move ellipse" : {
-
-    },
     "Move Later" : {
       "comment" : "Video Studio colour: runs this correction after the one on its right"
     },
     "Move Others to Trash" : {
       "comment" : "Duplicates keyboard shortcut: mark every photo of the selected group but the suggested one"
-    },
-    "Move the playhead into this clip." : {
-      "comment" : "Video Studio Trim: why the Start/End to Playhead chips are dimmed"
-    },
-    "Move the playhead over a clip" : {
-      "comment" : "Video Studio scopes: nothing to measure yet"
     },
     "Move to Trash" : {
       "comment" : "Duplicates tile menu: mark the photo for deletion\nVoiceOver action on a tile: mark it for deletion"
@@ -8735,9 +7070,6 @@
     "Moved ^[%lld photo](inflect: true) to Recently Deleted" : {
       "comment" : "Deletion banner: Photos items, first part"
     },
-    "Moves every cut to the nearest bar. Photos stretch, videos trim. One undo." : {
-      "comment" : "Video Studio beats: under Cut Clips to Beat — what it does"
-    },
     "Moving %@ · %@" : {
       "comment" : "Activity: a Move going",
       "localizations" : {
@@ -8764,39 +7096,11 @@
     "Music" : {
       "comment" : "Video Studio media pool tab: audio to add as a music bed\nVideo Studio timeline lane: the music track\nVideo Studio: a music bed on the timeline"
     },
-    "Music level" : {
-      "comment" : "Video Studio ducking graph legend: the white line is the music's level"
-    },
-    "Music, %@, from second %lld to %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Music, %1$@, from second %2$lld to %3$lld"
-          }
-        }
-      }
-    },
     "Mute" : {
       "comment" : "Video Studio track menu: silences the track\nVideo Studio: the speaker at the head of a Volume row — silences the clip or the song, keeping its level"
     },
-    "Mute %@" : {
-      "comment" : "Video Studio track switch: silences the named lane; the trait says whether it is on"
-    },
     "My Albums" : {
 
-    },
-    "My Looks" : {
-
-    },
-    "My LUTs" : {
-
-    },
-    "My Music" : {
-      "comment" : "Video Studio iPad media pool Music tab: header over the user's imported songs"
-    },
-    "MY MUSIC" : {
-      "comment" : "Video Studio Music panel: header over the user's imported songs"
     },
     "Name" : {
       "comment" : "AI provider form: name\nEvent Albums Add Place: name field\nExport sheet row: file name template\nRename smart album field\nServer export: name of the one file a tool made\nServer export: name section\nServer photo browser sort: file name\nVideo Studio Save Look prompt: the look's name field\nVideo Studio colour: the node name field"
@@ -8817,9 +7121,6 @@
     },
     "Needs 2 GB free on this device" : {
       "comment" : "Backup card: free space needed"
-    },
-    "Needs a Portrait photo taken on iPhone" : {
-
     },
     "Network" : {
 
@@ -8851,29 +7152,11 @@
     "New Folder…" : {
       "comment" : "Import destination: pick a folder that becomes a source"
     },
-    "New Layer" : {
-
-    },
-    "New mask" : {
-
-    },
-    "New Mask" : {
-
-    },
     "New Preset" : {
 
     },
     "New Smart Album" : {
 
-    },
-    "New Snapshot" : {
-
-    },
-    "New Source" : {
-
-    },
-    "New Video Project" : {
-      "comment" : "Button that starts a new video in the Video Studio"
     },
     "Newest first" : {
       "comment" : "Duplicates sort order"
@@ -8889,9 +7172,6 @@
     },
     "Next Group" : {
       "comment" : "Duplicates keyboard shortcut: move to the next group"
-    },
-    "Next Marker" : {
-      "comment" : "Video Studio transport"
     },
     "Next Photo" : {
       "comment" : "Keyboard shortcut in the culling pass"
@@ -8920,9 +7200,6 @@
     "No Albums" : {
 
     },
-    "No albums yet." : {
-      "comment" : "Video Studio Media panel: the Albums tab when the library has no albums of the user's own"
-    },
     "No albums yet. Create one to add these photos." : {
 
     },
@@ -8934,9 +7211,6 @@
     },
     "No Clear Picks" : {
       "comment" : "Duplicates Suggested picks sheet: no group has a clearly better photo"
-    },
-    "No Clip" : {
-      "comment" : "Video Studio viewer header: the playhead is past the end of the project"
     },
     "No Collages Yet" : {
 
@@ -8959,9 +7233,6 @@
     "No duplicates among %lld photos." : {
       "comment" : "Duplicates: empty list"
     },
-    "No edits to compare yet." : {
-      "comment" : "Video Studio compare: the project has no look, adjustments, color or overlays — both sides are the same"
-    },
     "No Folders" : {
       "comment" : "Organize levels"
     },
@@ -8970,9 +7241,6 @@
     },
     "no keywords" : {
       "comment" : "Chip: photos with no keyword"
-    },
-    "No layers yet" : {
-
     },
     "No Location" : {
 
@@ -8989,16 +7257,10 @@
     "No mail account on this device" : {
 
     },
-    "No masks yet" : {
-
-    },
     "No Matches" : {
 
     },
     "No Metadata" : {
-
-    },
-    "No music yet" : {
 
     },
     "No new events. New photos go into your albums on their own." : {
@@ -9025,9 +7287,6 @@
     "No Photos on This Day" : {
 
     },
-    "No photos or videos yet." : {
-      "comment" : "Video Studio Media panel: Recents when the library is empty"
-    },
     "No photos were taken on %@ in previous years." : {
 
     },
@@ -9046,20 +7305,11 @@
     "No servers found. Enter the address below." : {
 
     },
-    "No sound in the clips" : {
-      "comment" : "Video Studio ducking, Any Clip Sound: none of the clips has sound loud enough to lower the music"
-    },
     "no source" : {
       "comment" : "Common photos log reason: the record lists no source file"
     },
-    "No speech found in these clips." : {
-      "comment" : "Video Studio captions: every clip was read and none had words"
-    },
     "no stars" : {
       "comment" : "VoiceOver: a photo without a star rating"
-    },
-    "No steady beat" : {
-      "comment" : "Video Studio beats card: the analysis found no tempo to snap to"
     },
     "No suggestion" : {
       "comment" : "Bursts tab: Photos suggested no frame of this burst"
@@ -9067,29 +7317,11 @@
     "No Unknown Cameras" : {
 
     },
-    "No Video Projects Yet" : {
-
-    },
-    "No voices in clip sound" : {
-      "comment" : "Video Studio ducking: none of the clips has someone speaking"
-    },
     "No watermarks yet" : {
       "comment" : "Watermark screen with no preset saved"
     },
-    "Node %lld" : {
-      "comment" : "Video Studio colour: the default name of a grading node, by its position in the chain"
-    },
-    "Nodes" : {
-      "comment" : "Video Studio colour: the chain of corrections"
-    },
-    "Noise Reduction" : {
-      "comment" : "Video Studio Look panel: a photo setting skipped on video"
-    },
     "None" : {
       "comment" : "Custom date: no separator\nDuplicates wide card: the photo is in no album\nExport sheet: no folder chosen yet\nImport folders: everything in the destination itself\nImport metadata: nothing set\nRating menu: clear the stars\nWatermark row value: no watermark preset saved yet\nWhat differs: the photo has no value for this row"
-    },
-    "None (Rec. 709)" : {
-      "comment" : "Video Studio colour: the footage needs no de-log"
     },
     "None of your photos have a location, so there are no events to find." : {
       "comment" : "Event Albums: no GPS at all"
@@ -9138,9 +7370,6 @@
         }
       }
     },
-    "Not downloaded" : {
-      "comment" : "Video Studio iPad skim: the video is only in iCloud, so the frame shows its thumbnail"
-    },
     "Not duplicates" : {
       "comment" : "Duplicates card: these photos are not duplicates; never show them again"
     },
@@ -9184,9 +7413,6 @@
         }
       }
     },
-    "Not enough space to export — about %@ needed. Free up space, then try again." : {
-      "comment" : "Video Studio Export: the device lacks room for the file and its copy in Photos; the size is about twice the estimate"
-    },
     "Not enough space. Free up %@ on this %@, or keep viewing copies." : {
       "comment" : "Keep sheet footer when the device is too full",
       "localizations" : {
@@ -9216,9 +7442,6 @@
     "not kept" : {
       "comment" : "VoiceOver: a burst frame not chosen to keep"
     },
-    "Not linked" : {
-
-    },
     "Not Now" : {
 
     },
@@ -9230,9 +7453,6 @@
     },
     "Not on Server" : {
       "comment" : "Filter chip: an Also on Server No condition whose server name is not at hand"
-    },
-    "Not on this %@" : {
-      "comment" : "Video Studio captions: under a language whose speech model is not on the device"
     },
     "NOT PLACED" : {
 
@@ -9272,9 +7492,6 @@
     "Not Saved" : {
 
     },
-    "Not saved: %@." : {
-      "comment" : "Video Studio Save Look prompt: the parts of the video's grade a photo look cannot hold — e.g. Input Transform, Node 2 and clips' own looks"
-    },
     "Not scanned yet" : {
       "comment" : "Settings root, People and Pets value before the first scan"
     },
@@ -9293,17 +7510,11 @@
     "Nothing from it is in ShotDex yet." : {
       "comment" : "Remove Source: a source with no photos read"
     },
-    "Nothing from your library is in this video yet." : {
-      "comment" : "Video Studio Media panel: the In Video tab when no clip or sticker comes from the library"
-    },
     "Nothing here yet. Requests appear once they have been read." : {
 
     },
     "Nothing in the folder is deleted." : {
       "comment" : "Remove Source: folder files stay"
-    },
-    "Nothing in your library matches." : {
-      "comment" : "Video Studio Media panel: a search that found nothing"
     },
     "Nothing Kept Yet" : {
       "comment" : "On This iPhone empty state title"
@@ -9329,17 +7540,11 @@
     "Nothing on the server is deleted. Its password leaves your Keychain." : {
       "comment" : "Delete connection: the server's files stay"
     },
-    "Nothing on today" : {
-
-    },
     "Nothing saved" : {
       "comment" : "Resize summary headline: every photo failed, no copy was written"
     },
     "Nothing Skipped" : {
       "comment" : "Already on list empty state"
-    },
-    "Nothing to add" : {
-      "comment" : "Video Studio media pool: empty state title"
     },
     "Nothing to Clean" : {
       "comment" : "Duplicates Quick clean sheet: no copies left to mark"
@@ -9352,9 +7557,6 @@
     },
     "Nothing to Delete" : {
       "comment" : "Duplicates: the marked photos are not Photos assets"
-    },
-    "Nothing to undo" : {
-      "comment" : "VoiceOver value of the photo editor's Undo button when there is no step to undo"
     },
     "Nothing was changed." : {
       "comment" : "Alert message when the bulk write failed"
@@ -9427,9 +7629,6 @@
     "On %@ of days" : {
       "comment" : "Event Albums: how often the person photographs at this place"
     },
-    "on beat %lld" : {
-      "comment" : "Video Studio beats: a clip ends on this beat — 3.30s · on beat 28"
-    },
     "On My iPhone" : {
       "comment" : "Cloud folder row: a folder on this device in Files\nSources: badge of a folder on this device"
     },
@@ -9462,29 +7661,6 @@
     "On This Day, %@" : {
 
     },
-    "On This Day, %lld photo from previous years" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "On This Day, %lld photo from previous years"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "On This Day, %lld photos from previous years"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "On This Device" : {
       "comment" : "Settings › AI: header over the built-in AI"
     },
@@ -9496,27 +7672,6 @@
     },
     "ON THIS PHOTO" : {
 
-    },
-    "On-device speech recognition isn't available on this %@." : {
-      "comment" : "Video Studio captions: under the dimmed Auto Captions row when the device has no speech model at all"
-    },
-    "Once a day ShotDex tells you how many photos and videos you shot on that date in previous years, and how much space they take, so you can go clear out what you no longer want. Days with nothing to show are skipped.\n\nSizes come from the local index: while indexing is still running the total is reported as a minimum and grows as more files are read.\n\nReminders are scheduled a week at a time and refilled whenever you open ShotDex." : {
-      "comment" : "Footer of the Notifications settings section.",
-      "extractionState" : "stale",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mỗi ngày một lần, ShotDex cho bạn biết ngày đó những năm trước bạn đã chụp bao nhiêu ảnh và video, và chúng chiếm bao nhiêu dung lượng, để bạn vào dọn những gì không còn muốn giữ. Ngày không có gì thì bỏ qua.\n\nDung lượng lấy từ index trên máy: trong lúc index còn chạy, tổng được báo là mức tối thiểu và tăng dần khi đọc thêm file.\n\nThông báo được đặt trước một tuần và nạp lại mỗi lần bạn mở ShotDex."
-          }
-        }
-      }
-    },
-    "One clip couldn't be loaded and was left out. It may still be in iCloud — check your connection and add it again." : {
-
-    },
-    "One correction. Add another to keep a look apart from the balance under it." : {
-      "comment" : "Video Studio colour: why a second node is useful"
     },
     "One flat photograph, as if shot on a wider lens. Only for a narrow sweep." : {
 
@@ -9547,9 +7702,6 @@
     },
     "Only RAW" : {
       "comment" : "Upload to Server: send just the RAW file of each photo"
-    },
-    "Only the music moves. Each clip keeps its own level." : {
-      "comment" : "Video Studio ducking: under the settings — ducking never lowers the clips"
     },
     "Only the name in Collections changes. The folder on the server keeps its name." : {
       "comment" : "Rename a Network tile"
@@ -9604,20 +7756,8 @@
     "Open ShotDex to continue" : {
       "comment" : "On-server check: runs only while ShotDex is open"
     },
-    "Open ShotDex to read today" : {
-
-    },
-    "Opening original…" : {
-
-    },
-    "Opens a slider here, without covering the timeline" : {
-      "comment" : "Video Studio quick strip: what tapping a chip does"
-    },
     "Opens after the others finish." : {
       "comment" : "Server export: Share row detail"
-    },
-    "Opens in the editor" : {
-      "comment" : "VoiceOver hint on a row in the Creations list"
     },
     "Opens the new photo when done" : {
 
@@ -9634,20 +7774,11 @@
     "Opens your photo library in ShotDex." : {
 
     },
-    "Optics" : {
-      "comment" : "Sync sheet group: lens corrections and defringe"
-    },
-    "Option" : {
-      "comment" : "VoiceOver: the Option key"
-    },
     "Optional" : {
       "comment" : "AI provider form: a home server may need no key"
     },
     "or drag a folder here" : {
       "comment" : "Empty library: drop zone"
-    },
-    "Or drag the clip's edges on the timeline." : {
-      "comment" : "Video Studio Trim: the other way to cut a clip"
     },
     "Or drop on another photo to swap" : {
 
@@ -9674,12 +7805,6 @@
           }
         }
       }
-    },
-    "Original clip" : {
-      "comment" : "Video Studio compare, iPad portrait: what the Before side shows"
-    },
-    "Original clip audio, whole project" : {
-      "comment" : "Video Studio Music panel: caption under the Video sound slider"
     },
     "Original Filename" : {
       "comment" : "Info panel row label"
@@ -9735,12 +7860,6 @@
     "Other OpenAI-Compatible" : {
       "comment" : "AI provider kind: any other service speaking the OpenAI API"
     },
-    "Out" : {
-      "comment" : "Video Studio clip panel: the fade-out slider under FADE\nVideo Studio clip panel: the fade-out slider under FADE; also the short title on the iPad text inspector's Animate Out pop-up — Out: None"
-    },
-    "Out Point" : {
-      "comment" : "Video Studio ruler: the Out flag of the In–Out range (VoiceOver)"
-    },
     "Outline" : {
       "comment" : "Video Studio caption style: white text with a black outline"
     },
@@ -9748,9 +7867,6 @@
       "comment" : "Video Studio Video Settings: the row that states the frame size, length and estimated file size"
     },
     "Output size" : {
-
-    },
-    "Overlay" : {
 
     },
     "Paint to take this area from the selected frame." : {
@@ -9768,18 +7884,6 @@
     "Paired Video" : {
       "comment" : "Name of one file behind a photo, as an Info panel heading"
     },
-    "Pan Left" : {
-
-    },
-    "Pan Right" : {
-
-    },
-    "Panasonic Lumix and Varicam." : {
-      "comment" : "Video Studio colour: where V-Log comes from"
-    },
-    "Panel Handle" : {
-      "comment" : "VoiceOver: the grabber at the top of the Video Studio panel — drag down to pull the panel down or close it"
-    },
     "panorama" : {
       "comment" : "Photo rule value"
     },
@@ -9791,12 +7895,6 @@
     },
     "Panoramas" : {
 
-    },
-    "Parade" : {
-      "comment" : "Video Studio scope: R, G and B waveforms side by side"
-    },
-    "Park the playhead on a video clip to follow this window." : {
-      "comment" : "Video Studio colour: tracking needs moving footage under the playhead"
     },
     "Password" : {
 
@@ -9821,12 +7919,6 @@
     },
     "Paste a key from platform.openai.com." : {
       "comment" : "AI provider form: where to get an OpenAI key"
-    },
-    "Paste Edits" : {
-      "comment" : "Photo command"
-    },
-    "Paste onto %lld Photos" : {
-
     },
     "Path" : {
 
@@ -9893,12 +7985,6 @@
     "Photo" : {
       "comment" : "Info panel section title\nKind of timeline clip, read by VoiceOver\nName of one file behind a photo, as an Info panel heading\nRule field: what kind of item it is — edited, Live Photo, panorama, burst, screenshot…\nVideo Studio media pool: the kind of a still item"
     },
-    "Photo · clip %lld" : {
-      "comment" : "Video Studio In Video row: a photo clip and its place on the track"
-    },
-    "Photo · sticker" : {
-      "comment" : "Video Studio In Video row: a library photo laid over the video as a sticker"
-    },
     "Photo %lld" : {
       "comment" : "Video Studio viewer header: the still under the playhead, by its position on the track\nVoiceOver: filmstrip photo"
     },
@@ -9962,12 +8048,6 @@
     "Photo set aside" : {
 
     },
-    "Photo widget" : {
-      "comment" : "Settings root, Widgets value: the widget kind"
-    },
-    "Photo Widget" : {
-
-    },
     "Photo Zoom" : {
 
     },
@@ -10001,9 +8081,6 @@
     "Photos and Videos" : {
       "comment" : "Organize section: where videos go"
     },
-    "Photos and videos in your library appear here." : {
-      "comment" : "Video Studio media pool: empty state body"
-    },
     "Photos and videos kept on this device to open without a connection" : {
       "comment" : "VoiceOver detail on the On This iPhone row"
     },
@@ -10030,12 +8107,6 @@
     },
     "Photos doesn't allow changes to these photos — they may be in a shared library or a shared album." : {
       "comment" : "Alert message when every selected photo refuses property edits"
-    },
-    "Photos doesn't support an HEIC edited version of this photo. ShotDex will save a maximum-quality JPEG." : {
-
-    },
-    "Photos doesn't support HEIC as the edited version of this photo, so ShotDex saved a maximum-quality JPEG instead." : {
-
     },
     "Photos go into year and day folders inside this folder, by the date they were taken — such as %@." : {
       "comment" : "Upload to Server: Date Folders on"
@@ -10082,9 +8153,6 @@
     "Photos still stored only in iCloud are counted at their full size." : {
       "comment" : "Settings → Library size footer"
     },
-    "Photos stretch, videos trim" : {
-      "comment" : "Video Studio beats: in the Cut to Beat preview — how the clips reach their bars"
-    },
     "Photos taken with this camera" : {
 
     },
@@ -10103,13 +8171,7 @@
     "Pick a color from the photo" : {
 
     },
-    "Pick a Color from the Photo" : {
-
-    },
     "Pick a Date" : {
-
-    },
-    "Pick a line above to move or resize it on its own." : {
 
     },
     "Pick Another Date" : {
@@ -10178,12 +8240,6 @@
     "Play" : {
       "comment" : "Compare Videos transport\nPlay a video\nVideo Studio transport\nVideo Studio: starts preview playback"
     },
-    "Play Backward" : {
-      "comment" : "Video Studio keyboard shortcut (J)"
-    },
-    "Play Forward" : {
-      "comment" : "Video Studio keyboard shortcut (L)"
-    },
     "Play Live Photo" : {
 
     },
@@ -10202,36 +8258,13 @@
     "Playhead" : {
       "comment" : "Compare Videos: VoiceOver label of the scrubber"
     },
-    "Playhead at %@ of %@" : {
-      "comment" : "Video Studio transport: VoiceOver label for the phone read-out — playhead, then the project's length",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Playhead at %1$@ of %2$@"
-          }
-        }
-      }
-    },
     "Playing Live Photo" : {
 
-    },
-    "Point" : {
-
-    },
-    "Point color" : {
-
-    },
-    "Point Color" : {
-      "comment" : "Sync sheet group"
     },
     "Polaroid" : {
 
     },
     "Polaroid style" : {
-
-    },
-    "Pop" : {
 
     },
     "Port" : {
@@ -10249,14 +8282,8 @@
     "Position, %@" : {
       "comment" : "VoiceOver: one cell of the watermark position grid"
     },
-    "Precision" : {
-      "comment" : "Video Studio: the menu of the frame-trim switches — haptics per frame, Frame zoom on pinch"
-    },
     "Preparing" : {
       "comment" : "Export step: downloading the original from iCloud\nUpload to Server: reading the original out of Photos / iCloud"
-    },
-    "PREPARING" : {
-
     },
     "Preparing %lld of %lld…" : {
       "comment" : "Share modal: files being written for the share sheet",
@@ -10269,14 +8296,8 @@
         }
       }
     },
-    "Preparing clips…" : {
-
-    },
     "Preparing Collage…" : {
       "comment" : "Collage of server photos being drawn before the export sheet opens"
-    },
-    "Preparing editing tools" : {
-
     },
     "Preparing original…" : {
 
@@ -10293,20 +8314,11 @@
     "Preset %@" : {
 
     },
-    "Preset Shapes" : {
-
-    },
     "Presets" : {
 
     },
-    "Press and hold to see the clips without edits" : {
-      "comment" : "Hint for the Video Studio before/after control"
-    },
     "Preview" : {
       "comment" : "Custom date section\nOrganize section: the folder tree"
-    },
-    "Preview %@" : {
-
     },
     "Preview %lld Albums" : {
       "comment" : "Event Albums: open the preview list"
@@ -10329,9 +8341,6 @@
     "Previous Group" : {
       "comment" : "Duplicates keyboard shortcut: move to the previous group"
     },
-    "Previous Marker" : {
-      "comment" : "Video Studio transport"
-    },
     "Previous Photo" : {
       "comment" : "Keyboard shortcut in the culling pass"
     },
@@ -10341,17 +8350,8 @@
     "Previous Video" : {
       "comment" : "Compare Videos: step to the previous compressed file"
     },
-    "Primaries" : {
-      "comment" : "Video Studio colour: the three grading wheels"
-    },
     "Privacy" : {
       "comment" : "Settings → Photo Library: section header over Clear Local Metadata Index"
-    },
-    "Project" : {
-
-    },
-    "Project Overview" : {
-      "comment" : "Video Studio: the whole-project strip above the timeline"
     },
     "PROJECTION" : {
 
@@ -10362,9 +8362,6 @@
     "Providers" : {
       "comment" : "Settings › AI: header over the added services"
     },
-    "Put the window on the subject, then track forward. Position and size only." : {
-      "comment" : "Video Studio colour: how to start a window track"
-    },
     "putting it back" : {
       "comment" : "Common photos undo: current step"
     },
@@ -10373,9 +8370,6 @@
     },
     "Quick" : {
       "comment" : "Common photos log, Check column: Same by three samples"
-    },
-    "Quick Adjust" : {
-      "comment" : "Video Studio: shows or hides the quick slider strip under the frame"
     },
     "Quick clean" : {
       "comment" : "Duplicates list: band over the cards"
@@ -10400,12 +8394,6 @@
     },
     "Ratio" : {
       "comment" : "Video Studio iPad Video Settings: label of the frame-ratio pop-up — Ratio: 9:16"
-    },
-    "RATIO" : {
-      "comment" : "Video Studio Video Settings: section header over the six frame ratios"
-    },
-    "Ratio %@" : {
-      "comment" : "Video Studio Video Settings: VoiceOver name of a ratio button"
     },
     "RAW" : {
       "comment" : "Duplicates: reason chip under the suggested keeper"
@@ -10451,16 +8439,6 @@
     },
     "Reading 1 photo — results may be incomplete." : {
       "comment" : "Search: the index has one photo left to read"
-    },
-    "Reading %lld of %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Reading %1$lld of %2$lld"
-          }
-        }
-      }
     },
     "reading back SHA-256" : {
       "comment" : "Common photos undo: current step"
@@ -10518,12 +8496,6 @@
     "Ready to move %@" : {
       "comment" : "Activity: photos Keep gathering found for a Move set"
     },
-    "Recall last ShotDex edit" : {
-
-    },
-    "Recall Last ShotDex Edit" : {
-
-    },
     "Received" : {
 
     },
@@ -10548,20 +8520,8 @@
     "record could not be read" : {
       "comment" : "Common photos log reason"
     },
-    "Recover" : {
-      "comment" : "Video Studio ducking: how long the music takes to come back up after a voice ends"
-    },
     "Red" : {
       "comment" : "Video Studio iPad text inspector: the red caption colour"
-    },
-    "Red Eye" : {
-      "comment" : "Sync sheet group"
-    },
-    "Red eye %lld" : {
-
-    },
-    "Red, green and blue side by side — uneven feet mean a cast." : {
-      "comment" : "Video Studio scopes: parade"
     },
     "Redo" : {
       "comment" : "Video Studio keyboard shortcut (⇧⌘Z)"
@@ -10569,13 +8529,7 @@
     "Reduces noise, or smooths water and clouds like a long exposure." : {
       "comment" : "Stack Exposures: what Average is for"
     },
-    "Reference" : {
-
-    },
     "Refresh Now" : {
-
-    },
-    "Region" : {
 
     },
     "Reject" : {
@@ -10636,9 +8590,6 @@
     "Remove All from %@…" : {
       "comment" : "On This iPhone menu: delete every kept copy"
     },
-    "Remove all layers" : {
-
-    },
     "Remove All Layers" : {
 
     },
@@ -10661,12 +8612,6 @@
       "comment" : "Removes a saved collage from the Collages list — the exported photo stays in the library"
     },
     "Remove from Collections" : {
-
-    },
-    "Remove from Video Projects" : {
-      "comment" : "Removes a saved video project from the Video Projects list — the exported video stays in the library"
-    },
-    "Remove Invert" : {
 
     },
     "Remove Location" : {
@@ -10717,20 +8662,11 @@
     "Rename Album" : {
 
     },
-    "Rename Design" : {
-
-    },
     "Rename Folder" : {
 
     },
     "Rename Layer" : {
 
-    },
-    "Rename Mask" : {
-
-    },
-    "Rename Node" : {
-      "comment" : "Video Studio colour: title of the node rename prompt"
     },
     "Rename Preset" : {
 
@@ -10744,14 +8680,8 @@
     "Rename…" : {
       "comment" : "Smart album tile menu\nSmart album ⋯ menu\nVideo Studio colour: names a node"
     },
-    "Rendering full resolution…" : {
-
-    },
     "Rendering the edit" : {
       "comment" : "Server export progress: the photo's edit is being rendered"
-    },
-    "Reorder %@" : {
-
     },
     "Reorder charts" : {
 
@@ -10805,16 +8735,7 @@
     "Reset" : {
       "comment" : "Video Studio colour: clears the shown band\nVideo Studio colour: puts the whole grade back to neutral\nVideo Studio colour: straightens the shown channel's curve"
     },
-    "Reset %@" : {
-      "comment" : "Video Studio quick strip: puts one value back to its default"
-    },
-    "Reset All" : {
-
-    },
     "Reset all custom camera mappings?" : {
-
-    },
-    "Reset Curve" : {
 
     },
     "Reset Custom Mappings" : {
@@ -10822,9 +8743,6 @@
     },
     "Reset Mappings" : {
 
-    },
-    "Reset Node" : {
-      "comment" : "Video Studio colour: clears this correction and keeps it in the chain"
     },
     "Reset Photo Framing" : {
 
@@ -10850,9 +8768,6 @@
     "Resize Presets" : {
 
     },
-    "Resize Timeline" : {
-      "comment" : "Video Studio iPad: the grabber between the frame and the timeline, dragged to trade one's height for the other's"
-    },
     "Resizing %lld of %lld" : {
       "comment" : "Resize progress card headline: the photo being resized, of the batch",
       "localizations" : {
@@ -10863,12 +8778,6 @@
           }
         }
       }
-    },
-    "Resolution" : {
-      "comment" : "Video Studio iPad Video Settings: label of 720p · 1080p · 4K"
-    },
-    "RESOLUTION" : {
-      "comment" : "Video Studio Video Settings: section header over 720p / 1080p / 4K"
     },
     "Restricted" : {
       "comment" : "Settings → Photo Library: photo access"
@@ -10902,9 +8811,6 @@
     },
     "Retrying in" : {
 
-    },
-    "Return" : {
-      "comment" : "VoiceOver: the Return key"
     },
     "Revert" : {
 
@@ -10941,17 +8847,8 @@
         }
       }
     },
-    "RGB" : {
-
-    },
-    "RGB histogram" : {
-
-    },
     "right" : {
       "comment" : "Watermark position"
-    },
-    "Right Arrow" : {
-      "comment" : "VoiceOver: the Right Arrow key"
     },
     "Rights & Description" : {
       "comment" : "Info panel section title"
@@ -10959,14 +8856,8 @@
     "Rotate" : {
 
     },
-    "Rotate 90°" : {
-
-    },
     "Runs while ShotDex is open, and in the background when iOS allows. If it stops, the backup resumes from the last file it finished — nothing is copied twice." : {
       "comment" : "Backup detail footnote, before iOS 26"
-    },
-    "S-Log3" : {
-      "comment" : "Video Studio colour: Sony S-Log3 input transform"
     },
     "Same as Original" : {
       "comment" : "Export Format: HEIC stays HEIC, JPEG stays JPEG, the rest JPEG"
@@ -10983,23 +8874,11 @@
     "Same photo info" : {
       "comment" : "Compare: A and B differ in no listed field\nCompare: A and B differ in no listed field; opens the list"
     },
-    "Sample a color" : {
-
-    },
     "Save" : {
       "comment" : "AI provider form: save\nBackup form: save changes\nEditor: the save button\nVideo Studio Save Look prompt: saves the look into My Looks"
     },
-    "Save %lld Copies" : {
-
-    },
     "Save %lld to Photos" : {
       "comment" : "Server browser: copy the picked originals into Photos, with their count"
-    },
-    "Save an edit here and it can be put on any other photo." : {
-
-    },
-    "Save an edit here and it can be put on any photo." : {
-
     },
     "Save Anyway" : {
       "comment" : "AI provider form: save after a failed test"
@@ -11007,14 +8886,8 @@
     "Save As" : {
       "comment" : "HDR Save: alert title asking for the file format"
     },
-    "Save as Copies" : {
-
-    },
     "Save as Copy" : {
       "comment" : "Editor: write the edited photo as a new file beside the original"
-    },
-    "Save as Look…" : {
-      "comment" : "Video Studio Look panel: saves the whole video's look and grade as one of My Looks, for photos and videos"
     },
     "Save as New File" : {
       "comment" : "Server export: keep the original, write _edited"
@@ -11034,23 +8907,11 @@
     "Save Changes" : {
 
     },
-    "Save Changes keeps everything — the photo's date, location and metadata — and is non-destructive: Photos keeps the original and ShotDex reopens this photo with the saved crop, sliders and masks. A Live Photo keeps its motion." : {
-
-    },
-    "Save Changes to %lld Photos" : {
-
-    },
     "Save Connection" : {
-
-    },
-    "Save Current" : {
 
     },
     "Save Edit" : {
 
-    },
-    "Save Look" : {
-      "comment" : "Video Studio: title of the prompt that names a look saved from the video"
     },
     "Save preset" : {
 
@@ -11093,13 +8954,7 @@
     "Saved ^[%lld photo](inflect: true) to Photos." : {
       "comment" : "Save server originals to Photos: result headline, Photos only"
     },
-    "Saved as a subtitle track — Photos, Instagram and TikTok don't show it." : {
-      "comment" : "Video Studio captions: under Burn into video when it is off"
-    },
     "Saved as JPEG" : {
-
-    },
-    "Saved as you edit. The file itself never changes." : {
 
     },
     "Saved next to the original with “_edited” added to the name." : {
@@ -11108,22 +8963,10 @@
     "Saved to Photos" : {
       "comment" : "Save server originals to Photos: sheet title when done"
     },
-    "Saved to Photos as a new video" : {
-      "comment" : "Video Studio Export: where the exported video goes"
-    },
     "Saved to Photos as you type. Keywords stay with the photo on every device." : {
       "comment" : "Footer under the caption and keywords section of Photo Info"
     },
-    "Saves every layer on this photo as a preset, so it can be stamped onto another one." : {
-
-    },
     "Saves the frame and style — not the photos or text." : {
-
-    },
-    "Saves the whole video's look, Adjust and Color into My Looks, for photos and videos." : {
-      "comment" : "Video Studio Save Look prompt: what the saved look carries"
-    },
-    "Saves tone, color, curve and film look. Crop, masks and markup stay with this photo." : {
 
     },
     "Saving" : {
@@ -11152,9 +8995,6 @@
     "Saving to Photos" : {
       "comment" : "Save server originals to Photos: sheet title while running"
     },
-    "Saving to Photos…" : {
-      "comment" : "Video Studio Export: the file is written and is going into the library"
-    },
     "Saving was interrupted" : {
 
     },
@@ -11176,9 +9016,6 @@
     "Scene" : {
       "comment" : "Info panel row label"
     },
-    "Scopes" : {
-      "comment" : "Video Studio colour: the measurement displays"
-    },
     "screen recording" : {
       "comment" : "Photo rule value"
     },
@@ -11190,9 +9027,6 @@
     },
     "Scroll by date" : {
 
-    },
-    "Scroll the timeline to move the line" : {
-      "comment" : "Video Studio multi-select: VoiceOver hint on the Move pill — the line follows the playhead as the timeline scrolls"
     },
     "Search" : {
 
@@ -11208,12 +9042,6 @@
     },
     "Search for these conditions" : {
       "comment" : "Search: the row that runs what the parser read"
-    },
-    "Search lenses" : {
-
-    },
-    "Search Library" : {
-      "comment" : "Video Studio Media panel: the search button, by camera, lens, settings or words"
     },
     "Search Photos" : {
 
@@ -11241,9 +9069,6 @@
     },
     "Select 1 photo" : {
       "comment" : "Duplicates Quick clean: mark the ticked copies"
-    },
-    "Select a clip to give it its own look." : {
-      "comment" : "Video Studio iPad Look panel, nothing selected: how to give one clip a different look"
     },
     "Select a start date" : {
 
@@ -11332,9 +9157,6 @@
     "several sensor formats" : {
       "comment" : "A filter condition a smart album cannot save"
     },
-    "Shake" : {
-
-    },
     "Shape" : {
       "comment" : "Watermark preset contents: a drawn shape"
     },
@@ -11386,9 +9208,6 @@
     "Sharing and Export" : {
 
     },
-    "Sharpening" : {
-      "comment" : "Video Studio Look panel: a photo setting skipped on video"
-    },
     "Sharpening the preview" : {
 
     },
@@ -11400,9 +9219,6 @@
     },
     "Shipped" : {
 
-    },
-    "Shortened to %@s — a transition can take at most half of the shorter clip." : {
-      "comment" : "Video Studio transition sheet: the timeline had to clamp the requested length"
     },
     "ShotDex" : {
 
@@ -11421,9 +9237,6 @@
         }
       }
     },
-    "ShotDex asks for your location only when you allow it here, rounds it to about a kilometre, and fetches the current conditions from Open-Meteo. It does this only while a weather widget is on your Home Screen, and it sends nothing else." : {
-
-    },
     "ShotDex asks when you add Photos Library" : {
       "comment" : "Settings → Access row, after Not Requested"
     },
@@ -11438,9 +9251,6 @@
     },
     "ShotDex can see %lld frames of this burst. Frames you haven't shared stay as they are." : {
       "comment" : "Burst frame picker under limited photo access"
-    },
-    "ShotDex can see the %lld items you chose." : {
-      "comment" : "Video Studio Media panel: with limited Photos access, how many items the user granted"
     },
     "ShotDex can't look for servers because Local Network access is off." : {
 
@@ -11457,9 +9267,6 @@
     "ShotDex can't read your photos" : {
       "comment" : "Settings → Access row, after Denied"
     },
-    "ShotDex can't save to Photos. Allow access in Settings." : {
-      "comment" : "Video Studio Export: Photos refused the finished video because access is denied"
-    },
     "ShotDex can't see your photos" : {
       "comment" : "Duplicates banner when Photos access is denied"
     },
@@ -11473,9 +9280,6 @@
           }
         }
       }
-    },
-    "ShotDex copies the photos into the widget's own storage, because a widget cannot read your library. An album is copied up to %lld photos deep; use Refresh Now after adding to it." : {
-
     },
     "ShotDex could not keep access to “%@”: %@" : {
       "comment" : "Sources: Grant Access failed",
@@ -11533,9 +9337,6 @@
     "ShotDex keeps it in this device's Keychain and never shows it again." : {
       "comment" : "AI provider form: where the key goes"
     },
-    "ShotDex Look" : {
-
-    },
     "ShotDex needs Local Network access to reach this server." : {
       "comment" : "File server error"
     },
@@ -11586,12 +9387,6 @@
     "Show as donut" : {
 
     },
-    "Show Calendar" : {
-
-    },
-    "Show Date" : {
-
-    },
     "Show Favorites" : {
 
     },
@@ -11599,9 +9394,6 @@
 
     },
     "Show High and Low" : {
-
-    },
-    "Show Highlight Clipping" : {
 
     },
     "Show in A" : {
@@ -11628,14 +9420,8 @@
     "Show less" : {
       "comment" : "Compare: fold the list of fields that differ back to five"
     },
-    "Show Mask Overlay" : {
-
-    },
     "Show on Map" : {
 
-    },
-    "Show original" : {
-      "comment" : "Video Studio: press-and-hold control that previews the clips without edits"
     },
     "Show Original" : {
 
@@ -11659,23 +9445,8 @@
         }
       }
     },
-    "Show Shadow Clipping" : {
-
-    },
-    "Show Time" : {
-
-    },
-    "Show Tools" : {
-
-    },
     "Show top %lld" : {
 
-    },
-    "Show Weather" : {
-
-    },
-    "Show window" : {
-      "comment" : "Video Studio colour: turns one window off without deleting it"
     },
     "Showing photos from %@" : {
 
@@ -11713,15 +9484,6 @@
     "Shows details about shutter count availability" : {
 
     },
-    "Shows every group to jump to" : {
-
-    },
-    "Shows every layer" : {
-
-    },
-    "Shows every mask" : {
-
-    },
     "Shows indexing details" : {
 
     },
@@ -11749,9 +9511,6 @@
     "Shutter Speed" : {
       "comment" : "Info panel row label\nSettings › Info on Thumbnails field"
     },
-    "Side by Side" : {
-      "comment" : "Video Studio compare: the original and the edit as two frames"
-    },
     "sidecar not copied" : {
       "comment" : "Common photos log reason: the .xmp beside the photo was not copied"
     },
@@ -11773,9 +9532,6 @@
     "Size in Pixels" : {
       "comment" : "Alert title: type the watermark's height in pixels"
     },
-    "Skimming" : {
-      "comment" : "Video Studio iPad: under the frame while the pointer skims a library video — Skimming · Lake · 0:02.3 / 0:05"
-    },
     "Skip" : {
       "comment" : "If a File Exists: leave the photo out"
     },
@@ -11790,27 +9546,6 @@
     },
     "Skipped" : {
       "comment" : "Common photos log status"
-    },
-    "Skipped on video: %@." : {
-      "comment" : "Video Studio Look panel: the settings of the chosen look a video frame does not run — e.g. Noise Reduction, Upright"
-    },
-    "Slide down" : {
-
-    },
-    "Slide left" : {
-
-    },
-    "Slide Left" : {
-
-    },
-    "Slide right" : {
-
-    },
-    "Slide Right" : {
-
-    },
-    "Slide up" : {
-
     },
     "Slideshow" : {
 
@@ -11848,44 +9583,11 @@
     "Smart Albums" : {
 
     },
-    "Smart measures the part of the photo under each line and paints it white or black to suit — worth having on an album, where the photo changes under the same text. Shadow suits most photos; Scrim darkens a band behind the text, for photos with a busy sky or bright detail under it." : {
-
-    },
-    "Smooth and true to colour — long stacks and smooth surfaces." : {
-      "comment" : "Focus Stack: when to use Depth Map"
-    },
     "Smoothing" : {
       "comment" : "Focus Stack slider: how much the choice between frames is blurred"
     },
-    "Snap clips to beats" : {
-      "comment" : "Video Studio beats: the switch that makes clip edges and lengths stick to the music's beats"
-    },
-    "Snap needs music with a clear beat" : {
-      "comment" : "Video Studio beats card: under No steady beat — why Snap and Cut to Beat are dimmed"
-    },
-    "Snap To" : {
-      "comment" : "Video Studio beats: header over Every Beat and Every Bar"
-    },
-    "Snap to beats" : {
-      "comment" : "Video Studio iPad: the switch that makes clip edges and lengths stick to the music's beats"
-    },
-    "Snap to Edits" : {
-      "comment" : "Video Studio transport: the playhead settles on a cut instead of near it"
-    },
-    "Snapshot" : {
-
-    },
-    "Snapshots" : {
-
-    },
-    "SNAPSHOTS" : {
-
-    },
     "Soft" : {
       "comment" : "Duplicates: caption — this photo is noticeably less sharp than the sharpest"
-    },
-    "Soft Glow" : {
-
     },
     "Some exported copies may remain in Photos" : {
 
@@ -11899,9 +9601,6 @@
     "Some of these photos aren't RAW, so all of them are merged from their processed versions." : {
       "comment" : "HDR panel: a series mixing RAW and JPEG/HEIC is merged from the processed versions"
     },
-    "Some Photos Didn't Save" : {
-
-    },
     "Some Photos Weren't Deleted" : {
       "comment" : "Duplicates: the server check kept some photos"
     },
@@ -11910,9 +9609,6 @@
     },
     "Something Went Wrong" : {
       "comment" : "Sources: a step failed"
-    },
-    "Sony cinema and Alpha bodies." : {
-      "comment" : "Video Studio colour: where S-Log3 comes from"
     },
     "Sort" : {
       "comment" : "Movies ⋯ menu: sort submenu"
@@ -11928,17 +9624,6 @@
     },
     "Sorted by %@" : {
       "comment" : "Library title, VoiceOver: the grid's order under a non-date sort"
-    },
-    "Sound in %lld clips · %@" : {
-      "comment" : "Video Studio ducking, Any Clip Sound: how many clips lower the music, and for how long in all — Sound in 3 clips · 9.4s (plural)",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Sound in %1$lld clips · %2$@"
-          }
-        }
-      }
     },
     "Sound Off" : {
       "comment" : "Compare Videos: mute"
@@ -11967,39 +9652,14 @@
     "Spatial" : {
       "comment" : "Photo rule value: spatial photo or video"
     },
-    "Speech in your clips becomes editable text, made on this %@." : {
-      "comment" : "Video Studio captions: the note under Auto Captions; the argument is iPhone or iPad"
-    },
-    "Speech recognition is off for ShotDex." : {
-      "comment" : "Video Studio captions: the card when the speech recognition permission was refused or is restricted"
-    },
     "Speed" : {
       "comment" : "Backup detail row\nVideo Studio clip panel: label of the playback-rate chips\nVideo Studio quick strip: playback rate of the selected clip"
-    },
-    "Speed Presets" : {
-      "comment" : "Video Studio iPad: the 0.5× 1× 2× 4× segmented control under the Speed slider"
     },
     "Spherical" : {
 
     },
-    "Split" : {
-      "comment" : "Video Studio compare: one frame, the original left of a line the user drags"
-    },
-    "Split at Playhead" : {
-      "comment" : "Video Studio keyboard shortcut (⌘B)\nVideo Studio transport: cuts the clip under the playhead in two"
-    },
     "Split into series by" : {
 
-    },
-    "Spot %lld of %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Spot %1$lld of %2$lld"
-          }
-        }
-      }
     },
     "Spring" : {
       "comment" : "Season"
@@ -12027,9 +9687,6 @@
     },
     "Start Backup" : {
       "comment" : "VoiceOver: start the backup"
-    },
-    "Start to Playhead" : {
-      "comment" : "Video Studio Trim: cuts the selected clip's start to the playhead"
     },
     "Start Weeks on Monday" : {
 
@@ -12067,12 +9724,6 @@
     "Step 3 of 3 · Comparing matches" : {
       "comment" : "Duplicates header: third step, Vision confirms each group"
     },
-    "Sticker" : {
-      "comment" : "Video Studio: a picture laid over the video"
-    },
-    "Stickers" : {
-      "comment" : "Video Studio media pool tab: photos to add as an overlay"
-    },
     "Still photo" : {
       "comment" : "Duplicates: a copy is not a Live Photo, unlike the keeper"
     },
@@ -12100,9 +9751,6 @@
     "Stop keeping “%@”?" : {
       "comment" : "On This iPhone: confirm removing a kept album"
     },
-    "Stop preview" : {
-
-    },
     "Stop Saving?" : {
 
     },
@@ -12124,14 +9772,8 @@
     "Stopped. Photos already imported stay in your library." : {
       "comment" : "Download from server result after Cancel"
     },
-    "Straighten ruler" : {
-
-    },
     "Strength" : {
       "comment" : "HDR slider: how far the shadows are lifted and the tones compressed"
-    },
-    "Strength controls need a lens profile" : {
-
     },
     "Stretches the curved edges out to the frame instead of cropping them off." : {
 
@@ -12178,37 +9820,10 @@
     "Survey" : {
       "comment" : "Frame picker: several frames side by side"
     },
-    "Swap Sides" : {
-      "comment" : "Video Studio compare, iPad portrait: puts After on the left and Before on the right"
-    },
     "Switches between matching all and any" : {
 
     },
-    "Sync" : {
-      "comment" : "Sync sheet: apply the ticked groups to the other photos"
-    },
-    "Sync Everything to %@…" : {
-
-    },
-    "Sync Everything…" : {
-
-    },
-    "Sync Look to %@…" : {
-
-    },
-    "Sync Look…" : {
-
-    },
-    "Sync to %lld Photos" : {
-      "comment" : "Sync sheet title"
-    },
-    "Sync to 1 Photo" : {
-      "comment" : "Sync sheet title"
-    },
     "System" : {
-
-    },
-    "System follows the clock format in iOS Settings, including 24-hour time. Text Size sets every line under the headline — the month grid, the events and the weather with it. Sizes are for the medium widget; the small and large ones scale from them." : {
 
     },
     "Tab bar" : {
@@ -12223,9 +9838,6 @@
     "Tap + to add a chart to your dashboard." : {
 
     },
-    "Tap a mask to adjust that area on its own" : {
-
-    },
     "Tap a photo for B, drag it onto A · swipe a photo to step" : {
       "comment" : "Duplicates compare: how to put photos into the two panes"
     },
@@ -12238,31 +9850,10 @@
     "Tap a video to compare it. Originals go to Recently Deleted." : {
       "comment" : "Compress Videos summary: under the buttons"
     },
-    "Tap adds at %@ · hold to drag" : {
-      "comment" : "Video Studio Media panel: under its name — a tap inserts at the playhead time shown; holding drags onto the timeline"
-    },
-    "Tap Pick a Color, then drag on the photo to choose one." : {
-
-    },
-    "Tap the line to add a point. Drag to move it, double-tap to remove it." : {
-
-    },
     "Tap the map or search to place this photo." : {
 
     },
     "Tap the map to move the pin." : {
-
-    },
-    "Tap the photo to pick a color, then adjust only that color" : {
-
-    },
-    "Tap to add a point, drag it off the plot to remove it." : {
-      "comment" : "Video Studio colour: how the curve plot is edited"
-    },
-    "Tap to expand" : {
-
-    },
-    "Tap to fit the photo" : {
 
     },
     "Telephoto" : {
@@ -12283,14 +9874,8 @@
     "Text" : {
       "comment" : "Collage panel tab: captions drawn on the collage\nFile name chip: adds words of your own\nRule field: words searched across camera, lens, filename, caption and keywords\nVideo Studio media pool tab: captions to add over the frame\nVideo Studio timeline lane: the text and sticker overlay track\nVideo Studio: a caption laid over the video\nVideo Studio: title of the Text tool's panel on the phone and the Duo\nWatermark preset contents: a caption"
     },
-    "Text alignment" : {
-
-    },
     "Text Position" : {
 
-    },
-    "Texture" : {
-      "comment" : "Video Studio Look panel: a photo setting skipped on video"
     },
     "That connection is gone." : {
       "comment" : "Server export: the picked connection was deleted"
@@ -12300,9 +9885,6 @@
     },
     "That projection can't be built from these photos." : {
 
-    },
-    "the %lld photos keep their length" : {
-      "comment" : "Video Studio multi-select: under Speed, the stills it leaves alone — the 2 photos keep their length (plural)"
     },
     "The album was deleted in Photos. Show in Photos App is off." : {
       "comment" : "Smart album: the album ShotDex showed in Photos was deleted there"
@@ -12337,9 +9919,6 @@
     "The connection was removed" : {
       "comment" : "Activity, Gathering: the set's connection is gone"
     },
-    "The copies downloaded from the server are deleted too. The originals on the server stay as they are." : {
-
-    },
     "The copy didn't match the card. Nothing was imported for this photo." : {
       "comment" : "Card import summary: a file read back differently from the card, twice"
     },
@@ -12351,12 +9930,6 @@
     },
     "The extension stays as it is." : {
       "comment" : "Server browser: Rename alert for a file"
-    },
-    "The file could not be opened as text. ShotDex reads .cube files." : {
-      "comment" : "LUT import: the picked file is not readable text"
-    },
-    "The file has no LUT_3D_SIZE line, so it is not a .cube table." : {
-      "comment" : "LUT import: the cube file declares no size"
     },
     "The folder %@ doesn't exist on the server." : {
       "comment" : "File server error"
@@ -12382,14 +9955,8 @@
     "The long side of each exported photo. The originals keep their size." : {
       "comment" : "Server export: Resize footer"
     },
-    "The Look" : {
-      "comment" : "Sync sheet: the column of groups that travel by default"
-    },
     "The marked photos aren't in your Photos library any more, so nothing was deleted." : {
       "comment" : "Duplicates: the marked photos are not Photos assets"
-    },
-    "The month is worked out on this iPhone and needs no permission. Listing today's events reads your calendars — only their titles, times and colours are copied for the widget, and only for today. Nothing is read until you allow it here." : {
-
     },
     "The original is deleted and can't be recovered." : {
       "comment" : "Server export: replace one original, confirmation"
@@ -12409,14 +9976,8 @@
     "The photo is no longer in your library." : {
       "comment" : "Upload to Server: asset deleted mid-batch"
     },
-    "the photo keeps its %@" : {
-      "comment" : "Video Studio multi-select: under Speed, the one still it leaves alone — the photo keeps its 3.0s"
-    },
     "The photo was saved to your library, but it couldn't be added to this album." : {
       "comment" : "Combine Photos: saved, but adding the new photo to the open album failed"
-    },
-    "The photos and videos stay in your library." : {
-      "comment" : "Video Projects: message of the Delete Draft confirmation — deleting a draft never touches the library"
     },
     "The Photos library on this iPhone, iCloud Photos included." : {
       "comment" : "Add a Source: Photos Library option"
@@ -12426,9 +9987,6 @@
     },
     "The photos stay in your library." : {
 
-    },
-    "The preview can't play this project. Your clips and edits are kept." : {
-      "comment" : "Video Studio: the preview player failed to load the project"
     },
     "The same file is already in this folder, so these weren't copied again." : {
       "comment" : "Already on list footer"
@@ -12460,28 +10018,6 @@
     "The size is a fast estimate and may change slightly when the full-resolution file is encoded." : {
 
     },
-    "The table is %lld points on a side. ShotDex reads %lld to %lld." : {
-      "comment" : "LUT import: the cube size is outside the supported range",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "The table is %1$lld points on a side. ShotDex reads %2$lld to %3$lld."
-          }
-        }
-      }
-    },
-    "The table should have %lld rows but has %lld. The file may be cut short." : {
-      "comment" : "LUT import: the number of table rows does not match the declared size",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "The table should have %1$lld rows but has %2$lld. The file may be cut short."
-          }
-        }
-      }
-    },
     "The test didn't work. Save anyway?" : {
       "comment" : "AI provider form: save after a failed test"
     },
@@ -12493,15 +10029,6 @@
     },
     "The username or password was rejected." : {
       "comment" : "File server error"
-    },
-    "The video rendered so far is discarded." : {
-      "comment" : "Video Studio Export: what cancelling a running export loses"
-    },
-    "There are no clips to build a video from." : {
-
-    },
-    "There is no video to export." : {
-
     },
     "These %lld photos will be added to the new album." : {
       "extractionState" : "manual",
@@ -12525,9 +10052,6 @@
           }
         }
       }
-    },
-    "These belong to one frame, so Sync Look leaves them out. Check them to copy them anyway — they land at the same place in each photo." : {
-      "comment" : "Sync sheet: why the frame groups start unchecked"
     },
     "These couldn't be prepared and were left out: %@" : {
 
@@ -12574,9 +10098,6 @@
     "This burst has no other frames ShotDex can see." : {
       "comment" : "Burst frame picker: fewer than two frames visible"
     },
-    "This Clip" : {
-      "comment" : "Video Studio Look panel: a tapped look goes to the clip under the playhead (or the selected clip)"
-    },
     "This computer doesn't share any folders with this account." : {
 
     },
@@ -12600,9 +10121,6 @@
     },
     "This file of the photo is no longer available." : {
       "comment" : "Upload to Server: resource vanished mid-batch"
-    },
-    "This Frame Only" : {
-      "comment" : "Sync sheet: the column of groups placed on one frame"
     },
     "This item doesn't contain a saved capture location." : {
 
@@ -12643,9 +10161,6 @@
     "This server hasn't been trusted yet." : {
       "comment" : "File server error: SFTP host key not yet confirmed"
     },
-    "This size can't be encoded as H.264 on this device. Switch Codec to HEVC." : {
-      "comment" : "Video Studio Export: the H.264 encoder refused the frame size (e.g. 4K portrait)"
-    },
     "This throws away every edit saved to this photo, including edits made in Photos." : {
 
     },
@@ -12672,9 +10187,6 @@
     },
     "Time" : {
       "comment" : "File name token chip"
-    },
-    "Time and Date" : {
-
     },
     "Time Format" : {
 
@@ -12715,18 +10227,6 @@
     "Together" : {
       "comment" : "Organize: photos and videos in the same folders"
     },
-    "Tone curve" : {
-      "comment" : "Video Studio colour: the draggable curve plot"
-    },
-    "Tone Curve" : {
-      "comment" : "Sync sheet group"
-    },
-    "Tone curve, %@ channel" : {
-
-    },
-    "Tone, color, curve and look" : {
-
-    },
     "Too dark" : {
       "comment" : "Duplicates: caption — dark parts of this photo are crushed to black"
     },
@@ -12735,15 +10235,6 @@
     },
     "Too many messages for now." : {
       "comment" : "Support error: rate limited"
-    },
-    "Tools" : {
-      "comment" : "VoiceOver: the photo editor's tool column on the iPhone Duo cover (six tools, Save or Cancel / Apply)"
-    },
-    "Tools Panel" : {
-
-    },
-    "Tools panel width" : {
-
     },
     "top" : {
       "comment" : "Watermark position"
@@ -12760,73 +10251,17 @@
     "top right" : {
       "comment" : "Watermark position"
     },
-    "Touch and hold for History, Reset All and more." : {
-      "comment" : "VoiceOver hint on the photo editor's Undo button: holding it opens a menu"
-    },
-    "Touch and hold the Home Screen, add a Photo Widget, then touch and hold the widget and choose Edit Widget to pick which design it wears." : {
-
-    },
-    "Track Again" : {
-      "comment" : "Video Studio colour: replaces an existing window track"
-    },
-    "Track Forward" : {
-      "comment" : "Video Studio colour: follows the window through the rest of the clip"
-    },
-    "Tracked %@ to %@. Position and size only — a window cannot roll with the camera." : {
-      "comment" : "Video Studio colour: what the existing window track covers and what it does not",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Tracked %1$@ to %2$@. Position and size only — a window cannot roll with the camera."
-          }
-        }
-      }
-    },
-    "Tracks" : {
-      "comment" : "Video Studio transport menu: lock and mute, per track"
-    },
-    "Transcribe" : {
-      "comment" : "Video Studio captions: confirms recognising the lane again in another language"
-    },
-    "Transcribe again in %@?" : {
-      "comment" : "Video Studio captions: asked before a language change replaces captions edited by hand"
-    },
-    "Transcribing on this %@…" : {
-      "comment" : "Video Studio captions: the progress card's title while speech is recognised on the device"
-    },
-    "Transcribing…" : {
-      "comment" : "Video Studio captions: the striped block on the caption lane over the part not recognised yet"
-    },
-    "Transfer function only — a wide-gamut capture keeps its primaries." : {
-      "comment" : "Video Studio colour: what the input transform does not do"
-    },
-    "Transition" : {
-      "comment" : "Video Studio: title of the sheet that edits one cut"
-    },
     "Trash" : {
       "comment" : "Duplicates: pill on a photo marked for deletion; tap to keep it\nVoiceOver: state of a tile marked for deletion"
     },
     "Trim" : {
       "comment" : "Video Studio: the command that cuts a clip's start or end"
     },
-    "Trim · %@" : {
-      "comment" : "Video Studio frame trim: the footer's title — the mode, then the clip whose edge moves (e.g. Trim · Clip 2)"
-    },
     "Trim end" : {
 
     },
-    "Trim End to Playhead" : {
-      "comment" : "Video Studio keyboard shortcut (⌥])\nVideo Studio transport: throws away the part of the clip after the playhead"
-    },
     "Trim start" : {
 
-    },
-    "Trim Start · End to Playhead" : {
-      "comment" : "Video Studio keyboard card row: Option-[, Option-]"
-    },
-    "Trim Start to Playhead" : {
-      "comment" : "Video Studio keyboard shortcut (⌥[)\nVideo Studio transport: throws away the part of the clip before the playhead"
     },
     "Trip" : {
       "comment" : "Organize preview: sample album name"
@@ -12885,12 +10320,6 @@
     "under %@" : {
       "comment" : "Insights: the shortest angle-of-view group, e.g. under 20mm"
     },
-    "under playhead" : {
-      "comment" : "Video Studio iPad: after the name of the clip the playhead is over, under the frame — Clip 2 under playhead"
-    },
-    "Under Voices" : {
-      "comment" : "Video Studio ducking: the switch that lowers the music while the clips have someone speaking"
-    },
     "Undo" : {
       "comment" : "Banner action: write back what Caption & Keywords just changed\nCulling pass: take back the last mark\nVideo Studio keyboard shortcut (⌘Z)"
     },
@@ -12904,9 +10333,6 @@
           }
         }
       }
-    },
-    "Undo · Redo" : {
-      "comment" : "Video Studio keyboard card row: Command-Z, Shift-Command-Z"
     },
     "Undoes the formats you picked by hand" : {
       "comment" : "Settings, Reset Custom Mappings value line"
@@ -12967,9 +10393,6 @@
     "Unknown Cameras" : {
 
     },
-    "Unlink Zoom" : {
-
-    },
     "Unmodified Original" : {
       "comment" : "Export As: original files byte for byte"
     },
@@ -13014,9 +10437,6 @@
     },
     "Up to date in %@" : {
       "comment" : "Backup detail: nothing left to copy"
-    },
-    "Update Now" : {
-
     },
     "Updated %lld photos" : {
       "comment" : "Banner after Caption & Keywords changed captions or removed keywords (plural)"
@@ -13111,26 +10531,8 @@
     "Uploads send the original files to the folder under each name. Passwords are kept in the Keychain on this device." : {
 
     },
-    "Upright" : {
-      "comment" : "Video Studio Look panel: a photo setting skipped on video"
-    },
-    "UPRIGHT" : {
-
-    },
-    "Upright guides" : {
-
-    },
-    "Upright Guides" : {
-      "comment" : "Sync sheet group"
-    },
-    "Upright Mode" : {
-      "comment" : "Sync sheet group: solved again on each photo"
-    },
     "USB-C Drive" : {
       "comment" : "Sources: badge of an external drive"
-    },
-    "Use as Reference" : {
-
     },
     "Use Cellular" : {
 
@@ -13144,20 +10546,8 @@
     "Use HTTPS" : {
 
     },
-    "Use Lens Data Found in Photo" : {
-
-    },
-    "Use the System Font" : {
-
-    },
     "Use the System Format" : {
 
-    },
-    "Use Video Look" : {
-      "comment" : "Video Studio: drops a clip's own look so it follows the whole video's again"
-    },
-    "Use Video Look for this clip" : {
-      "comment" : "Video Studio: VoiceOver on the button that drops a clip's own look"
     },
     "Username" : {
 
@@ -13179,20 +10569,8 @@
     "Utilities" : {
       "comment" : "Title of the Utilities tab"
     },
-    "V-Log" : {
-      "comment" : "Video Studio colour: Panasonic V-Log input transform"
-    },
     "Value" : {
 
-    },
-    "Vector" : {
-      "comment" : "Video Studio scope: short name for the vectorscope"
-    },
-    "Vectorscope" : {
-      "comment" : "Video Studio scope: hue and saturation"
-    },
-    "Vectorscope: hue and saturation. The diagonal line is where skin sits." : {
-      "comment" : "Video Studio scopes: vectorscope"
     },
     "Verify" : {
       "comment" : "Card import progress row"
@@ -13209,9 +10587,6 @@
     "Video" : {
       "comment" : "Compare Videos: codec label when the format is not one we name\nCompress Videos: row name when the file name is unknown\nInfo panel section title\nKind of timeline clip, read by VoiceOver\nName of one file behind a photo, as an Info panel heading\nServer export: kind of the one file a tool made\nVideo Studio timeline lane: the video and photo clip track"
     },
-    "Video · clip %lld" : {
-      "comment" : "Video Studio In Video row: a video clip and its place on the track"
-    },
     "Video %lld of %lld" : {
       "comment" : "Compare Videos: which compressed file is shown\nVoiceOver: the culling pass's current video",
       "localizations" : {
@@ -13223,51 +10598,11 @@
         }
       }
     },
-    "Video Error" : {
-
-    },
     "Video progress" : {
 
     },
-    "Video Project" : {
-      "comment" : "Kind of thing in the Creations list — said out loud by VoiceOver, so it must not collide with the Videos album of footage the user shot"
-    },
-    "Video Project, Draft, %@, %@" : {
-      "comment" : "VoiceOver: a draft row in Video Projects — date, then the subtitle",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Video Project, Draft, %1$@, %2$@"
-          }
-        }
-      }
-    },
-    "Video Projects" : {
-      "comment" : "Title of the list of videos this app made, distinct from the Videos media-type album of footage the user shot\nUtilities row: videos made in the Video Studio"
-    },
-    "Video Settings" : {
-      "comment" : "Video Studio: the panel for the project's ratio, background, resolution and frame rate"
-    },
-    "Video sound" : {
-      "comment" : "Video Studio: the clips' own audio level for the whole project"
-    },
     "Video Track %lld" : {
       "comment" : "Info panel section title for one video track"
-    },
-    "Video, %@" : {
-      "comment" : "Video Studio Media panel: VoiceOver label of a video cell — its length"
-    },
-    "Video, %@, %@" : {
-      "comment" : "Video Studio media pool: VoiceOver label for a clip — kind, capture date, length",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Video, %1$@, %2$@"
-          }
-        }
-      }
     },
     "Videos" : {
       "comment" : "Organize row: where videos go"
@@ -13299,9 +10634,6 @@
     "videos together" : {
       "comment" : "Organize summary: photos and videos share folders"
     },
-    "Videos you make in the Video Studio show up here, with the clips and edits behind them — so you can open one again and change it." : {
-
-    },
     "View" : {
       "comment" : "Frame picker: one frame or several\nVideo Studio keyboard shortcuts: the group of zoom, selection and export keys"
     },
@@ -13317,34 +10649,8 @@
     "Viewing Copies" : {
       "comment" : "Keep sheet option: smaller copies for looking at"
     },
-    "Vignette Pulse" : {
-
-    },
-    "Vignette Style" : {
-
-    },
     "Visually identical, larger file" : {
       "comment" : "Compress Videos: Maximum description"
-    },
-    "Voice" : {
-      "comment" : "Video Studio ducking: label on the video lane where a clip has someone speaking"
-    },
-    "Voices" : {
-      "comment" : "Video Studio ducking: the music goes down while someone speaks in a clip"
-    },
-    "Voices in %lld clips · %@" : {
-      "comment" : "Video Studio ducking: how many clips have someone speaking, and for how long in all — Voices in 3 clips · 8.6s (plural)",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Voices in %1$lld clips · %2$@"
-          }
-        }
-      }
-    },
-    "Volume" : {
-      "comment" : "Video Studio: a clip's or a bed's own level"
     },
     "Vote for this request" : {
 
@@ -13360,9 +10666,6 @@
     },
     "Waiting" : {
       "comment" : "Common photos log: a photo not reached yet\nCompress Videos row state"
-    },
-    "Waiting for iCloud" : {
-      "comment" : "Video Studio: why Freeze and Split are dimmed on a clip whose original has not downloaded"
     },
     "Waiting for space" : {
       "comment" : "On-server check: less than 2 GB would be left free"
@@ -13393,9 +10696,6 @@
     },
     "Watermarked copies are saved as new files." : {
       "comment" : "Server export: why Replace Original is off while a watermark is on"
-    },
-    "Waveform" : {
-      "comment" : "Video Studio scope: luma against screen position"
     },
     "weak" : {
       "comment" : "VoiceOver: a frame the scores found weak"
@@ -13457,9 +10757,6 @@
     "When autoplay is off, a video waits for you to press play. Looping is a button on the player itself. Full HDR shows high-range photos at their real brightness, which makes everything around them look darker." : {
 
     },
-    "Where Is It Going" : {
-      "comment" : "Video Studio iPad Export Video: the title over the export presets"
-    },
     "Where They Are" : {
 
     },
@@ -13481,17 +10778,11 @@
     "White Balance" : {
       "comment" : "Info panel row label"
     },
-    "White Balance and Presence" : {
-      "comment" : "Sync sheet group"
-    },
     "Whole library" : {
 
     },
     "Whole Source" : {
       "comment" : "Backup form: the entire folder or drive source"
-    },
-    "Whole video" : {
-      "comment" : "Video Studio: subtitle beside Look when the column shows the look of the whole video"
     },
     "Wi-Fi" : {
 
@@ -13502,14 +10793,8 @@
     "Wide" : {
       "comment" : "Angle-of-view group"
     },
-    "Widget Size" : {
-
-    },
     "Widgets" : {
 
-    },
-    "Widgets and notifications" : {
-      "comment" : "Settings heading over Widgets and Notifications"
     },
     "Width" : {
 
@@ -13525,14 +10810,8 @@
         }
       }
     },
-    "Windows & Qualifiers" : {
-      "comment" : "Video Studio colour: masked, local grades"
-    },
     "Winter" : {
       "comment" : "Season"
-    },
-    "Wipe" : {
-
     },
     "Wired" : {
 
@@ -13549,9 +10828,6 @@
     "Without Watermark" : {
       "comment" : "Resize summary section: photos that went without the watermark"
     },
-    "Word by Word" : {
-      "comment" : "Video Studio caption style: each word appears as it is said"
-    },
     "Work" : {
       "comment" : "Event Albums: the place found as where the person works"
     },
@@ -13565,9 +10841,6 @@
 
     },
     "Write to %@ from wherever you read your mail." : {
-
-    },
-    "Writes every photo in this run that has edits. One that fails keeps its edits so you can try it again." : {
 
     },
     "Writing" : {
@@ -13630,17 +10903,11 @@
     "You can remove %@ now." : {
       "comment" : "Card import banner: every copy verified, the card can be taken out"
     },
-    "You can undo this." : {
-
-    },
     "You can't write to this folder." : {
       "comment" : "Export stopped: no permission\nServer export: the server refused the write"
     },
     "You don't have permission to write to %@." : {
       "comment" : "File server error"
-    },
-    "Your %lld edited captions will be replaced." : {
-      "comment" : "Video Studio captions: what a new language does to the captions edited by hand (plural)"
     },
     "Your Albums" : {
 
@@ -13681,26 +10948,14 @@
     "Your Photos library, iCloud Photos included. iPadOS asks you to allow access." : {
       "comment" : "Empty library: Photos card, iPad"
     },
-    "Your Project Is %@" : {
-      "comment" : "Video Studio iPad Export Video: the section title over Fit on Background · Fill (Crop)"
-    },
-    "YOUR PROJECT IS %@" : {
-      "comment" : "Video Studio Export Video: the header over Fit on Background · Fill (Crop) when the preset's ratio is not the project's"
-    },
     "Your retouch strokes were painted over this stack. Changing Method, Radius or Smoothing clears them." : {
 
     },
     "Zoom" : {
       "comment" : "Keyboard shortcut in the culling pass: 100% / fit\nWatermark screen: the preview's zoom menu"
     },
-    "Zoom %lld percent" : {
-
-    },
     "Zoom In" : {
       "comment" : "Video Studio keyboard shortcut (⌘+): the timeline"
-    },
-    "Zoom In · Out" : {
-      "comment" : "Video Studio keyboard card row: Command-+, Command-−"
     },
     "Zoom Out" : {
       "comment" : "Video Studio keyboard shortcut (⌘−): the timeline"
