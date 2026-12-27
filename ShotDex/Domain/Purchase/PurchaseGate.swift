@@ -22,8 +22,6 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
     /// Save and Export of an edited photo, Mac (FS-18.03 §4). The original
     /// and an unedited photo are free.
     case photoExport
-    case videoStudioExport
-    case videoStudioShare
     case collageSave
     /// Save as Copy and Save Changes in Markup (FS-05.05).
     case markupSave
@@ -64,7 +62,6 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
         case .photoExport: .exportingEditedPhotos
         case .viewerRotate: .savingRotatedPhotos
         case .viewerTrim: .savingTrimmedVideos
-        case .videoStudioExport, .videoStudioShare: .exportingVideo
         case .collageSave: .savingCollages
         case .markupSave: .savingMarkup
         case .combineSave: .savingCombinedPhotos
@@ -83,7 +80,6 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
         switch self {
         case .editorSave, .editorSaveAsCopy, .editorShare, .serverEditSave: .editsStayOpen
         case .photoExport, .pasteEdits, .viewerRotate: .photosUnchanged
-        case .videoStudioExport, .videoStudioShare: .draftKept
         case .collageSave, .markupSave, .combineSave, .resizeSave: .workStaysOpen
         case .viewerTrim, .compressVideos: .originalsKept
         case .backupNow, .backupContinue: .backupPaused
@@ -104,7 +100,6 @@ enum GateReason: String, CaseIterable, Sendable, Hashable {
     case savingRotatedPhotos
     case savingTrimmedVideos
     case exportingEditedPhotos
-    case exportingVideo
     case savingCollages
     case savingMarkup
     case savingCombinedPhotos
@@ -119,7 +114,7 @@ enum GateReason: String, CaseIterable, Sendable, Hashable {
     var kind: GateKind {
         switch self {
         case .savingEdits, .savingRotatedPhotos, .savingTrimmedVideos, .exportingEditedPhotos,
-             .exportingVideo, .savingCollages, .savingMarkup, .savingCombinedPhotos, .savingResizedCopies,
+             .savingCollages, .savingMarkup, .savingCombinedPhotos, .savingResizedCopies,
              .compressingVideos:
             .save
         case .backingUp: .backup
@@ -143,7 +138,6 @@ enum GateKind: String, CaseIterable, Sendable, Hashable {
 enum GateFollowUp: String, CaseIterable, Sendable, Hashable {
     case editsStayOpen
     case photosUnchanged
-    case draftKept
     case workStaysOpen
     case originalsKept
     case backupPaused

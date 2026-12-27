@@ -103,7 +103,7 @@ struct EditorHealPanel: View {
                     } label: {
                         Label("Delete Spot", systemImage: "trash")
                             .font(EditorTheme.maskSubtitle)
-                            .foregroundStyle(DataColors.timelineDestructive)
+                            .foregroundStyle(DataColors.toolDestructive)
                     }
                     .buttonStyle(.plain)
                     .frame(minHeight: AppTheme.Size.minTouch)
@@ -121,7 +121,7 @@ struct EditorHealPanel: View {
                     } label: {
                         Label("Clear All", systemImage: "trash")
                             .font(EditorTheme.maskSubtitle)
-                            .foregroundStyle(DataColors.timelineDestructive)
+                            .foregroundStyle(DataColors.toolDestructive)
                     }
                     .buttonStyle(.plain)
                     .frame(minHeight: AppTheme.Size.minTouch)
@@ -237,7 +237,7 @@ struct EditorHealPanel: View {
                 } label: {
                     Label("Delete Spot", systemImage: "trash")
                         .font(EditorTheme.maskSubtitle)
-                        .foregroundStyle(DataColors.timelineDestructive)
+                        .foregroundStyle(DataColors.toolDestructive)
                 }
                 .buttonStyle(.plain)
                 .frame(minHeight: AppTheme.Size.minTouch)
@@ -374,7 +374,7 @@ struct EditorHealPhoneRows: View {
     ) -> some View {
         Button(action: action) {
             EditorPanelChipLabel(title: title, systemImage: systemImage)
-                .foregroundStyle(isDestructive ? DataColors.timelineDestructive : .white)
+                .foregroundStyle(isDestructive ? DataColors.toolDestructive : .white)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(EditorChipButtonStyle(isSelected: isSelected))

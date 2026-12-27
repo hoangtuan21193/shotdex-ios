@@ -52,10 +52,15 @@ struct UnsupportedRAWGateTests {
     @Test func collageAsksAtEveryDoor() throws {
         for path in [
             "ShotDex/Features/Library/LibraryScreen.swift", "ShotDex/Features/Albums/AlbumDetailScreen.swift",
-            "ShotDex/Features/Albums/SmartAlbumDetailScreen.swift", "ShotDex/Features/Collage/CollageScreen.swift",
+            "ShotDex/Features/Albums/SmartAlbumDetailScreen.swift",
         ] {
             let code = try AssetMetadataCarryOverTests.codeLines(of: path).joined(separator: "\n")
-            #expect(code.contains("UnsupportedRAWBatchPrompt.resolve("), "\(path) adds to a collage without asking")
+            #expect(code.contains("SelectionCreatePrompt.resolve("), "\(path) opens a collage without asking")
+        }
+        // The selection's prompt asks the RAW question, and so does adding from inside the collage.
+        for path in ["ShotDex/Features/Shared/UnsupportedRAWBatchPrompt.swift", "ShotDex/Features/Collage/CollageScreen.swift"] {
+            let code = try AssetMetadataCarryOverTests.codeLines(of: path).joined(separator: "\n")
+            #expect(code.contains("await UnsupportedRAWBatchPrompt.resolve("), "\(path) adds to a collage without asking")
         }
         let model = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Collage/CollageEditorModel.swift").joined(separator: "\n")
         #expect(model.contains("case .asset(let asset) where embeddedPreviewIds.contains(asset.localIdentifier):"))
@@ -64,27 +69,11 @@ struct UnsupportedRAWGateTests {
         #expect(!preview.contains("PHAssetCreationRequest"))
     }
 
-    /// AC-18: five photos, two RAWs iOS can't read, Skip These 2 → three
-    /// clips, none from a preview.
-    @Test func videoStudioSkipLeavesThree() {
+    /// Five photos, two RAWs iOS can't read: Skip These 2 leaves the three in
+    /// their order.
+    @Test func skipLeavesThree() {
         let gate = UnsupportedRAWGate(ids: ["p1", "raw1", "p2", "raw2", "p3"], unreadableSet: ["raw1", "raw2"])
         #expect(gate.skipTitle == "Skip These 2")
         #expect(gate.ids(after: .skip) == ["p1", "p2", "p3"])
     }
-
-    @Test func videoStudioAsksAtEveryDoor() throws {
-        for path in [
-            "ShotDex/Features/Library/LibraryScreen.swift", "ShotDex/Features/Albums/AlbumDetailScreen.swift",
-            "ShotDex/Features/Albums/SmartAlbumDetailScreen.swift", "ShotDex/Features/Shared/PhotoListScreen.swift",
-            // The door inside the studio is its Media panel (FS-12.09 §2),
-            // which replaced the system picker the screen used to open.
-            "ShotDex/Features/VideoStudio/VideoMediaPanel.swift",
-        ] {
-            let code = try AssetMetadataCarryOverTests.codeLines(of: path).joined(separator: "\n")
-            #expect(code.contains("UnsupportedRAWBatchPrompt.resolve("), "\(path) opens Video Studio without asking")
-        }
-        let store = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Data/Sources/VideoFrameCompositor.swift").joined(separator: "\n")
-        #expect(store.contains("if isEmbeddedPreview {"))
-    }
 }
-

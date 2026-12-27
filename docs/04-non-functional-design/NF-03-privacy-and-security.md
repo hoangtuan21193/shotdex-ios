@@ -118,8 +118,6 @@ extension widget — widget chỉ đọc bản ghi app để lại trong thư m�
 
 - Mọi target đều khai **không theo dõi người dùng**; ngoài phiếu hỗ trợ và thời tiết ở trên **không thu thập dữ liệu**: lời gọi mạng chỉ tới các dịch vụ nêu ở
   ngoại lệ §2–§2d và tới server/dịch vụ người dùng tự cài, không có thư viện phân tích hay báo lỗi nào, và việc nhận diện người/thú chạy **hoàn toàn trên máy**.
-- **Nhận dạng giọng nói chỉ chạy trên máy** (phụ đề Video Studio, *đã bỏ 2026-12-27*, [FS-12.14](../02-functional-spec/FS-12-video-studio/14-captions.md)):
-  không có model trên máy thì không chạy, không bao giờ rơi sang máy chủ.
 - Trình build tự đưa bản khai vào phần tài nguyên — đã kiểm bản build ra: **mọi bản khai (app, extension, ShotDexKit) nằm đúng chỗ**; bản khai row 29p trùng từng byte với bản trong gói build Debug 2026-11-27 — `ShotDex.app/PrivacyInfo.xcprivacy` (iOS, build/sim) và
   `ShotDex.app/Contents/Resources/PrivacyInfo.xcprivacy` (Mac, build/mac); iOS và Mac giờ khác nhau đúng một mục (Coarse Location chỉ ở iOS).
 
@@ -153,6 +151,5 @@ Mức quyền đang xin đã đủ và **không thiếu khoá khai nào** — nh
 nói app "phân tích metadata", trong khi app **ghi rất nhiều** (sửa ảnh, đánh dấu yêu thích, tạo album, nhân
 bản, xoá, xuất video). Câu đó phải nói cả phần ghi.
 
-- **Nhận dạng giọng nói** (`NSSpeechRecognitionUsageDescription`, có từ 2026-10-06 cùng commit đầu của Auto Captions):
-  "ShotDex turns speech in your clips into captions. It runs on this device; audio never leaves it." — bản vi trong
-  `ShotDex/Resources/InfoPlist.xcstrings`. Chỉ hỏi lần đầu chạm Auto Captions ([FS-12.14 §4](../02-functional-spec/FS-12-video-studio/14-captions.md)).
+- App không còn xin quyền nhận dạng giọng nói: khoá `NSSpeechRecognitionUsageDescription` đi cùng Auto Captions,
+  xoá 2026-12-27.

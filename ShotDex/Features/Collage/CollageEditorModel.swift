@@ -503,7 +503,7 @@ final class CollageEditorModel {
     /// put photos somewhere the user did not watch it put them.
     func reportDropImport(added: Int, failed: Int) {
         if added > 0 {
-            undoToastMessage = PhotoDropImport.addedMessage(count: added, destination: .library)
+            undoToastMessage = PhotoDropImport.addedMessage(count: added)
         }
         if failed > 0 {
             errorMessage = PhotoDropImport.failureMessage(count: failed)

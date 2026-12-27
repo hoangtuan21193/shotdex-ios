@@ -70,7 +70,6 @@ final class PurchaseGateTests {
             .pasteEdits: (.savingEdits, .save),
             .viewerRotate: (.savingRotatedPhotos, .save), .viewerTrim: (.savingTrimmedVideos, .save),
             .serverEditSave: (.savingEdits, .save),
-            .videoStudioExport: (.exportingVideo, .save), .videoStudioShare: (.exportingVideo, .save),
             .collageSave: (.savingCollages, .save), .markupSave: (.savingMarkup, .save),
             .combineSave: (.savingCombinedPhotos, .save),
             .resizeSave: (.savingResizedCopies, .save), .compressVideos: (.compressingVideos, .save),
@@ -196,7 +195,7 @@ final class PurchaseGateTests {
         #expect(open.decide(.editorSave, now: .locked(.refunded)) == .proceed)
         // Opened in the last day of the week, saved after it ended.
         let lastDay = GateSession(startedWith: .trial(daysLeft: 0, endsAt: T.date(2026, 12, 8, 9)))
-        #expect(lastDay.decide(.videoStudioExport, now: .locked(.trialEnded)) == .proceed)
+        #expect(lastDay.decide(.collageSave, now: .locked(.trialEnded)) == .proceed)
         // The next session asks again.
         let next = GateSession(startedWith: .locked(.refunded))
         #expect(next.decide(.editorSave, now: .locked(.refunded)) == .needsUnlock(.editorSave))
@@ -693,7 +692,7 @@ extension UnlockSheetMappingTests {
         #expect(Self.content(Self.input(access: .unlocked(.purchased), flow: .waitingForApproval)).board == .unlocked)
         #expect(UnlockCopy.status(.checking) == "Checking…")
         #expect(UnlockCopy.shortStatus(.unlocked) == "Unlocked")
-        #expect(UnlockCopy.followUp(.draftKept, subject: nil) == "Your project is saved as a draft.")
+        #expect(UnlockCopy.followUp(.originalsKept, subject: nil) == "Your videos weren't changed.")
         #expect(UnlockCopy.footer(.purchaseFailed(.notAllowed)) == "Purchases are turned off on this device.")
         #expect(PaidAction.onServerCheck.followUp == .resumesAfterUnlock)
     }

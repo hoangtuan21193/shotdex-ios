@@ -6,7 +6,7 @@ import UIKit
 
 /// The editor's one chip. Inside the photo editor (`editorUsesPanelStyle`,
 /// FS-03.12 §4) it is 30pt, white text, white 20% when selected and 6% otherwise —
-/// no accent, no border. Everywhere else (Collage, Video Studio, the other tools)
+/// no accent, no border. Everywhere else (Collage, the other tools)
 /// it keeps the 28pt accent chip those screens were built with.
 struct EditorChipButtonStyle: ButtonStyle {
     let isSelected: Bool
@@ -25,7 +25,6 @@ private struct EditorChipBody: View {
     let isSelected: Bool
     let horizontalPadding: CGFloat
     @Environment(\.editorUsesPanelStyle) private var usesPanelStyle
-    @Environment(\.editorUsesNeutralSelection) private var usesNeutralSelection
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
@@ -41,16 +40,15 @@ private struct EditorChipBody: View {
                 .opacity(configuration.isPressed ? 0.7 : 1)
                 .minimumHitTarget(drawnHeight: EditorStripLayout.chipHeight)
         } else {
-            // Selected: accent in the older tier-D tools; white with black
-            // text in Video Studio, like its Speed chips (user 2026-11-26).
+            // Selected: accent in the older tier-D tools.
             configuration.label
                 .font(EditorTheme.font(.footnote, weight: .medium))
-                .foregroundStyle(isSelected ? (usesNeutralSelection ? .black : .white) : theme.tools.secondaryText)
+                .foregroundStyle(isSelected ? .white : theme.tools.secondaryText)
                 .padding(.horizontal, AppTheme.Spacing.sm)
                 .frame(height: 28)
                 .background(
                     isSelected
-                        ? (usesNeutralSelection ? Color.white : theme.accent)
+                        ? theme.accent
                         : theme.tools.control.opacity(configuration.isPressed ? 0.6 : 1),
                     in: shape
                 )

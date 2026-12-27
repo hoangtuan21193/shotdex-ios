@@ -88,42 +88,4 @@ struct VideoMediaOriginalsTests {
         #expect((asset as? AVURLAsset)?.url == service.downloadedFiles["CloudVideo"])
         #expect(abs(duration - 1) < 0.05)
     }
-
-    /// AC-10: the sample project, a video only in iCloud tapped with no
-    /// network (the download fails): the project is back to its five
-    /// clips, the iCloud sentence is shown, and Undo has no empty step.
-    @Test func offlineVideoIsLeftOutWithMessage() async throws {
-        let recipe = VideoStudioModelFixture.mediaSampleRecipe()
-        let model = VideoStudioModelFixture.model(
-            clips: recipe.clips,
-            configure: { $0 = recipe },
-            configureService: { service in
-                service.sourceLoader = Library()
-                service.originalFetcher = FakeOriginalFetcher(
-                    script: FakeOriginalFetcher.Script("cloud=all,seconds=0.1,fail=1"), base: Cloud()
-                )
-            }
-        )
-        defer { model.close() }
-        // The sample's own clips stand as gaps (no PhotoKit here), so the
-        // preview still builds and its errors do not cover the one under test.
-        for clip in model.recipe.clips { model.sources[clip.id] = .unavailable(assetID: clip.assetID) }
-        let couldUndo = model.canUndo
-        let original = model.recipe
-        model.seek(to: 8.4)
-        model.insertMedia([VideoMediaPick(assetID: "CloudVideo", kind: .video, duration: 1)])
-        #expect(model.recipe.clips.count == 7)
-        for _ in 0..<500 where model.errorMessage == nil {
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        #expect(model.errorMessage?.hasPrefix("One clip couldn't be loaded") == true, "\(model.errorMessage ?? "nil")")
-        // Taken back whole — Coast is one clip again — and not a step.
-        #expect(model.recipe == original)
-        #expect(model.recipe.clips.count == 5)
-        #expect(model.canUndo == couldUndo)
-        #expect(!model.canRedo)
-        #expect(model.currentTime == 8.4)
-        #expect(model.unavailableClipIDs.isEmpty == false)
-        #expect(model.unavailableClipIDs.isSubset(of: Set(model.recipe.clips.map(\.id))))
-    }
 }

@@ -50,8 +50,7 @@ struct ToolSegmented<Value: Hashable>: View {
                 .buttonStyle(.plain)
                 .disabled(refusal != nil)
                 .accessibilityLabel(Text(verbatim: refusal ?? title))
-                // A stable handle for the UI driver: "Text" and "Music" also
-                // name a timeline lane and an add-button.
+                // A stable handle for the UI driver.
                 .accessibilityIdentifier(identifier)
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }

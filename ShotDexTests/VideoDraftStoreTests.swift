@@ -51,29 +51,6 @@ struct VideoDraftStoreTests {
         #expect(row.sourceAssetIds == ["a", "b"])
     }
 
-    /// FS-12.18 AC-10: one clip that cannot be read costs that clip; the
-    /// draft opens in the studio with the others, and no error.
-    @Test func oneBrokenClipKeepsTheDraft() throws {
-        let store = CreationStore(database: try AppDatabase.makeEmpty())
-        try store.saveDraft(draftRow("""
-        {"clips":[{"id":"\(clipA)","assetID":"a","kind":"photo"},
-                  {"id":"\(clipB)","assetID":"b"},
-                  {"id":"\(clipC)","assetID":"c","kind":"photo","photoDuration":5}],
-         "overlays":[{"start":1}]}
-        """))
-        let row = try #require(try store.fetch(id: "draft-1"))
-        #expect(row.sourceAssetIds == ["a", "c"])
-        let dependencies = AppDependencies.preview()
-        let model = VideoStudioModel(
-            photos: [], mode: .multiClip, service: dependencies.videoStudio,
-            photoLibrary: dependencies.photoLibrary, overlayFontRecents: dependencies.overlayFontRecents,
-            overlayImages: dependencies.overlayImages, creationStore: store, restoring: row
-        )
-        #expect(model.recipe.clips.map(\.assetID) == ["a", "c"])
-        #expect(model.recipe.clips[1].photoDuration == 5)
-        #expect(model.errorMessage == nil)
-    }
-
     /// Saving a draft over an exported row keeps it exported, keeps its video
     /// and its creation date: an edit after an export is the same project.
     @Test func savingADraftKeepsTheExport() throws {

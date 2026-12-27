@@ -63,46 +63,6 @@ struct VideoLookRenderTests {
         VideoRenderRecipe(recipe: recipe, renderSize: canvas.size, totalDuration: 10, bakesOverlays: false)
     }
 
-    // MARK: AC-2
-
-    /// AC-2: three clips, Look → My Looks → Moody Coast with All Clips — one
-    /// undo step, every clip wears it, and each clip's frame at 1.0 s
-    /// matches the photo editor's Moody Coast on that frame (≤ 2/255), the
-    /// grain read from the same place.
-    @Test @MainActor func myLookMatchesEditorAtOneSecond() throws {
-        let model = VideoStudioModelFixture.model(clips: VideoStudioModelFixture.photoClips(3))
-        let moody = VideoLook.Source.myLook(sourceID: UUID(), name: "Moody Coast", isImported: false, recipe: VideoLookSamples.moodyCoast)
-        model.toggleToolPanel(.look)
-        model.lookShelf = .myLooks
-        #expect(model.lookTarget == .allClips)
-        let steps = model.history.undoEntries.count
-        model.chooseLook(moody)
-        #expect(model.history.undoEntries.count == steps + 1)
-        #expect(model.recipe.clips.allSatisfy { VideoLookEditing.effectiveLook(for: $0, in: model.recipe)?.source == moody })
-
-        let canvas = CGRect(x: 0, y: 0, width: 64, height: 64)
-        let render = Self.renderRecipe(model.recipe, canvas: canvas)
-        let frame = VideoLookBakerTests.testFrame()
-        for (index, clip) in model.recipe.clips.enumerated() {
-            let seconds = Double(index) * 3 + 1
-            let composed = VideoFrameCompositor.composeFrame(
-                front: (frame, .init(clipIndex: index, clipID: clip.id, start: Double(index) * 3, duration: 3, effect: .none)),
-                back: nil, transition: nil, recipe: render, canvas: canvas, at: seconds
-            )
-            // The editor's chain: the pre-mask stages, then its Effects —
-            // vignette, then grain — with the video frame's grain offset.
-            let look = VideoLookSamples.moodyCoast
-            var editor = VideoLookBakerTests.editorChain(look, on: frame)
-            editor = PhotoRenderService.applyVignette(look.adjustments, style: look.vignetteStyle, to: editor)
-            editor = PhotoRenderService.applyGrain(
-                look.adjustments.grain, size: look.adjustments.grainSize, roughness: look.adjustments.grainRoughness,
-                offset: VideoLookFrame(canvas: canvas.size, seconds: seconds).grainOffset, to: editor
-            )
-            let difference = Self.meanDifference(Self.bytes(composed, in: canvas), Self.bytes(editor, in: canvas))
-            #expect(difference <= 2, "clip \(index + 1): mean \(difference)/255")
-        }
-    }
-
     // MARK: AC-3
 
     /// AC-3: the whole video in Velvia, clip 2 in Night Teal — the middle
@@ -175,8 +135,6 @@ struct VideoLookRenderTests {
         look.adjustments.noiseReduction = 0.5
         look.upright.mode = .auto
         #expect(VideoLookEditing.skippedOnVideo(look) == ["Noise Reduction", "Upright"])
-        #expect(VideoStudioCopy.lookSkippedLine(VideoLookEditing.skippedOnVideo(look)) == "Skipped on video: Noise Reduction, Upright.")
-        #expect(VideoStudioCopy.lookSkippedLine(VideoLookEditing.skippedOnVideo(VideoLookSamples.moodyCoast)) == "Everything in this look applies to video.")
         // A lens profile is the photo's lens, not the look; a hand-set
         // distortion is the look's.
         var lens = PhotoEditRecipe.identity
@@ -256,29 +214,6 @@ struct VideoLookRenderTests {
 
     // MARK: AC-8
 
-    /// AC-8: clip 2's LUT "Kodak 2383" was deleted — clip 2 renders as if it
-    /// had no look, and the project says which look is missing.
-    @Test @MainActor func missingLUTRendersAsNoLook() throws {
-        let canvas = CGRect(x: 0, y: 0, width: 64, height: 64)
-        var project = VideoProjectRecipe(clips: VideoStudioModelFixture.photoClips(3))
-        project.clips[1].look = VideoLook(.lut(id: "kodak-2383-gone", name: "Kodak 2383"))
-        let render = VideoRenderRecipe(
-            recipe: project, renderSize: canvas.size, totalDuration: 9, bakesOverlays: false,
-            lutExists: { _ in false }
-        )
-        let frame = VideoLookBakerTests.testFrame()
-        let composed = VideoFrameCompositor.composeFrame(
-            front: (frame, .init(clipIndex: 1, clipID: project.clips[1].id, start: 3, duration: 3, effect: .none)),
-            back: nil, transition: nil, recipe: render, canvas: canvas, at: 4.5
-        )
-        #expect(Self.meanDifference(Self.bytes(composed, in: canvas), Self.bytes(frame, in: canvas)) <= 0.5)
-
-        let model = VideoStudioModelFixture.model(clips: project.clips)
-        model.lutExists = { _ in false }
-        #expect(model.lookPillText(for: model.recipe.clips[1]) == "Kodak 2383 · Missing")
-        #expect(model.missingLUTLookCount == 1)
-    }
-
     /// A My Look whose LUT is gone keeps the rest of the look.
     @Test func missingLUTInsideMyLookKeepsTheRest() throws {
         var look = PhotoEditRecipe.identity
@@ -299,17 +234,14 @@ struct VideoLookRenderTests {
         #expect(VideoLookEditing.isMissingLUT(VideoLook(.myLook(sourceID: UUID(), name: "Coast", isImported: false, recipe: look)), lutExists: { _ in false }))
     }
 
-    /// AC-8: the Export line counts looks, in the catalog's plural.
-    @Test @MainActor func exportLineCountsLooks() {
-        #expect(VideoStudioCopy.looksMissingLUT(1) == "1 look is missing its LUT and exports without it.")
-        #expect(VideoStudioCopy.looksMissingLUT(2) == "2 looks are missing their LUT and export without it.")
+    /// AC-8: looks whose LUT is gone are counted, the whole video's and each clip's.
+    @Test @MainActor func looksMissingTheirLUTAreCounted() {
         var project = VideoProjectRecipe(clips: VideoStudioModelFixture.photoClips(3))
         project.look = VideoLook(.lut(id: "a", name: "A"))
         project.clips[0].look = VideoLook(.lut(id: "b", name: "B"))
         project.clips[2].look = VideoLookSamples.velvia
         #expect(VideoLookEditing.missingLUTLookCount(in: project, lutExists: { _ in false }) == 2)
         #expect(VideoLookEditing.missingLUTLookCount(in: project, lutExists: { $0 == "a" }) == 1)
-        #expect(VideoStudioCopy.lookMissingLUT("Kodak 2383") == "Kodak 2383 is missing. Import it again, then pick it in LUTs.")
     }
 
     // MARK: AC-4

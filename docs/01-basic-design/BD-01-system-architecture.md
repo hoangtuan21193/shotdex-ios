@@ -40,7 +40,7 @@ ShotDex/
 │                   OnThisDay/ (windows, tally, schedule, copy)
 │                   Editing/ · Collage/ · Video/ · Presentation/
 │                   SensorLookup · EquivalentFocalLength
-├── Features/       Library · Albums · Duplicates · Editing · Collage · VideoStudio
+├── Features/       Library · Albums · Duplicates · Editing · Collage · Markup
 │                   Import · Statistics · Settings · Onboarding · Shared
 └── Resources/      sensor_database.json · Models/ (DETR mlpackage) · Music/ · Localizable.xcstrings
 ```

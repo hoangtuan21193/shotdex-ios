@@ -886,7 +886,7 @@ private struct CollageFrameTextSection: View {
                 .frame(minHeight: AppTheme.Size.minTouch)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(DataColors.timelineDestructive)
+        .foregroundStyle(DataColors.toolDestructive)
         .hoverEffect(.highlight)
     }
 

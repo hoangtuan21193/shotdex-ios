@@ -202,7 +202,7 @@ class ExceptionAndContextTests(RepoFixture):
         for folder, text, code in [("Library", glyph, 0), ("EditingTools", glyph, 0),
                                    ("Library", 'Text("x")\n  .font(.system(size: 13))\n', 1),
                                    ("Library", 'Image(systemName: "x")\n\n\n\n  .font(.system(size: 13))\n', 1),
-                                   ("Editing", glyph, 1), ("Collage", glyph, 1), ("VideoStudio", glyph, 1),
+                                   ("Editing", glyph, 1), ("Collage", glyph, 1), ("Markup", glyph, 1),
                                    ("Watermark", glyph, 1), ("Compression", glyph, 1)]:
             with self.subTest(folder=folder, text=text):
                 path = self.write(f"ShotDex/Features/{folder}/G.swift", text)

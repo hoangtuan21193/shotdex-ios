@@ -39,16 +39,4 @@ struct UnsupportedRAWGateTimingTests {
         #expect(controller.downloadFraction == nil)
         #expect(controller.loadedSource == nil)
     }
-
-    /// The viewer's Edit asks the index before it sets the editor up.
-    @Test func viewerAsksTheIndexFirst() throws {
-        let screen = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Library/PhotoDetailScreen.swift")
-            .joined(separator: "\n")
-        let body = try #require(screen.range(of: "private func openEditor(for asset: PHAsset) {"))
-        let rest = screen[body.upperBound...]
-        let gate = try #require(rest.range(of: "unsupportedRAWIndex?.message(for: asset.localIdentifier)"))
-        let open = try #require(rest.range(of: "editorTarget = PhotoDetailActionTarget("))
-        #expect(gate.lowerBound < open.lowerBound)
-        #expect(!screen.contains("editorTarget = PhotoDetailActionTarget(\n                                id: currentAsset"))
-    }
 }

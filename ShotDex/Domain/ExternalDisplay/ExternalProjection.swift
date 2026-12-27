@@ -2,8 +2,8 @@ import CoreGraphics
 import Foundation
 
 /// One thing the external screen can show (FS-26 §4). The iPad side reports
-/// these as the user moves through the Viewer, the Editor, Compare, the
-/// slideshow and the Video Studio; the external scene draws them.
+/// these as the user moves through the Viewer, the Editor, Compare and
+/// the slideshow; the external scene draws them.
 enum ExternalProjectionItem: Equatable, Sendable {
     /// A photo in the Viewer. `region` is the part of the photo visible on
     /// the device, in unit coordinates of the photo (0…1 on both axes) —
@@ -17,9 +17,6 @@ enum ExternalProjectionItem: Equatable, Sendable {
     case compare(a: String, b: String)
     /// The slideshow's current photo (row 28h).
     case slideshow(assetId: String)
-    /// The Video Studio preview frame of a project (row 28i); the id is the
-    /// project's (`VideoStudioModel.creationID`).
-    case videoStudio(projectId: String)
 }
 
 /// What the external screen shows right now.
@@ -82,13 +79,6 @@ struct ExternalProjection: Equatable, Sendable {
         isBlank.toggle()
     }
 
-    /// `item` can no longer be drawn (a closed Video Studio project whose
-    /// player went with an unplugged display or a private album): if it is
-    /// the last shown, the screen goes black rather than promise it back.
-    mutating func forget(_ item: ExternalProjectionItem) {
-        if lastShown == item { lastShown = nil }
-    }
-
     /// Photos that just left the user's view — hidden or deleted (Recently
     /// Deleted is never shown, §4). If the last shown item uses one, the
     /// screen goes black rather than keep it up after the viewer closes.
@@ -99,13 +89,11 @@ struct ExternalProjection: Equatable, Sendable {
 }
 
 extension ExternalProjectionItem {
-    /// The photos this item puts on screen (none for a Video Studio frame:
-    /// a project is not a library photo).
+    /// The photos this item puts on screen.
     var assetIds: Set<String> {
         switch self {
         case .photo(let id, _), .video(let id), .edit(let id), .slideshow(let id): [id]
         case .compare(let a, let b): [a, b]
-        case .videoStudio: []
         }
     }
 }

@@ -124,11 +124,6 @@ struct ExternalProjectionTests {
         projection.show(.compare(a: "A", b: "B"))
         projection.withdraw(["B"])
         #expect(projection.content == .black, "either photo of a pair")
-
-        let studio = ExternalProjectionItem.videoStudio(projectId: UUID().uuidString)
-        projection.show(studio)
-        projection.withdraw(["A"])
-        #expect(projection.content == .item(studio), "a project holds no library photo")
     }
 
     /// Every kind of item a later row reports is projected the same way.
@@ -138,7 +133,6 @@ struct ExternalProjectionTests {
         .edit(assetId: "E"),
         .compare(a: "A", b: "B"),
         .slideshow(assetId: "S"),
-        .videoStudio(projectId: UUID().uuidString),
     ])
     func everyItemKindProjects(_ item: ExternalProjectionItem) {
         var projection = ExternalProjection()

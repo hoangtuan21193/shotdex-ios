@@ -11,11 +11,10 @@ import SwiftUI
 /// alike (Darkroom 18i, D12). `outset` is the ring's OUTER edge: the 2pt
 /// stroke sits inside it, so 3.5 leaves 1.5pt of panel showing.
 ///
-/// One ring for every screen, browsing and tools alike — the editor and
-/// Video Studio too (user, 2026-12-05: the ring is the named exception to
+/// One ring for every screen, browsing and tools alike — the editor
+/// too (user, 2026-12-05: the ring is the named exception to
 /// "accent only on Save"). Not for a grid's selection mode (its UIKit cell
-/// draws the Photos-style badge and ring), the Video Studio timeline (its own
-/// cyan, so "selected" never reads as "on"), dashed outlines, or chips — a
+/// draws the Photos-style badge and ring), dashed outlines, or chips — a
 /// chip shows it is chosen with its fill.
 private struct SelectionRing<RingShape: InsettableShape>: ViewModifier {
     @Environment(\.theme) private var theme

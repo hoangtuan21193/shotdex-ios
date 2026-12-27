@@ -190,7 +190,7 @@ struct ToolsPalette: Equatable, Sendable {
     let thumbnailWell: Color
 }
 
-/// Colours that carry meaning in the picture or the timeline, so they stay
+/// Colours that carry meaning in the picture, so they stay
 /// the same whatever the theme: an RGB histogram's blue has to stay blue.
 /// (The colour sliders' trough gradients are data too; they move here with
 /// the rest of `EditorTheme`.)
@@ -200,17 +200,8 @@ enum DataColors {
     static let histogramRed = Color(red: 1, green: 0.271, blue: 0.227)
     static let histogramGreen = Color(red: 0.204, green: 0.78, blue: 0.349)
     static let histogramBlue = Color(red: 0.039, green: 0.518, blue: 1)
-    /// Video Studio selection (`#57BFD1`): deliberately not the accent, so
-    /// "selected" never reads as "on".
-    static let timelineSelection = Color(red: 0x57 / 255, green: 0xBF / 255, blue: 0xD1 / 255)
-    static let timelineSelectionInk = Color(red: 0x0B / 255, green: 0x2A / 255, blue: 0x30 / 255)
-    static let timelineBeat = Color(red: 0xFF / 255, green: 0xD6 / 255, blue: 0x0A / 255)
-    static let timelineBeatInk = Color(red: 0x1A / 255, green: 0x15 / 255, blue: 0x00 / 255)
-    static let timelineSpeech = Color(red: 0x5E / 255, green: 0x9C / 255, blue: 0xFF / 255)
-    static let timelineSpeechInk = Color(red: 0x06 / 255, green: 0x14 / 255, blue: 0x2E / 255)
-    static let timelineDestructive = Color(red: 1, green: 0.42, blue: 0.369)
-    /// A selected clip's title: a pale tint of `timelineSelection`.
-    static let timelineSelectionText = Color(red: 0.804, green: 0.937, blue: 0.965)
+    /// A destructive glyph on a tool panel.
+    static let toolDestructive = Color(red: 1, green: 0.42, blue: 0.369)
     /// The colour sliders' troughs (FS-03): grey running to full colour for
     /// Saturation and Vibrance, the two directions of a white-balance move.
     static let saturationTrough: [Color] = [
@@ -270,7 +261,7 @@ extension ToolsPalette {
         sliderNotch: .white.opacity(0.22),
         sliderNeutralTrack: .white.opacity(0.14),
         chipSelected: .white.opacity(0.2),
-        openCell: ToolTile.openFill,
+        openCell: Color.white.opacity(0.14),
         chipIdle: .white.opacity(0.06),
         maskRow: Color(white: 0.102),
         activeRow: AppAccent.color.opacity(0.1),
@@ -378,13 +369,3 @@ extension ToolsPalette {
     }
 }
 #endif
-
-import SwiftUI
-
-/// The one value of the tier-D open-tool tile — white 14 %, never accent.
-/// Lives outside the iOS-only block because Video Studio's item commands
-/// (VideoStudioTools.swift) also build for the Mac, which has no
-/// `ToolsPalette`; `ToolsPalette.dark.openCell` reads it from here.
-enum ToolTile {
-    static let openFill = Color.white.opacity(0.14)
-}

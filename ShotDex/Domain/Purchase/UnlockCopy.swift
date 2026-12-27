@@ -83,7 +83,6 @@ enum UnlockCopy {
         case .savingRotatedPhotos: String(localized: "Saving rotated photos needs ShotDex Unlock.", comment: "Unlock sheet card: Rotate on photos, in the viewer or on a selection")
         case .savingTrimmedVideos: String(localized: "Saving trimmed videos needs ShotDex Unlock.", comment: "Unlock sheet card: Save in Trim, the viewer's video cutter")
         case .exportingEditedPhotos: String(localized: "Exporting edited photos needs ShotDex Unlock.", comment: "Unlock sheet card, Mac: Save and Export of photos that carry changes such as Markup or a rotation; originals are free")
-        case .exportingVideo: String(localized: "Exporting video needs ShotDex Unlock.", comment: "Unlock sheet card: Export or Share in Video Studio")
         case .savingCollages: String(localized: "Saving collages needs ShotDex Unlock.", comment: "Unlock sheet card: Save in Collage")
         case .savingMarkup: String(localized: "Saving Markup needs ShotDex Unlock.", comment: "Unlock sheet card: Save as Copy or Save Changes in Markup, the tool that puts text, shapes and drawings on a photo")
         case .savingCombinedPhotos: String(localized: "Saving combined photos needs ShotDex Unlock.", comment: "Unlock sheet card: Save in Combine (Panorama, HDR, Focus Stack)")
@@ -105,7 +104,6 @@ enum UnlockCopy {
         switch followUp {
         case .editsStayOpen: return String(localized: "Your edits stay open in the editor.", comment: "Unlock sheet card, under the sentence: closing the sheet keeps the edits")
         case .photosUnchanged: return String(localized: "Your photos weren't changed.", comment: "Unlock sheet card, under the sentence: Rotate or Save and Export did not touch the photos")
-        case .draftKept: return String(localized: "Your project is saved as a draft.", comment: "Unlock sheet card, under the sentence: Video Studio project still saved")
         case .workStaysOpen: return String(localized: "Nothing you made is lost.", comment: "Unlock sheet card, under the sentence: Collage, Combine or Resize keeps what was made")
         case .originalsKept: return String(localized: "Your videos weren't changed.", comment: "Unlock sheet card, under the sentence: Compress Videos or Trim did not start")
         case .nothingCopied: return String(localized: "Nothing was copied.", comment: "Unlock sheet card, under the sentence: copy to this device did not start")

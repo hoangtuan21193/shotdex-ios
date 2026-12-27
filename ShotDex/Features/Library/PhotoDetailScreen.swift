@@ -454,8 +454,7 @@ struct PhotoDetailScreen: View {
         .onPreferenceChange(ChromeHeightKey.self) { bottomChromeHeight = $0 }
         // Not under any cover of its own: a presented view's key commands
         // reach the presenter's too, so the slideshow's ← → B would lose to
-        // these, and the Video Studio's B would also blank the external
-        // screen through the Viewer's B (row 28j).
+        // these (row 28j).
         .background { if !hasCover { arrowKeys } }
         // The inspector before the toolbar: attached after it, `.inspector`
         // took the column's toolbar items with it (as on the Library).

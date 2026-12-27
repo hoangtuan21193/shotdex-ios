@@ -91,7 +91,6 @@ final class OutputGateTests {
     @Test func outputsAreGatedDraftsAreKept() async {
         let store = await lockedStore()
         let outputs: [(PaidAction, GateReason, GateFollowUp)] = [
-            (.videoStudioExport, .exportingVideo, .draftKept),
             (.collageSave, .savingCollages, .workStaysOpen),
             (.markupSave, .savingMarkup, .workStaysOpen),
             (.combineSave, .savingCombinedPhotos, .workStaysOpen),
@@ -109,12 +108,11 @@ final class OutputGateTests {
             #expect(action.reason == reason && reason.kind == .save && action.followUp == followUp, "\(action)")
         }
         // The words each sheet opens with (FS-27 §3.2).
-        #expect(UnlockCopy.sentence(.exportingVideo, device: .iPhone) == "Exporting video needs ShotDex Unlock.")
         #expect(UnlockCopy.sentence(.savingCollages, device: .iPhone) == "Saving collages needs ShotDex Unlock.")
         #expect(UnlockCopy.sentence(.savingCombinedPhotos, device: .iPhone) == "Saving combined photos needs ShotDex Unlock.")
         #expect(UnlockCopy.sentence(.savingResizedCopies, device: .iPhone) == "Saving resized copies needs ShotDex Unlock.")
         #expect(UnlockCopy.sentence(.compressingVideos, device: .iPhone) == "Compressing videos needs ShotDex Unlock.")
-        // A project's own autosave is the workspace, not an output.
+        // An edit kept as a draft is the workspace, not an output.
         #expect(PaidAction(rawValue: FreeAction.editDrafts.rawValue) == nil)
         #expect(FreeAction.allCases.contains(.editDrafts))
     }
@@ -129,7 +127,7 @@ final class OutputGateTests {
         // An export started while owned runs its whole length: nothing asks
         // again once `work` is under way, even if the purchase goes mid-run.
         var exported = false
-        await store.runPaid(.videoStudioExport, present: { _ in Issue.record("asked") }) {
+        await store.runPaid(.compressVideos, present: { _ in Issue.record("asked") }) {
             client.edit {
                 $0.current = []
                 $0.history = [PurchaseEntitlementRulesTests.record(revoked: T.date(2026, 12, 9))]
@@ -339,7 +337,6 @@ enum GateCallSites {
     /// Rows of the table no screen offers yet, so nothing can ask them.
     static let noEntryPoint: [PaidAction: String] = [
         .editorShare: "no Share of the edited photo in the editor on any device (FS-03)",
-        .videoStudioShare: "Video Studio has Export only, no Share",
         .importFromServer: "no Import from Server screen; a server photo comes in through Save to Photos (row 29g)",
     ]
     /// Outputs the iOS app does not have.
@@ -351,7 +348,6 @@ enum GateCallSites {
         .viewerTrim: "no video trim on the Mac",
         .editorSave: "no photo editor on the Mac (FS-18 AC-299); Markup saves through .markupSave",
         .editorSaveAsCopy: "no photo editor on the Mac; Save as Copy is in the Save and Export sheet (.photoExport)",
-        .videoStudioExport: "no Video Studio on the Mac (FS-18 AC-299)",
         .serverEditSave: "no editing of server photos on the Mac (FS-17.06 is iOS)",
         .pasteEdits: "no Copy or Paste Edits on the Mac since the photo editor left it (FS-18 AC-299)",
     ]

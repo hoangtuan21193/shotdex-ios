@@ -55,22 +55,14 @@ import UniformTypeIdentifiers
     // the sentences a reader gets.
 
     @Test func addedMessageIsPluralisedByCount() {
-        #expect(PhotoDropImport.addedMessage(count: 1, destination: .library)
+        #expect(PhotoDropImport.addedMessage(count: 1)
             == "1 photo added to your library")
-        #expect(PhotoDropImport.addedMessage(count: 2, destination: .library)
+        #expect(PhotoDropImport.addedMessage(count: 2)
             == "2 photos added to your library")
         // Zero takes the "other" form in English, which is the right reading:
         // "0 photos added" rather than "0 photo added".
-        #expect(PhotoDropImport.addedMessage(count: 0, destination: .library)
+        #expect(PhotoDropImport.addedMessage(count: 0)
             == "0 photos added to your library")
-    }
-
-    @Test func addedMessageDestinationChangesTheCopy() {
-        let library = PhotoDropImport.addedMessage(count: 3, destination: .library)
-        let timeline = PhotoDropImport.addedMessage(count: 3, destination: .libraryAndTimeline)
-        #expect(library != timeline)
-        #expect(timeline.contains("timeline"))
-        #expect(!library.contains("timeline"))
     }
 
     @Test func failureMessageIsPluralisedByCount() {
@@ -82,8 +74,7 @@ import UniformTypeIdentifiers
     /// still be carrying the inflection markup.
     @Test func noMessageLeaksItsMarkup() {
         for count in 0...3 {
-            #expect(!PhotoDropImport.addedMessage(count: count, destination: .library).contains("inflect:"))
-            #expect(!PhotoDropImport.addedMessage(count: count, destination: .libraryAndTimeline).contains("inflect:"))
+            #expect(!PhotoDropImport.addedMessage(count: count).contains("inflect:"))
             #expect(!PhotoDropImport.failureMessage(count: count).contains("inflect:"))
         }
     }

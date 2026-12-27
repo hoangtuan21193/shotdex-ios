@@ -46,7 +46,7 @@ extension EnvironmentValues {
 
 /// True inside the photo editor's own panel (phone slab and wide sidebar): sliders,
 /// chips and switches draw in the FS-03.12 style — white bar cursor, white fill, no
-/// accent. Off everywhere else, so Collage, Video Studio and the other tier-D tools
+/// accent. Off everywhere else, so Collage and the other tier-D tools
 /// keep the look they were built with.
 private struct EditorUsesPanelStyleKey: EnvironmentKey {
     static let defaultValue = false
@@ -56,21 +56,6 @@ extension EnvironmentValues {
     var editorUsesPanelStyle: Bool {
         get { self[EditorUsesPanelStyleKey.self] }
         set { self[EditorUsesPanelStyleKey.self] = newValue }
-    }
-}
-
-/// True in Video Studio (user 2026-11-26, row 20d5): the shared tier-D controls
-/// that light the accent in their older look — a slider's fill and its active
-/// number, a selected chip — draw white the way the photo editor's panel does,
-/// keeping their geometry. The accent is spent on Export alone.
-private struct EditorUsesNeutralSelectionKey: EnvironmentKey {
-    static let defaultValue = false
-}
-
-extension EnvironmentValues {
-    var editorUsesNeutralSelection: Bool {
-        get { self[EditorUsesNeutralSelectionKey.self] }
-        set { self[EditorUsesNeutralSelectionKey.self] = newValue }
     }
 }
 

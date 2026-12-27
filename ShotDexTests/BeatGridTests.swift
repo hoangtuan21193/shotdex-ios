@@ -26,8 +26,6 @@ struct BeatGridTests {
         #expect(abs((ticks[1].time - ticks[0].time) * 55 - 34.375) < 1e-9)
         #expect(ticks[14].time == 8.75)
         #expect(ticks.filter(\.isBar).map(\.number) == stride(from: 0, to: 30, by: 4).map { $0 })
-        #expect(VideoStudioCopy.beatsMarked(ticks.count, lane: "A1", device: "iPhone") == "30 beats marked on A1 · found on this iPhone")
-        #expect(VideoStudioCopy.bpmLine(96) == "96 BPM · 4/4")
     }
 
     /// A bed placed later and trimmed: numbering starts again at its first
@@ -56,7 +54,6 @@ struct BeatGridTests {
         let snapped = grid.snappedDuration(3.25, clipStart: 14.2, division: .beat, tolerance: 0.2, range: VideoClip.photoDurationRange)
         #expect(abs(snapped.duration - 3.30) < 1e-9)
         #expect(snapped.tick?.number == 28)
-        #expect(VideoStudioCopy.endsOnBeat(28, at: VideoStudioCopy.beatTime(17.5)) == "Ends on beat 28 · 0:17.50 · hold to move freely")
         let beat29 = grid.snappedDuration(3.85, clipStart: 14.2, division: .beat, tolerance: 0.2, range: VideoClip.photoDurationRange)
         #expect(beat29.tick?.number == 29)
         let bar = grid.snappedDuration(3.85, clipStart: 14.2, division: .bar, tolerance: 0.2, range: VideoClip.photoDurationRange)
@@ -74,7 +71,5 @@ struct BeatGridTests {
             #expect(abs(a.time - b.time - 0.05) < 1e-9)
         }
         #expect(abs((shifted.nearest(to: 8.8, division: .beat, tolerance: 0.1)?.time ?? 0) - 8.8) < 1e-9)
-        #expect(VideoStudioCopy.offsetMilliseconds(50) == "+50 ms")
-        #expect(VideoStudioCopy.offsetMilliseconds(0) == "0 ms")
     }
 }

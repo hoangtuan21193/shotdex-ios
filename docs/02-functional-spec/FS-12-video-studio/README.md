@@ -5,7 +5,8 @@
 · `VideoStudio{Layout,DeskLayout}Tests` · cập nhật 2026-10-03
 
 **Không còn mở được trên thiết bị nào** từ 2026-12-27 (Mac: [FS-18.01 §5a](../FS-18-mac-app/01-window-and-navigation.md); iPhone, iPad, Duo: [FS-06.01b §5](../FS-06-collections/01b-album-management-and-creations.md#5-creations),
-[intent](../../_intents/2026-12-26-library-focus.md)): cả Video Studio lẫn Quick Video. Code và tài liệu này ở lại tới khi xoá.
+[intent](../../_intents/2026-12-26-library-focus.md)): cả Video Studio lẫn Quick Video. Màn hình, phép tính riêng của chúng, phím và test
+đã xoá cùng ngày; phần dựng hình trong `Data/Sources/Video*` và `Domain/Video/` chưa có ai gọi, xoá ở bước sau.
 
 **Một câu:** dựng một cuốn phim ngắn từ ảnh và video của chính mình — timeline nhiều lane, chuyển cảnh,
 nhạc, chữ, và một tầng màu đủ để grade.

@@ -7,28 +7,6 @@ import Testing
 /// A clip whose original is still in iCloud (FS-12.04 §7, AC-11).
 @MainActor
 struct VideoUnavailableClipTests {
-    /// FS-12.04 AC-11: clip 1, a video not downloaded, stays on the track
-    /// and is selectable; Freeze and Split are dimmed with "Waiting for
-    /// iCloud" under the row; the rest of the row works.
-    @Test func anUnavailableClipStaysAndBlocksFreeze() {
-        let model = VideoStudioModelFixture.model()
-        let clip1 = model.recipe.clips[0]
-        model.sources[clip1.id] = .unavailable(assetID: clip1.assetID)
-
-        model.selectClip(clip1.id)
-        #expect(model.selectedClipID == clip1.id)
-        #expect(model.isClipUnavailable(clip1.id))
-        #expect(!model.isItemCommandEnabled(.freeze))
-        #expect(!model.isItemCommandEnabled(.split))
-        #expect(model.isItemCommandEnabled(.speed))
-        #expect(model.isItemCommandEnabled(.delete))
-        #expect(model.itemCommandNote == "Waiting for iCloud")
-
-        model.selectClip(model.recipe.clips[1].id)
-        #expect(model.isItemCommandEnabled(.freeze))
-        #expect(model.itemCommandNote == nil)
-    }
-
     /// The builder keeps an unavailable clip's window: placements, total and
     /// instructions tile [0, total) exactly as if the clip were there.
     @Test func unavailableClipIsAWellFormedGap() throws {

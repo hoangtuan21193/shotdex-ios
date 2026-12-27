@@ -108,19 +108,6 @@ extension VideoOutputSpecTests {
         #expect(VideoResolutionGate.verdict(shortEdges: [2160, nil]) == .allowed)
         #expect(VideoStudioCopy.fourKReason(.allowed) == nil)
     }
-
-    /// A freeze frame counts by the video it came from, not by the frame
-    /// the session lifted at canvas size.
-    @Test @MainActor func freezeUsesSourceVideoSize() {
-        var freeze = VideoClip(assetID: "v", kind: .freeze)
-        freeze.photoDuration = 2
-        let model = VideoStudioModelFixture.model(clips: [freeze])
-        defer { model.close() }
-        model.sources[freeze.id] = .freeze(image: CIImage(color: .black).cropped(to: CGRect(x: 0, y: 0, width: 1920, height: 1080)),
-                                           pixelSize: CGSize(width: 1920, height: 1080), videoSize: CGSize(width: 3840, height: 2160))
-        #expect(model.clipSourceShortEdges == [2160])
-        #expect(model.fourKVerdict == .allowed)
-    }
 }
 
 extension VideoOutputSpecTests {

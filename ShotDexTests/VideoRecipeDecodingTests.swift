@@ -98,6 +98,22 @@ struct VideoRecipeDecodingTests {
         let data = try JSONEncoder().encode(recipe)
         #expect(try JSONDecoder().decode(VideoProjectRecipe.self, from: data) == recipe)
     }
+
+    /// A boundary that cannot be read keeps its place with defaults; the
+    /// ones after it do not slide.
+    @Test func aBrokenTransitionKeepsItsPlace() throws {
+        let ids = (1...4).map { "0000000\($0)-0000-0000-0000-000000000000" }
+        let clips = ids.map { "{\"id\":\"\($0)\",\"assetID\":\"a\",\"kind\":\"photo\"}" }.joined(separator: ",")
+        let json = """
+        {"clips":[\(clips)],
+         "transitions":[{"kind":"crossfade","duration":0.5},{"kind":"teleport"},{"kind":"wipe","duration":1}],
+         "markers":[{"time":3}]}
+        """
+        let recipe = try JSONDecoder().decode(VideoProjectRecipe.self, from: Data(json.utf8))
+        #expect(recipe.transitions.map(\.kind) == [.crossfade, .none, .wipe])
+        #expect(recipe.transitions[2].duration == 1)
+        #expect(recipe.markers.map(\.time) == [3])
+    }
 }
 
 extension VideoRecipeDecodingTests {

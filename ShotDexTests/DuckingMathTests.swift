@@ -12,7 +12,22 @@ struct DuckingMathTests {
     static let ducking = MusicDucking(isOn: true)
 
     static func project() -> VideoProjectRecipe {
-        var recipe = CutToBeatMathTests.project()
+        func photo(_ id: String) -> VideoClip {
+            var clip = VideoClip(assetID: id, kind: .photo)
+            clip.photoDuration = 3
+            return clip
+        }
+        func video(_ id: String, _ seconds: Double, source: Double) -> VideoClip {
+            var clip = VideoClip(assetID: id, kind: .video)
+            clip.sourceDuration = source
+            clip.trimEnd = seconds
+            return clip
+        }
+        var recipe = VideoProjectRecipe(clips: [
+            photo("Falls"), video("Coast", 6.2, source: 10), video("Lake", 5, source: 10),
+            photo("Night"), video("Forest", 6.8, source: 6.8),
+        ])
+        recipe.syncTransitionsWithClips()
         var music = MusicTrack(source: .bundled(id: "Morning Drive"))
         music.sourceDuration = 18.4
         music.volume = 0.8

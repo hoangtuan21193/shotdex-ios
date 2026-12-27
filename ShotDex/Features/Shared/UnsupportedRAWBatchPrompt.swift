@@ -1,7 +1,7 @@
 import Photos
 import UIKit
 
-/// The question Collage and Video Studio ask before taking in RAWs this iOS
+/// The question Collage asks before taking in RAWs this iOS
 /// build can't read (FS-03.04b §4): Convert to JPEG · Skip These N · Cancel.
 enum UnsupportedRAWBatchPrompt {
     /// The photos to add, in order — all of them after Convert, the rest

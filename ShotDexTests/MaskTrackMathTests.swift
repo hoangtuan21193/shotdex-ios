@@ -109,43 +109,4 @@ struct MaskTrackMathTests {
         #expect(moved.components[0].radiusX > 0)
         #expect(moved.components[0].radiusY > 0)
     }
-
-    // MARK: Vision's coordinates
-
-    /// Vision's y runs from the bottom, the window's from the top. Getting
-    /// this backwards sends the window the wrong way and looks exactly like
-    /// a tracker that failed.
-    @Test func aSubjectRisingOnScreenMovesTheWindowUp() {
-        let start = CGRect(x: 0.4, y: 0.4, width: 0.2, height: 0.2)
-        // Vision box moved UP the screen = larger y in Vision's frame.
-        let higher = CGRect(x: 0.4, y: 0.6, width: 0.2, height: 0.2)
-        let keyframe = VideoMaskTracker.keyframe(from: start, to: higher, at: 1)
-        // Top-left coordinates: up the screen is a SMALLER y, so the offset
-        // is negative.
-        #expect(keyframe.offsetY < 0)
-        #expect(abs(keyframe.offsetX) < 0.0001)
-    }
-
-    @Test func aSubjectGrowingGivesAScaleAboveOne() {
-        let start = CGRect(x: 0.4, y: 0.4, width: 0.2, height: 0.2)
-        let bigger = CGRect(x: 0.35, y: 0.35, width: 0.3, height: 0.3)
-        let keyframe = VideoMaskTracker.keyframe(from: start, to: bigger, at: 1)
-        #expect(keyframe.scale > 1.4 && keyframe.scale < 1.6)
-    }
-
-    /// Vision rejects a seed box that leaves the unit square, so a window
-    /// half off frame has to be clamped into it rather than refused.
-    @Test func aSeedBoxIsAlwaysInsideTheUnitSquare() {
-        var component = PhotoMaskComponent(kind: .radialGradient)
-        component.center = NormalizedPoint(x: 0.05, y: 0.95)
-        component.radiusX = 0.4
-        component.radiusY = 0.4
-        let rect = VideoMaskTracker.visionRect(for: component, renderSize: CGSize(width: 1920, height: 1080))
-        #expect(rect.minX >= 0)
-        #expect(rect.minY >= 0)
-        #expect(rect.maxX <= 1.0001)
-        #expect(rect.maxY <= 1.0001)
-        #expect(rect.width > 0)
-        #expect(rect.height > 0)
-    }
 }
