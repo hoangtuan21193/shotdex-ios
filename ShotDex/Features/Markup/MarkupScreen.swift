@@ -105,6 +105,9 @@ struct MarkupScreen: View {
         placeholder = await quick
         await loaded
         keepALayerInHand(model)
+        if let assetId = model.origin.asset?.localIdentifier, let decoded = model.openedRAW {
+            await dependencies.unsupportedRAWIndex.recordOpening(assetId: assetId, decoded: decoded)
+        }
     }
 
     private static func quickPicture(of origin: PhotoEditOrigin) async -> UIImage? {

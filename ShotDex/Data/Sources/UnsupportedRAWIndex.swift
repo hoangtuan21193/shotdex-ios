@@ -81,11 +81,11 @@ final class UnsupportedRAWIndex {
         }
     }
 
-    /// What the editor's own attempt at a photo's RAW says about its camera
+    /// What Markup's own attempt at a photo's RAW says about its camera
     /// (FS-03.04b §2): it settles an unknown camera either way, and marks
     /// its tiles at once when refused (AC-10). A readable camera stays
     /// readable when one odd file fails — only that file reports it.
-    func recordEditorResult(assetId: String, decoded: Bool) async {
+    func recordOpening(assetId: String, decoded: Bool) async {
         let store = store, probe = probe, build = release.build
         let changed = await Task.detached(priority: .utility) { () -> Bool in
             guard let camera = (try? store.cameraAndFilename(of: assetId))?.camera else { return false }

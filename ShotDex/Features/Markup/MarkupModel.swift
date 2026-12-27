@@ -65,6 +65,12 @@ final class MarkupModel {
     /// The original's iCloud download, 0…1; nil when nothing downloads.
     private(set) var downloadFraction: Double?
     private(set) var loadFailure: EditorLoadFailure?
+    /// Whether iOS read the RAW this opened, for the index of cameras it
+    /// can't read (FS-03.04b AC-10); nil when what opened was no RAW.
+    var openedRAW: Bool? {
+        if loadFailure?.isUnsupportedRAW == true { return false }
+        return source?.info.isRAW == true ? true : nil
+    }
     private(set) var isSaving = false
     var errorMessage: String?
 

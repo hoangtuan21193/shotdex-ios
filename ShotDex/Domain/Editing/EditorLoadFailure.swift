@@ -72,8 +72,8 @@ enum EditorLoadFailure: Equatable {
         }
     }
 
-    /// Whether this is the decoder refusing the file: the editor then offers
-    /// Skip in a multi-photo run (Q7) and records the verdict (AC-10).
+    /// Whether this is the decoder refusing the file: Markup records
+    /// the verdict (AC-10).
     var isUnsupportedRAW: Bool {
         if case .unsupportedRAW = self { return true }
         return false
