@@ -1329,14 +1329,19 @@ struct ShotDexAlbumToken: View {
             cover = nil
             return
         }
-        if let asset = PhotoLibraryService.fetchAssets(ids: [id]).first {
+        var asset = PhotoLibraryService.fetchAssets(ids: [id]).first
+        let isPhotosCopy = asset == nil
+        // In a folder and in Photos: the Photos copy, which has the edit.
+        if isPhotosCopy { asset = await photoLibrary.photosCopyForTile(of: id) }
+        guard !Task.isCancelled else { return }
+        if let asset {
             let side = coverSide * ActiveDisplay.scale
             _ = photoLibrary.requestThumbnail(
                 for: asset,
                 targetSize: CGSize(width: side, height: side),
                 allowNetwork: false
             ) { image in
-                if let image {
+                if let image = isPhotosCopy ? image.map({ photoLibrary.turned($0, of: id) }) : image {
                     cover = image
                     needsScrim = CoverTitleScrim.isNeeded(for: image)
                 }

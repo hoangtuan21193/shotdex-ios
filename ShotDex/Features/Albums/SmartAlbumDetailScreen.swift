@@ -700,6 +700,12 @@ struct SmartAlbumDetailScreen: View {
     private func shareSelected(_ model: SmartAlbumDetailModel) {
         guard !selectedIds.isEmpty else { return }
         let assets = selectedIds.compactMap { model.asset(for: $0) }
+        guard !assets.isEmpty else {
+            // Only folder and server photos: each shares its file, as from the viewer.
+            let ids = selectedIds, library = photoLibrary, queries = dependencies.libraryQueries
+            Task { await PhotoShareSheet.shareFiles(of: ids, photoLibrary: library, queries: queries) }
+            return
+        }
         let downloads = dependencies.originalDownloads
         // The share sheet opens at once; the iCloud download waits for a
         // destination, in the Share modal (FS-02.06 §9).

@@ -16,6 +16,9 @@ final class FileThumbnailIndex: @unchecked Sendable {
     /// Photos whose only copies are cloud placeholders (FS-19.01b §4): the
     /// tile draws the cloud glyph and the file's name instead of a picture.
     private var cloudOnly: Set<String> = []
+    /// Photos that go by a folder copy's id and are in Photos too: the asset
+    /// whose picture, with its edit, the tile draws (FS-05.05 AC-98).
+    private var photosCopyByPhoto: [String: String] = [:]
     private let images = NSCache<NSString, PlatformImage>()
 
     init(thumbnails: FolderThumbnails = .standard) {
@@ -54,7 +57,15 @@ final class FileThumbnailIndex: @unchecked Sendable {
                   AND NOT EXISTS (SELECT 1 FROM photo_copies o WHERE o.photoId = c.photoId AND o.isCloudPlaceholder = 0 AND o.missingSince IS NULL)
                 """)
         }) ?? []
+        let photosCopies = (try? database.reader.read { db in
+            try Row.fetchAll(db, sql: """
+                SELECT photoId, photoKitId FROM photo_copies
+                WHERE kind = 'photos' AND missingSince IS NULL AND photoKitId IS NOT NULL AND photoKitId != photoId
+                ORDER BY id
+                """).map { ($0["photoId"] as String, $0["photoKitId"] as String) }
+        }) ?? []
         lock.withLock {
+            photosCopyByPhoto = Dictionary(photosCopies, uniquingKeysWith: { first, _ in first })
             copyByPhoto = map
             cloudOnly = placeholders
         }
@@ -62,6 +73,12 @@ final class FileThumbnailIndex: @unchecked Sendable {
 
     func isCloudPlaceholder(_ photoId: String) -> Bool {
         lock.withLock { cloudOnly.contains(photoId) }
+    }
+
+    /// The Photos asset to draw for a photo no asset answers to by its id;
+    /// nil when it is only in folders.
+    func photosCopyId(of photoId: String) -> String? {
+        lock.withLock { photosCopyByPhoto[photoId] }
     }
 
     func hasThumbnail(for photoId: String) -> Bool {

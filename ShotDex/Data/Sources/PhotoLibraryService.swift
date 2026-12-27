@@ -122,6 +122,14 @@ final class PhotoLibraryService: NSObject {
         Self.photosCopy(of: id, assetId: libraryAssetId, isFileHere: filePhotoURL(id) != nil)
     }
 
+    /// The Photos copy a tile draws for a photo that goes by a folder's id;
+    /// nil when it is only in folders. Memory first, then PhotoKit off the
+    /// main actor.
+    func photosCopyForTile(of id: String) async -> PHAsset? {
+        guard let assetId = fileThumbnails.photosCopyId(of: id) else { return nil }
+        return await Task.detached(priority: .userInitiated) { Self.fetchAssets(ids: [assetId]).first }.value
+    }
+
     nonisolated static func photosCopy(of id: String, assetId: (String) -> String?, isFileHere: Bool) -> PHAsset? {
         guard let assetId = assetId(id), assetId != id,
               let asset = fetchAssets(ids: [assetId]).first, asset.mediaType == .image,

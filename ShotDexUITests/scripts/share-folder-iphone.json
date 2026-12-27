@@ -1,0 +1,10 @@
+{"steps":[
+{"action":"launch"},{"action":"wait","seconds":10},
+{"action":"tap","label":"Search"},{"action":"wait","seconds":3},
+{"action":"typeText","label":"","type":"searchField","index":0,"text":"DSC03990"},{"action":"wait","seconds":4},
+{"action":"tap","label":"Open in Library"},{"action":"wait","seconds":4},
+{"action":"tap","label":"Select photos"},{"action":"wait","seconds":2},
+{"action":"tap","x":0.17,"y":0.2},{"action":"wait","seconds":2},
+{"action":"screenshot","name":"1-selected"},
+{"action":"tap","label":"Share","type":"button"},{"action":"wait","seconds":5},
+{"action":"screenshot","name":"2-share"},{"action":"dump","name":"2-share"}]}

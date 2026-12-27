@@ -1167,8 +1167,24 @@ private final class LibraryListCell: UICollectionViewCell {
             fileThumbnailTask?.cancel()
             requestedId = id
             thumbnailView.image = nil
-            guard photoLibrary.fileThumbnails.hasThumbnail(for: item.assetId) else { return }
             let index = photoLibrary.fileThumbnails, photoId = item.assetId
+            if index.photosCopyId(of: photoId) != nil {
+                // Also in Photos: that copy has the edit the file lacks (FS-05.05 AC-98).
+                let side = LibraryListLayout.thumbnailSide * Double(traitCollection.displayScale)
+                fileThumbnailTask = Task { [weak self] in
+                    guard let copy = await photoLibrary.photosCopyForTile(of: photoId),
+                          let self, !Task.isCancelled, self.requestedId == id else { return }
+                    self.requestId = photoLibrary.requestThumbnail(
+                        for: copy, targetSize: CGSize(width: side, height: side), resizeMode: .fast, allowNetwork: false
+                    ) { [weak self] image, delivery in
+                        guard let self, self.requestedId == id else { return }
+                        if let image { self.thumbnailView.image = photoLibrary.turned(image, of: photoId) }
+                        if delivery.isFinal { self.requestId = nil }
+                    }
+                }
+                return
+            }
+            guard index.hasThumbnail(for: photoId) else { return }
             fileThumbnailTask = Task { [weak self] in
                 let image = await Task.detached(priority: .userInitiated) { index.image(for: photoId) }.value
                 guard let self, !Task.isCancelled, self.requestedId == id else { return }

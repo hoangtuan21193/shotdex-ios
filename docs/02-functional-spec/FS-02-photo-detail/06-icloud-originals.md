@@ -139,6 +139,8 @@ album, smart album, On This Day.
    cùng pha modal đó; modal chỉ đóng khi file cuối cùng đã ghi xong.
 5. Có ảnh hỏng: bước 4 của §5 hiện ngay trong modal (*Share 10* · Retry · Cancel). Cancel: đích không nhận gì.
 
+- Chọn **chỉ** ảnh trong thư mục, ổ hay server: không có gì để tải từ iCloud, share sheet mở với chính các file đó, như
+  Share trong trình xem (Library, smart album, album ShotDex, menu ô).
 - Không còn alert *Unable to Share*, không còn spinner trên nút Share.
 - Modal canh giữa vùng an toàn của scene, nên trên Duo ngoài không nằm dưới dải 84pt.
 

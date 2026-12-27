@@ -333,6 +333,45 @@ import UniformTypeIdentifiers
         #expect(dependencies.photoLibrary.photosCopyToShow(of: "F")?.localIdentifier == id, "the drive is away")
     }
 
+    /// AC-98 in the grid: the tile of a photo that goes by its folder copy's
+    /// id draws the Photos copy, and draws it again after Save Changes.
+    @Test func theTileOfAPhotoInBothPlacesShowsTheSavedMarkup() async throws {
+        let photo = try await Self.makePhoto(), dependencies = AppDependencies.preview(), id = photo.localIdentifier
+        try MetadataStore(database: dependencies.database).saveBatch([PhotoMarksStoreTests.record(id)], cursorAssetId: nil)
+        try await dependencies.database.writer.write { db in
+            try db.execute(sql: "INSERT INTO photos (id, createdAt) VALUES ('F', 1)")
+            try db.execute(sql: "INSERT INTO sources (id, kind, name, createdAt) VALUES ('s', 'folder', 'Shoot', 1)")
+            try db.execute(sql: "INSERT INTO photo_copies (id, photoId, sourceId, kind, relativePath, relativePathKey) VALUES ('c-F', 'F', 's', 'file', 'F.JPG', 'f.jpg')")
+        }
+        #expect(try PhotoIdentityStore(database: dependencies.database).merge("F", id).winnerId == "F")
+        let library = dependencies.photoLibrary
+        library.fileThumbnails.reload(dependencies.database)
+
+        let cell = PhotoGridCell(frame: CGRect(x: 0, y: 0, width: 40, height: 20))
+        cell.configure(
+            item: PhotoMarksStoreTests.record("F"), asset: nil, cellWidth: 40, targetSize: CGSize(width: 40, height: 20),
+            isSelecting: false, isSelected: false, photoLibrary: library, displayOptions: .load()
+        )
+        #expect(try await Self.tile(cell, becomes: PhotoTurnsTests.turned(0)))
+
+        let model = MarkupModel(origin: .asset(photo), service: dependencies.photoEditing)
+        await model.load()
+        Self.addBox(model)
+        #expect(await model.saveChanges() != nil, "\(model.errorMessage ?? "-")")
+        model.close()
+        #expect(try await Self.tile(cell, becomes: ["white", "green", "blue", "white"]))
+    }
+
+    /// Waits until the tile's picture has these corners; false after 10 s.
+    private static func tile(_ cell: PhotoGridCell, becomes corners: [String]) async throws -> Bool {
+        for _ in 0..<100 {
+            let picture = cell.contentView.subviews.compactMap { ($0 as? UIImageView)?.image?.cgImage }.first
+            if let picture, PhotoTurnsTests.corners(picture) == corners { return true }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        return false
+    }
+
     /// Edited in Photos or another app: Markup starts from that picture, and
     /// it is still under the layers after a second save.
     @Test func anotherAppsEditStaysUnderTheLayers() async throws {

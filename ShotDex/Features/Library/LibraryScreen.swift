@@ -559,8 +559,14 @@ struct LibraryScreen: View {
         guard !selectedIds.isEmpty else { return }
         let ids = selectedIds
         let downloads = dependencies.originalDownloads
+        let library = photoLibrary, queries = dependencies.libraryQueries
         Task {
             let assets = PhotoLibraryService.fetchAssets(ids: ids)
+            guard !assets.isEmpty else {
+                // Only folder and server photos: each shares its file, as from the viewer.
+                await PhotoShareSheet.shareFiles(of: ids, photoLibrary: library, queries: queries)
+                return
+            }
             await PhotoShareSheet.share(
                 assets: assets, downloads: downloads, unreadableRAW: dependencies.unsupportedRAWIndex.assetIds
             )

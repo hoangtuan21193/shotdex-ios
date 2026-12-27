@@ -2645,6 +2645,8 @@ final class PhotoGridCell: UICollectionViewCell {
     /// network upgrade asks for exactly what the local pass asked for.
     private var requestedAsset: PHAsset?
     private var requestedTargetSize: CGSize = .zero
+    /// The size asked of a tile that has no asset of its own.
+    private var fileTileSize: CGSize = .zero
     /// Next rung of the thumbnail ladder (see `PhotoLibraryService.requestThumbnail`)
     /// for a tile whose last final was undersized. Runs only while the grid is
     /// at rest; each rung is attempted once per configure, so an offline
@@ -3118,12 +3120,33 @@ final class PhotoGridCell: UICollectionViewCell {
     /// tile comes from the shared preview cache (FS-19.01b §5), decoded off
     /// the main thread once.
     private func paintFileThumbnail() {
-        guard let photoLibrary, let id = configuredAssetId, photoLibrary.fileThumbnails.hasThumbnail(for: id) else { return }
+        guard let photoLibrary, let id = configuredAssetId else { return }
+        if photoLibrary.fileThumbnails.photosCopyId(of: id) != nil { return paintPhotosCopy(of: id, from: photoLibrary) }
+        guard photoLibrary.fileThumbnails.hasThumbnail(for: id) else { return }
         let index = photoLibrary.fileThumbnails
         Task { [weak self] in
             let image = await Task.detached(priority: .userInitiated) { index.image(for: id) }.value
             guard let self, self.configuredAssetId == id else { return }
             self.imageView.image = image.map { photoLibrary.turned($0, of: id) }
+        }
+    }
+
+    /// A photo in a folder and in Photos that goes by the folder's id: the
+    /// Photos copy has the edit the file lacks (FS-05.05 AC-98). The picture
+    /// on the tile stays until the new one comes.
+    private func paintPhotosCopy(of id: String, from photoLibrary: PhotoLibraryService) {
+        let size = fileTileSize
+        Task { [weak self] in
+            guard let copy = await photoLibrary.photosCopyForTile(of: id),
+                  let self, self.configuredAssetId == id, self.requestedAsset == nil else { return }
+            self.cancelRequest()
+            self.requestId = photoLibrary.requestThumbnail(
+                for: copy, targetSize: size, allowNetwork: false
+            ) { [weak self] image, delivery in
+                guard let self, self.configuredAssetId == id, self.requestedAsset == nil else { return }
+                if let image { self.imageView.image = photoLibrary.turned(image, of: id) }
+                if delivery.isFinal { self.requestId = nil }
+            }
         }
     }
 
@@ -3150,6 +3173,7 @@ final class PhotoGridCell: UICollectionViewCell {
             requestedTargetSize = .zero
             lastRequestedPixelWidth = 0
             pendingUpgrade = nil
+            fileTileSize = targetSize
             paintFileThumbnail()
             return
         }

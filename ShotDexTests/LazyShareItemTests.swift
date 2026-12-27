@@ -214,6 +214,19 @@ import UIKit
         }
     }
 
+    /// A selection of only folder photos has no Photos asset: every Share of
+    /// a list that can hold them sends their files instead of nothing.
+    @Test func sharingOnlyFolderPhotosSendsTheirFiles() throws {
+        for path in [
+            "ShotDex/Features/Library/LibraryScreen.swift",
+            "ShotDex/Features/Albums/SmartAlbumDetailScreen.swift",
+            "ShotDex/App/AssetActionsCoordinator.swift",
+        ] {
+            let code = try AssetMetadataCarryOverTests.codeLines(of: path).joined(separator: "\n")
+            #expect(code.contains("PhotoShareSheet.shareFiles(of:"), "\(path)")
+        }
+    }
+
     /// AC-8. The viewer's Share of a 6000×4000 photo only in iCloud: the
     /// destination gets the downloaded original, 6000×4000, and the viewer
     /// has no "Unable to Share" left.
