@@ -4,6 +4,9 @@
 `ShotDex/Domain/Editing/EditorAdjustmentCatalog.swift` · ghi công `ShotDex/Features/Settings/SettingsScreen.swift` ·
 skill `.claude/skills/release-check/SKILL.md` · cập nhật 2026-09-28
 
+> **Hồ sơ** (2026-12-27): panel và bước làm mới dữ liệu đã bỏ; bảng Lensfun đứng yên để ảnh từng sửa không đổi
+> ([README](README.md)). AC-b7 và AC-b8 không còn áp dụng.
+
 **Một câu:** người chụp đọc được ảnh đang sửa theo cái gì mà không gặp chữ "Lensfun", và mỗi bản phát hành
 mang theo dữ liệu ống kính mới nhất.
 

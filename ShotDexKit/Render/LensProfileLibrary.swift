@@ -141,8 +141,6 @@ public struct LensTCATerm: Codable, Equatable, Sendable {
 public struct LensfunLens: Codable, Equatable, Identifiable, Sendable {
     public var maker: String
     public var model: String
-    public var aliases: [String]
-    public var mounts: [String]
     public var cropFactor: Double
     public var aspectRatio: String?
     public var distortion: [LensDistortionTerm]
@@ -151,24 +149,8 @@ public struct LensfunLens: Codable, Equatable, Identifiable, Sendable {
     /// Transverse CA by focal.
     public var tca: [LensTCATerm]
 
-    public init(
-        maker: String, model: String, aliases: [String], mounts: [String], cropFactor: Double,
-        aspectRatio: String? = nil, distortion: [LensDistortionTerm] = [],
-        vignetting: [LensVignettingTerm] = [], tca: [LensTCATerm] = []
-    ) {
-        self.maker = maker
-        self.model = model
-        self.aliases = aliases
-        self.mounts = mounts
-        self.cropFactor = cropFactor
-        self.aspectRatio = aspectRatio
-        self.distortion = distortion
-        self.vignetting = vignetting
-        self.tca = tca
-    }
-
     private enum CodingKeys: String, CodingKey {
-        case maker, model, aliases, mounts, cropFactor, aspectRatio, distortion
+        case maker, model, cropFactor, aspectRatio, distortion
         case vignetting = "vignettingPA"
         case tca
     }
@@ -177,8 +159,6 @@ public struct LensfunLens: Codable, Equatable, Identifiable, Sendable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         maker = try container.decode(String.self, forKey: .maker)
         model = try container.decode(String.self, forKey: .model)
-        aliases = try container.decodeIfPresent([String].self, forKey: .aliases) ?? [model]
-        mounts = try container.decodeIfPresent([String].self, forKey: .mounts) ?? []
         cropFactor = try container.decodeIfPresent(Double.self, forKey: .cropFactor) ?? 1
         aspectRatio = try container.decodeIfPresent(String.self, forKey: .aspectRatio)
         distortion = try container.decodeIfPresent([LensDistortionTerm].self, forKey: .distortion) ?? []
@@ -186,16 +166,10 @@ public struct LensfunLens: Codable, Equatable, Identifiable, Sendable {
         tca = try container.decodeIfPresent([LensTCATerm].self, forKey: .tca) ?? []
     }
 
-    /// Stable across table rebuilds as long as Lensfun keeps the name. The
-    /// crop factor is part of it because Lensfun lists the same lens once per
-    /// calibration body (a DX and an FX measurement of one Nikkor).
+    /// What an edit's `PhotoLensProfileChoice.lensID` names. The crop factor
+    /// is part of it because Lensfun lists the same lens once per calibration
+    /// body (a DX and an FX measurement of one Nikkor).
     public var id: String { "\(maker)|\(model)|\(cropFactor)" }
-
-    /// The name to show: Lensfun's model string, with the maker in front when
-    /// the model does not already start with it ("XF23mmF1.4 R" is a Fujifilm).
-    public var displayName: String {
-        model.lowercased().hasPrefix(maker.lowercased()) ? model : "\(maker) \(model)"
-    }
 
     /// Long side over short side of the frame the lens was calibrated on —
     /// Lensfun's `<aspect-ratio>`, 3:2 when the database does not say.
@@ -241,10 +215,10 @@ public struct LensfunLens: Codable, Equatable, Identifiable, Sendable {
 }
 
 /// The embedded Lensfun table (`Resources/lensfun-profiles.json` — distortion,
-/// vignetting and TCA,
-/// built by `Tools/lensfun-to-json.py`). Lensfun is CC-BY-SA 3.0; the table is
-/// a verbatim subset, and everything ShotDex adds — matching EXIF to a row —
-/// lives outside it.
+/// vignetting and TCA by lens). Edits made in the removed photo editor name a
+/// lens here and are drawn from its numbers, so the table is frozen: a newer
+/// Lensfun would change how those photos look. Lensfun is CC-BY-SA 3.0; the
+/// strings and numbers are its own, and Settings credits it.
 public final class LensProfileLibrary: Sendable {
     public static let shared = LensProfileLibrary()
 

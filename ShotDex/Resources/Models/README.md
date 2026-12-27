@@ -2,13 +2,17 @@
 
 The `.mlpackage`s in this folder are not in git. They are 41–48 MB of weights that git
 would carry in its history forever, and it can be re-downloaded, so `.gitignore`
-keeps it out. A fresh clone therefore builds and runs — the feature that needs it
-degrades instead of breaking:
+keeps it out. A fresh clone therefore builds and runs — what needs it degrades
+instead of breaking.
+
+The photo editor that made Sky masks and Lens Blur is gone, but photos edited in
+it are still drawn from their saved recipe (Markup, Rotate, Save, Export, Resize),
+so a shipped build needs both models:
 
 | Missing model | What happens |
 | --- | --- |
-| `DETRResnet50SemanticSegmentationF16P8.mlpackage` | The **Sky** mask finds nothing. Every other mask kind is unaffected. |
-| `DepthAnythingV2SmallF16.mlpackage` | **Lens Blur** leaves photos without a captured depth map as shot. Portrait photos still blur by their own map. |
+| `DETRResnet50SemanticSegmentationF16P8.mlpackage` | A **Sky** mask in an earlier edit finds nothing. Every other mask kind is unaffected. |
+| `DepthAnythingV2SmallF16.mlpackage` | **Lens Blur** in an earlier edit leaves photos without a captured depth map as shot. Portrait photos still blur by their own map. |
 
 ## Putting it back
 

@@ -18,6 +18,11 @@
 > vẽ) và `MarkupSaveTests.anEarlierLookSurvivesSaveChangesRotateAndRevert`. Đã xoá vì chỉ màn hình editor gọi: render
 > nháp khi kéo và tám mức mờ Lens Blur, thumbnail mask, look và LUT, histogram, báo cháy sáng, Visualize Spots, tìm đồng tử, tự
 > tìm nguồn vá, bộ giải Upright (phép nắn đã giải nằm sẵn trong recipe và vẫn được vẽ).
+>
+> **Bảng Lensfun đứng yên** ở commit `bbd4332` (2026-09-24): làm mới nó sẽ đổi ảnh đã sửa, nên script làm mới và test
+> của nó đã xoá. Bảng chỉ còn số đo từng ống; thân máy, ngàm và tên gọi khác, vốn để tìm ống theo EXIF, đã bỏ. Ghi công
+> Lensfun trong Settings và giấy phép hai model ở lại chừng nào dữ liệu còn đi kèm app. Thư mục `GeneratedMattes` trên máy cũng ở
+> lại: nó giữ mask và độ sâu đã tính để ảnh cũ mở ra không phải tính lại.
 
 **Một câu:** editor ảnh đầy đủ — tone, màu, curve, look phim, mask cục bộ, markup — chạy trên cùng một lõi
 render với extension sửa ảnh và các màn khác.

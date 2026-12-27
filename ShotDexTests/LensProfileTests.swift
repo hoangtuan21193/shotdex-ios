@@ -18,14 +18,14 @@ struct LensProfileTests {
 
     @Test func theTableIsEmbedded() {
         #expect(LensProfileLibrary.shared.lenses.count > 1000)
-        // Ids are unique — the picker is a ForEach over them.
+        // Ids are unique: a saved edit finds its lens by one.
         let ids = LensProfileLibrary.shared.lenses.map(\.id)
         #expect(Set(ids).count == ids.count)
     }
 
-    /// FS-03.16b AC-b7 (the table side). The refreshed table carries
-    /// Lensfun's vignetting (pa) and TCA as they are, and knows which Lensfun
-    /// commit it came from.
+    /// FS-03.16b AC-b7 (the table side). The table carries Lensfun's
+    /// vignetting (pa) and TCA as they are, and knows which Lensfun commit it
+    /// came from. It stays at that commit, or earlier edits change their look.
     @Test func tableCarriesVignettingAndTCA() throws {
         let library = LensProfileLibrary.shared
         #expect(library.lenses.filter { !$0.vignetting.isEmpty }.count > 500)
@@ -159,13 +159,6 @@ struct LensProfileTests {
         #expect(abs(fourThirds.calibrationAspect - 4.0 / 3) < 0.001)
         let unspecified = try #require(lenses.first { $0.aspectRatio == nil })
         #expect(unspecified.calibrationAspect == 1.5)
-    }
-
-    @Test func displayNameCarriesTheMaker() throws {
-        let fuji = try #require(LensProfileLibrary.shared.lenses.first { $0.model == "XF23mmF1.4 R" })
-        #expect(fuji.displayName.hasPrefix(fuji.maker))
-        let nikon = try #require(LensProfileLibrary.shared.lenses.first { $0.model == "Nikon AF-S Nikkor 16-35mm f/4G ED VR" })
-        #expect(nikon.displayName == nikon.model, "no doubled maker")
     }
 
     @Test func profileRoundTripsInTheRecipe() throws {

@@ -40,7 +40,7 @@ ShotDex/
 │                   SensorLookup · EquivalentFocalLength
 ├── Features/       Library · Albums · Duplicates · Editing · Collage · Markup
 │                   Import · Statistics · Settings · Onboarding · Shared
-└── Resources/      sensor_database.json · Models/ (DETR mlpackage) · Music/ · Localizable.xcstrings
+└── Resources/      sensor_database.json · Models/ (DETR, Depth Anything mlpackage) · Localizable.xcstrings
 ```
 
 Target `ShotDexKit` (framework, render core) nằm ngoài cây này —
