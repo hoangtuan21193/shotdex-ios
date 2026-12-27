@@ -1,10 +1,13 @@
 # FS-16 — Kernel render bằng Metal
 
-`FS-16` · không có màn · `ShotDexKit/Render/` · `ShotDex/Data/Sources/VideoMaskRenderer.swift` · cập nhật 2026-09-25
+`FS-16` · không có màn · `ShotDexKit/Render/` · cập nhật 2026-12-27
 Nguồn intent: [2026-09-25-metal-ci-kernels](../_intents/2026-09-25-metal-ci-kernels.md)
 
 **Một câu:** 40 kernel Core Image tự viết chuyển từ Kernel Language dạng chuỗi (deprecated) sang Metal
 biên dịch lúc build, ảnh ra không đổi.
+
+*2026-12-27:* nhóm 4 (hai key video) đã xoá cùng Video Studio ([FS-12](FS-12-video-studio/README.md)), kèm golden và test của nó;
+AC-10 không còn áp dụng. Mọi kernel còn lại nằm trong kit; target app không còn file Metal nào.
 
 ## 1. Người dùng cần gì
 
@@ -79,10 +82,10 @@ Người chụp không được thấy khác biệt nào sau khi chuyển.
 | AC-4 | một kernel Metal cố ý viết sai cú pháp | build scheme ShotDex | build đỏ, lỗi trỏ đúng file:dòng; hoàn lại thì build xanh | thử 2026-09-26: `MaskKernels.ci.metal:19:32: error: illegal vector component name 'q'`, TEST BUILD FAILED |
 | AC-5 | build đủ 4 nhóm | chạy test nạp kernel | 40/40 nạp được; đổi tên một hàm kernel thì test đỏ | `KernelLibraryTests.everyKernelLoads` — 40/40 Metal |
 | AC-6 | metallib của kit nằm trong framework | test nạp một kernel kit | nạp từ bundle framework; bundle chính của app không có metallib của kit | `KernelLibraryTests.kitKernelsComeFromTheFrameworkBundle` |
-| AC-7 | bản release, kernel không nạp được | render ảnh có mask | ảnh ra bằng ảnh vào, không crash | `KernelLibraryTests.aMissingKernelIsNilNotACrash` (bộ nạp); `colorStagesLeaveThePictureAloneWithoutTheirKernels`, `shapedVignetteLeavesThePictureAloneWithoutItsKernel`, `videoMasksLeaveTheFrameAloneWithoutTheirKeys` (nơi gọi, kernel `nil` truyền vào). Mask ảnh tĩnh ở `PhotoRenderService`/`PhotoEditingService` vẫn chỉ đọc code |
+| AC-7 | bản release, kernel không nạp được | render ảnh có mask | ảnh ra bằng ảnh vào, không crash | `KernelLibraryTests.aMissingKernelIsNilNotACrash` (bộ nạp); `colorStagesLeaveThePictureAloneWithoutTheirKernels`, `shapedVignetteLeavesThePictureAloneWithoutItsKernel` (nơi gọi, kernel `nil` truyền vào). Mask ảnh tĩnh ở `PhotoRenderService`/`PhotoEditingService` vẫn chỉ đọc code |
 | AC-8 | point color với 8 điểm (tối đa của model) | render | điểm thứ 8 đổi màu đúng như golden 8 điểm | ca `pointColorLastSlot` + `KernelLibraryTests.pointColorSlotsMatchTheModel` |
 | AC-9 | ảnh thử 512×512, recipe bật mọi kernel nhóm 1–2 cùng lúc | render qua renderer đầy đủ | khớp golden toàn pipeline ≤ 1/255 | `KernelPipelineGoldenTests.groupsOneAndTwoMatchTheirGolden` — golden theo bản iOS lớn (`-ios26`, `-ios27`): filter có sẵn của Apple trong pipeline đổi giữa hai bản (lệch tới 117/255 khi mọi kernel vẫn khớp), nên mỗi bản so với ảnh của chính nó ≤ 1/255. Bản 27 chụp sau khi port; tính tương đương của port do golden từng kernel (khớp trên cả hai bản) chứng minh. Mac (`ShotDexMacTests`, FS-18 AC-64) có bộ riêng `-macos27`, ghi bằng `Tools/mac-record-kernel-golden` |
-| AC-10 | clip 1080p 120 khung, key theo độ sáng bật | render 120 khung | khung 1, 60, 120 khớp golden; kernel được tạo 1 lần | `KernelPipelineGoldenTests.videoMaskFrameMatchesItsGolden` (3 khung dựng sẵn, pha 1/60/120); kernel là thuộc tính tĩnh, nạp một lần |
+| AC-10 | clip 1080p 120 khung, key theo độ sáng bật | render 120 khung | khung 1, 60, 120 khớp golden; kernel được tạo 1 lần | bỏ 2026-12-27: hai key video đã xoá |
 | AC-11 | các test render đang có (mask, color, lens, heal, stack, focus, panorama) | chạy sau mỗi nhóm | xanh **không sửa assertion nào** | `Tools/gate` |
 | AC-12 | test footprint panorama / focus stack đang có | chạy sau nhóm 3b, 3c | xanh với ngưỡng không đổi | `Tools/gate` |
 | AC-13 | một file golden bị xoá | chạy test so pixel | test đỏ, không bỏ qua | `KernelGoldenTests.aMissingGoldenIsAFailure` |
@@ -91,7 +94,7 @@ Người chụp không được thấy khác biệt nào sau khi chuyển.
 **Đường hỏng không áp dụng**: mạng, iCloud-only, quyền `.limited`, huỷ giữa chừng, undo — spec không đổi
 đường đọc ảnh, lịch sử sửa hay luồng export; ba luồng đó giữ test đang có (AC-11).
 
-**Chưa chứng minh được:** không còn (`/verify` 2026-09-26, gate xanh). AC-10 dựng 3 khung ở pha 1/60/120 thay vì phát cả 120 khung; AC-4 chứng minh bằng một lần phá thử, không có test tự động. Nhánh "tia sau camera" của `panoramaWarp`, mà golden không chạm tới, có `KernelBranchTests.panoramaWarpGivesNoWeightBehindTheCamera` (phá thử nhánh thì đỏ).
+**Chưa chứng minh được:** không còn (`/verify` 2026-09-26, gate xanh). AC-4 chứng minh bằng một lần phá thử, không có test tự động. Nhánh "tia sau camera" của `panoramaWarp`, mà golden không chạm tới, có `KernelBranchTests.panoramaWarpGivesNoWeightBehindTheCamera` (phá thử nhánh thì đỏ).
 
 ## 7. Rủi ro đã biết
 

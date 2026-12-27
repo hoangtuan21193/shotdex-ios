@@ -69,10 +69,8 @@ struct KernelLibraryTests {
             ("panoramaCoverage", PanoramaCIBlender.coverageKernel),
             ("panoramaResolve", PanoramaCIBlender.resolveKernel),
             ("panoramaBoundaryWarp", PanoramaBoundaryWarp.warpKernel),
-            ("luminanceKey", VideoMaskRenderer.luminanceKeyKernel),
-            ("colorKey", VideoMaskRenderer.colorKeyKernel),
         ]
-        #expect(kernels.count == 59)
+        #expect(kernels.count == 57)
         for (name, kernel) in kernels {
             #expect(kernel != nil, "\(name) did not load")
         }
@@ -211,23 +209,6 @@ struct KernelLibraryTests {
             input,
             withKernel: PhotoRenderService.applyVignette(adjustments, to: input),
             withoutKernel: PhotoRenderService.applyVignette(adjustments, to: input, kernel: nil)
-        )
-    }
-
-    /// The spec's own wording: a picture with masks. A video mask whose key
-    /// cannot run has no matte, so it is skipped rather than applied to the
-    /// whole frame.
-    @Test func videoMasksLeaveTheFrameAloneWithoutTheirKeys() throws {
-        let input = try Self.input()
-        let masks = KernelPipelineGoldenTests.videoMasks
-        expectFallback(
-            input,
-            withKernel: VideoMaskRenderer.apply(masks, to: input),
-            withoutKernel: VideoMaskRenderer.apply(
-                masks,
-                to: input,
-                kernels: .init(luminanceKey: nil, colorKey: nil)
-            )
         )
     }
 }

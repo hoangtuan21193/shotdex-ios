@@ -48,7 +48,7 @@ struct KernelGoldenTests {
     /// AC-2 counts forty kernels; every one of them has a case.
     @Test func everyKernelHasACase() {
         let kernels = Set(KernelGoldenCase.all.map(\.kernel))
-        #expect(kernels.count == 59)
+        #expect(kernels.count == 57)
         #expect(Set(KernelGoldenCase.all.map(\.name)).count == KernelGoldenCase.all.count)
     }
 
@@ -70,7 +70,7 @@ struct KernelGoldenTests {
 
 extension KernelGoldenCase {
     static var all: [KernelGoldenCase] {
-        mask + colorOptics + healing + stack + hdr + panorama + video
+        mask + colorOptics + healing + stack + hdr + panorama
     }
 
     private static let extent = CGRect(x: 0, y: 0, width: KernelGolden.size, height: KernelGolden.size)
@@ -380,22 +380,11 @@ extension KernelGoldenCase {
             )
         }
     }
-
-    // MARK: Group 4 — video
-
-    static let video: [KernelGoldenCase] = [
-        color("videoLuminanceKey", { VideoMaskRenderer.luminanceKeyKernel }) {
-            [$0(0), Float(0.25), Float(0.75), Float(0.1)]
-        },
-        color("videoColorKey", { VideoMaskRenderer.colorKeyKernel }) {
-            [$0(0), CIVector(x: 0.2, y: 0.4, z: 0.9), Float(0.4)]
-        },
-    ]
 }
 
 // MARK: - Whole pictures
 
-/// FS-16 AC-3, AC-9, AC-10 — the kernels as the renderers use them.
+/// FS-16 AC-3, AC-9 — the kernels as the renderers use them.
 @Suite(.serialized)
 struct KernelPipelineGoldenTests {
 
@@ -518,70 +507,5 @@ struct KernelPipelineGoldenTests {
         }
         #expect(near > 8, "the corner masks did nothing")
         try KernelGolden.checkPicture(edited, named: "pipeline-far-corner", perSystem: true)
-    }
-
-    /// A synthetic 1080p frame: a hue sweep across, brightness down in 32
-    /// steps (so the stored golden compresses), moving with `frame` so each
-    /// frame keys differently.
-    static func videoFrame(_ frame: Int) throws -> CIImage {
-        let width = 1920, height = 1080
-        var bytes = [UInt8](repeating: 255, count: width * height * 4)
-        for y in 0..<height {
-            let value = 0.15 + 0.85 * Float(y * 32 / height) / 31
-            for x in 0..<width {
-                let hue = (Float((x + frame * 12) % width) / Float(width))
-                let h = hue * 6
-                let f = h - h.rounded(.down)
-                let rgb: (Float, Float, Float) = switch Int(h) % 6 {
-                case 0: (1, f, 0)
-                case 1: (1 - f, 1, 0)
-                case 2: (0, 1, f)
-                case 3: (0, 1 - f, 1)
-                case 4: (f, 0, 1)
-                default: (1, 0, 1 - f)
-                }
-                let saturation: Float = 0.7
-                let offset = (y * width + x) * 4
-                bytes[offset] = UInt8(((1 - saturation + saturation * rgb.0) * value * 255).rounded())
-                bytes[offset + 1] = UInt8(((1 - saturation + saturation * rgb.1) * value * 255).rounded())
-                bytes[offset + 2] = UInt8(((1 - saturation + saturation * rgb.2) * value * 255).rounded())
-            }
-        }
-        return CIImage(
-            bitmapData: Data(bytes),
-            bytesPerRow: width * 4,
-            size: CGSize(width: width, height: height),
-            format: .RGBA8,
-            colorSpace: nil
-        )
-    }
-
-    static var videoMasks: [PhotoMask] {
-        var tone = PhotoMaskComponent(kind: .luminanceRange)
-        tone.luminanceMinimum = 0.35
-        tone.luminanceMaximum = 0.8
-        tone.feather = 0.4
-        var lifted = PhotoMask(name: "Mids", component: tone)
-        lifted.adjustments.exposure = 0.6
-        var hue = PhotoMaskComponent(kind: .colorRange)
-        hue.sampledRed = 0.3
-        hue.sampledGreen = 0.5
-        hue.sampledBlue = 0.95
-        hue.colorTolerance = 0.35
-        var blues = PhotoMask(name: "Blues", component: hue)
-        blues.adjustments.saturation = -0.7
-        return [lifted, blues]
-    }
-
-    /// AC-10. Frames 1, 60 and 120 of a 1080p clip through both video keys.
-    @Test(arguments: [1, 60, 120])
-    func videoMaskFrameMatchesItsGolden(_ frame: Int) throws {
-        let input = try Self.videoFrame(frame)
-        let output = VideoMaskRenderer.apply(Self.videoMasks, to: input)
-        let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-        let picture = try #require(
-            KernelGolden.context.createCGImage(output, from: input.extent, format: .RGBA8, colorSpace: space)
-        )
-        try KernelGolden.checkPicture(picture, named: "video-frame-\(frame)")
     }
 }

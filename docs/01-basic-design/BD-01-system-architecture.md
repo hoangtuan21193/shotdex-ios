@@ -31,9 +31,7 @@ ShotDex/
 │   └── Sources/    PhotoLibraryService · ExifReader · SensorDatabaseLoader
 │                   PerceptualHashReader · SubjectVisionReader · DepthImageReader
 │                   PhotoRenderService (actor CI) · PhotoEditingService · VideoTrimService
-│                   ImportService · MusicTrackCatalog
-│                   VideoFrameCompositor · VideoCompositionBuilder · VideoStudioService
-│                   VideoExportWriter (AVAssetReader→Writer)
+│                   VideoCompressionEncoder (AVAssetReader→Writer)
 ├── Domain/         Normalize/ (Camera, Lens) · Filtering/SearchParser · Grid/ (2 lookup cache)
 │                   Indexing/ (IndexPipeline, SubjectScanPipeline, MetadataComposer)
 │                   Duplicates/ (PerceptualHash, DuplicateGrouper, DuplicateScanPipeline)

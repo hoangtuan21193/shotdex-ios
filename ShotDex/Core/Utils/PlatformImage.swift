@@ -14,25 +14,6 @@ typealias PlatformImage = NSImage
 typealias PlatformColor = NSColor
 typealias PlatformFont = NSFont
 
-/// Draws into a fresh top-left-origin bitmap with AppKit's text and path
-/// drawing current, the way `UIGraphicsImageRenderer` does on iOS.
-enum PlatformDrawing {
-    static func image(size: CGSize, _ draw: (CGContext) -> Void) -> CGImage? {
-        let width = Int(size.width.rounded(.up)), height = Int(size.height.rounded(.up))
-        guard width > 0, height > 0, let space = CGColorSpace(name: CGColorSpace.sRGB),
-              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
-                                      space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-        else { return nil }
-        context.translateBy(x: 0, y: CGFloat(height))
-        context.scaleBy(x: 1, y: -1)
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
-        draw(context)
-        NSGraphicsContext.restoreGraphicsState()
-        return context.makeImage()
-    }
-}
-
 extension NSImage {
     /// `UIImage(cgImage:)`'s spelling, at the image's pixel size.
     convenience init(cgImage: CGImage) {

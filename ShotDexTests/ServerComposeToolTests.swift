@@ -4,7 +4,7 @@ import ImageIO
 import Testing
 @testable import ShotDex
 
-/// FS-17.06 §5b: Collage, Combine Photos and the Video Studio on server
+/// FS-17.06 §5b: Collage and Combine Photos on server
 /// photos — the tool reads the copies on this device and hands one file to
 /// the export sheet; nothing reaches Photos or Creations on its own.
 @Suite struct ServerComposeToolTests {
@@ -142,18 +142,6 @@ import Testing
         #expect(identifier.hasSuffix("panorama-640x480.jpg"))
         #expect(FileManager.default.fileExists(atPath: identifier))
         #expect(!FileManager.default.fileExists(atPath: stitched.path))
-    }
-
-    /// AC-84: a 6000×4000 server original reaches the video compositor at
-    /// the render size, never decoded whole.
-    @Test func videoStillsDecodeAtTheRenderSize() throws {
-        let run = Run()
-        defer { try? FileManager.default.removeItem(at: run.directory) }
-        let photo = try run.photos(["DSCF1000.JPG"], width: 6000, height: 4000)[0]
-        let store = StillFrameStore(targetLongEdge: 1280, files: [photo.id: photo.primaryURL])
-        let image = try #require(store.image(for: photo.id))
-        #expect(max(image.extent.width, image.extent.height) == 1280)
-        #expect(store.image(for: "not-a-clip") == nil)
     }
 
     /// AC-82: a collage of server photos refuses files dropped from another

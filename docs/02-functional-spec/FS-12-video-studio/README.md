@@ -1,12 +1,14 @@
 # FS-12 — Video Studio
 
-`FS-12` · tier D · `ShotDex/Features/VideoStudio/` · `Data/Sources/Video*.swift` · `Domain/Video/`
-· test `Video{Timeline,Geometry,Effect,Split,Trim,Transport,Scope,LUTRenderer}Tests`
-· `VideoStudio{Layout,DeskLayout}Tests` · cập nhật 2026-10-03
+`FS-12` · đã bỏ · code ở tag `before-library-focus-delete` · test dọn dữ liệu cũ `RetiredVideosMigrationTests`,
+`RetiredVideoFilesTests` · cập nhật 2026-12-27
 
 **Không còn mở được trên thiết bị nào** từ 2026-12-27 (Mac: [FS-18.01 §5a](../FS-18-mac-app/01-window-and-navigation.md); iPhone, iPad, Duo: [FS-06.01b §5](../FS-06-collections/01b-album-management-and-creations.md#5-creations),
 [intent](../../_intents/2026-12-26-library-focus.md)): cả Video Studio lẫn Quick Video. Màn hình, phép tính riêng của chúng, phím và test
-đã xoá cùng ngày; phần dựng hình trong `Data/Sources/Video*` và `Domain/Video/` chưa có ai gọi, xoá ở bước sau.
+cũng đã xoá cùng ngày, kèm phần dựng hình, phụ đề, nhịp nhạc, nhạc đi kèm và màn Music Credits. Khi app mở lần đầu
+sau khi cập nhật: project video đã lưu bị xoá ([FS-06.01b §5](../FS-06-collections/01b-album-management-and-creations.md#5-creations)), bản chép nhạc người dùng thêm
+(`Application Support/ImportedMusic`) và kết quả phân tích âm thanh (`Caches/AudioAnalysis`) cũng vậy. Bài nhạc gốc và
+video đã xuất ở Photos còn nguyên.
 
 **Một câu:** dựng một cuốn phim ngắn từ ảnh và video của chính mình — timeline nhiều lane, chuyển cảnh,
 nhạc, chữ, và một tầng màu đủ để grade.

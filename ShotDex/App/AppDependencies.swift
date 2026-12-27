@@ -34,7 +34,6 @@ final class AppDependencies {
     let overlayFontRecents: OverlayFontRecentsStore
     let collagePresets: CollagePresetStore
     let overlayImages: OverlayImageStore
-    let videoStudio: VideoStudioService
     /// Joins overlapping frames into one photo (FS-14).
     let panoramaStitchService: PanoramaStitchService
     let indexPipeline: IndexPipeline
@@ -374,17 +373,6 @@ final class AppDependencies {
         self.watermarkSettings = WatermarkSettingsStore()
         self.overlayFontRecents = OverlayFontRecentsStore()
         self.collagePresets = CollagePresetStore()
-        self.videoStudio = VideoStudioService(
-            importFile: { url, isVideo in
-                try await photoLibrary.importFile(at: url, isVideo: isVideo)
-            },
-            indexNewAsset: { assetID in
-                _ = await indexPipeline.indexSingle(assetId: assetID)
-            },
-            publishCreatedAsset: {
-                photoLibrary.publishAppCreatedAsset()
-            }
-        )
         self.panoramaStitchService = PanoramaStitchService.live(
             photoLibrary: photoLibrary,
             indexAsset: { assetID in
@@ -549,7 +537,6 @@ final class AppDependencies {
             try? orphans.markGoneFromLibrary(ids: Array(ids))
             await photoMarks.forget(ids)
         }
-        videoStudio.unreadableRAWIds = { unsupportedRAWIndex.assetIds }
         let recentActivity = RecentActivityStore()
         self.recentActivity = recentActivity
         let assetActions = AssetActionsCoordinator(

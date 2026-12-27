@@ -52,6 +52,7 @@ struct ShotDexMacApp: App {
         // Compare's downloads a crash left behind (FS-19.08 §6d). The app
         // only: the helper never shows Compare.
         CompareFileCache.sweepLeftovers()
+        RetiredVideoFiles.remove()
         #if DEBUG
         MacHangWatchdog.start()
         MacSnapshot.scheduleIfAsked()

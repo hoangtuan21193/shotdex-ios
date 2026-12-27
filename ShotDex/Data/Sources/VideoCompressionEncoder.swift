@@ -8,8 +8,7 @@ import VideoToolbox
 /// The settings follow HandBrake's VideoToolbox encoder (`encvt.c`, 1.11.2)
 /// — quality instead of a bitrate, `RealTime` off, speed preferred — written
 /// with AVFoundation, which hands the same keys to the same hardware encoder.
-/// Unlike `VideoExportWriter` (Video Studio, SDR Rec.709 8-bit by design),
-/// this keeps the source's colour: frames are read as 10-bit 4:2:0 and the
+/// It keeps the source's colour: frames are read as 10-bit 4:2:0 and the
 /// source's primaries, transfer function and matrix are written back, so an
 /// HLG or PQ clip stays HDR.
 enum VideoCompressionEncoder {
