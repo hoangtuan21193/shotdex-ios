@@ -11,8 +11,7 @@ import Foundation
 /// menu bar. A menu-bar row's way on the iPhone is `phonePath`.
 ///
 /// Keys follow the iPad board `IP_MenuBar` and the Mac's `MacCommand` (same
-/// key, same command); the editor's keys are `EditorShortcut`'s, shared with
-/// the Mac. A key with no modifier (`.`, `P`, `X`, `U`, `0`–`5`, `\`) stays on
+/// key, same command). A key with no modifier (`.`, `P`, `X`, `U`, `0`–`5`, `\`) stays on
 /// the screen's own hidden buttons (K7): in the menu bar it would take the
 /// letters typed into a field, so a row shows none.
 enum AppCommand: String, CaseIterable, Identifiable, Sendable {
@@ -168,8 +167,8 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .print: Key(input: .character("p"), modifiers: [.command])
         case .exportPhotos: Key(input: .character("e"), modifiers: [.shift, .command])
         case .exportUnmodifiedOriginals: Key(input: .character("e"), modifiers: [.option, .shift, .command])
-        case .undo: EditorShortcut.undo.key
-        case .redo: EditorShortcut.redo.key
+        case .undo: Key(input: .character("z"), modifiers: [.command])
+        case .redo: Key(input: .character("z"), modifiers: [.shift, .command])
         case .cut: Key(input: .character("x"), modifiers: [.command])
         case .copy: Key(input: .character("c"), modifiers: [.command])
         case .paste: Key(input: .character("v"), modifiers: [.command])
@@ -182,7 +181,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .zoomIn: Key(input: .character("="), modifiers: [.command])
         case .zoomOut: Key(input: .character("-"), modifiers: [.command])
         case .showInfoOnThumbnails: Key(input: .character("m"), modifiers: [.shift, .command])
-        case .toggleSidebar: EditorShortcut.toggleSidebar.key
+        case .toggleSidebar: Key(input: .character("s"), modifiers: [.control, .command])
         case .toggleInspector: Key(input: .character("i"), modifiers: [.option, .command])
         case .playSlideshow: Key(input: .character("s"), modifiers: [.option, .command])
         case .compare: Key(input: .character("c"), modifiers: [.option, .command])
@@ -239,8 +238,8 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .exportUnmodifiedOriginals: String(localized: "Export Unmodified Originals…", comment: "iPad menu bar: File › Export › Export Unmodified Originals…")
         case .exportEXIF: String(localized: "Export EXIF (CSV)", comment: "Photo command")
         case .saveToPhotos: String(localized: "Save to Photos", comment: "Photo command: copy server originals into the Photos library")
-        case .undo: EditorShortcut.undo.title
-        case .redo: EditorShortcut.redo.title
+        case .undo: String(localized: "Undo", comment: "iPad menu bar: Edit › Undo")
+        case .redo: String(localized: "Redo", comment: "iPad menu bar: Edit › Redo")
         case .cut: String(localized: "Cut", comment: "Mac menu: Edit › Cut")
         case .copy: String(localized: "Copy", comment: "Photo command")
         case .paste: String(localized: "Paste", comment: "Mac menu: Edit › Paste")

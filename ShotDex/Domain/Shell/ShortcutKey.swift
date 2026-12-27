@@ -1,7 +1,7 @@
 import Foundation
 
 /// A key and its modifiers — the Domain's own type, not SwiftUI's. Every list
-/// of shortcuts (`AppCommand`, `EditorShortcut`, the Mac's `MacCommand`) is
+/// of shortcuts (`AppCommand`, the Mac's `MacCommand`) is
 /// written in it, so the key that runs a command and the key a menu or a help
 /// tag shows come from one value.
 struct ShortcutKey: Equatable, Hashable, Sendable {

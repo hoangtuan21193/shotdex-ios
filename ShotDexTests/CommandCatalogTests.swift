@@ -202,7 +202,7 @@ import Testing
     }
 
     /// The board's keys (IP_MenuBar, MAC_STYLE §Shortcuts), one command per
-    /// key; undo, redo and the sidebar from `EditorShortcut` (shared with the Mac).
+    /// key.
     @Test func keysAreTheBoardsAndUnique() {
         typealias Key = ShortcutKey
         let commandKeys = AppCommand.allCases.compactMap { command in command.key.map { (command, $0) } }
@@ -212,7 +212,9 @@ import Testing
             seen[key] = command
         }
         #expect(AppCommand.search.key.map(\.label) == "⌘F")
-        #expect(AppCommand.toggleSidebar.key == EditorShortcut.toggleSidebar.key)
+        #expect(AppCommand.undo.key.map(\.label) == "⌘Z")
+        #expect(AppCommand.redo.key.map(\.label) == "⇧⌘Z")
+        #expect(AppCommand.toggleSidebar.key.map(\.label) == "⌃⌘S")
         #expect(AppCommand.toggleInspector.key.map(\.label) == "⌥⌘I")
         #expect(AppCommand.compare.key.map(\.label) == "⌥⌘C")
         #expect(AppCommand.getInfo.key.map(\.label) == "⌘I")

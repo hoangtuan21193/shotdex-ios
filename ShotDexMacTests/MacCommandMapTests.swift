@@ -82,7 +82,7 @@ struct MacCommandMapTests {
         #expect(all.keyboardShortcut.modifiers == [.command, .option, .control, .shift])
         #expect(MacPageKey.commit.key.keyboardShortcut.key == .return)
         #expect(MacPageKey.commit.key.keyboardShortcut.modifiers == .command)
-        #expect(EditorShortcut.showOriginal.key.keyboardShortcut.modifiers.isEmpty)
+        #expect(ShortcutKey(input: .character("z")).keyboardShortcut.modifiers.isEmpty)
     }
 
     /// The page keys the map took over from the pages (row 24i4): ⌘↩ and ⌘S.

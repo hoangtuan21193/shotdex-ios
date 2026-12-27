@@ -678,10 +678,9 @@ struct CollageScreen: View {
                 .disabled(!model.canRedo)
             Button("Back") { close(model) }
                 .keyboardShortcut(.cancelAction)
-            // \ shows the bare photos (`EditorShortcut.showOriginal`), as in the
-            // photo editor; the frame's Before and After, from the keyboard.
-            Button(EditorShortcut.showOriginal.title) { model.isShowingOriginal.toggle() }
-                .keyboardShortcut(EditorShortcut.showOriginal.key.keyboardShortcut)
+            // \ shows the bare photos; the frame's Before and After, from the keyboard.
+            Button(String(localized: "Show Original", comment: "Collage keyboard shortcut (\\): the photos without border, spacing or text")) { model.isShowingOriginal.toggle() }
+                .keyboardShortcut(ShortcutKey(input: .character("\\")).keyboardShortcut)
                 .disabled(!usesFrame)
         }
         .opacity(0)

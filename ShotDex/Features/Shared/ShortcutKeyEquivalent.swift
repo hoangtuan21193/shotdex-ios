@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Domain's key (`ShortcutKey`, also `EditorShortcut.Key` and the
+/// The Domain's key (`ShortcutKey`, also the
 /// Mac's `MacCommand` keys) as SwiftUI's — one conversion for the iPad's and
 /// the Mac's keyboard, so a list of keys and the keys that run never differ.
 extension ShortcutKey {
