@@ -22,18 +22,16 @@ struct PhotoTileContextMenu {
     var onAddToCollection: () -> Void
     var onDuplicate: () -> Void
     var onDelete: () -> Void
-    var onEdit: (() -> Void)?
     var onShowInLibrary: (() -> Void)?
     var onRemoveFromAlbum: (() -> Void)?
     /// Right-click on a picked row of the Library list (FS-21.02 §1, row
     /// 22f4): every row acts on these photos, not the one under the pointer.
-    /// The closures above are the selection's then; Edit and Copy, which
-    /// take one photo, drop out.
+    /// The closures above are the selection's then; Copy, which
+    /// takes one photo, drops out.
     var selection: [String]? = nil
 
     /// The photos the rows act on.
     private var ids: [String] { selection ?? [assetId] }
-    private var isSingle: Bool { ids.count == 1 }
 
     /// Favorite or Unfavorite: Unfavorite only when every photo is one.
     /// A selection larger than a fetch worth doing at a right-click says
@@ -57,7 +55,7 @@ struct PhotoTileContextMenu {
     /// The catalog rows `elements(for:)` draws (held to the catalog by
     /// `CommandCatalogTests`).
     static let handledCommands: Set<AppCommand> = [
-        .favorite, .marks, .edit, .share, .copy, .addToCollection, .duplicate, .adjustDate, .adjustLocation,
+        .favorite, .marks, .share, .copy, .addToCollection, .duplicate, .adjustDate, .adjustLocation,
         .showInLibrary, .hide, .removeFromAlbum, .delete,
     ]
 
@@ -77,9 +75,6 @@ struct PhotoTileContextMenu {
             // Rating ▸ and Flag ▸ right after Favorite (FS-01.12 §6).
             guard let marks = actions.photoMarks else { return [] }
             return PhotoMarkMenus.uiMenus(ids: ids, marks: marks)
-        case .edit:
-            guard let onEdit, isSingle else { return [] }
-            return [action(.edit) { onEdit() }]
         case .share:
             return [action(.share) { onShare() }]
         case .copy:

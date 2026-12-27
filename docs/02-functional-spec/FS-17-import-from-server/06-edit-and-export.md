@@ -17,7 +17,7 @@ Photos trước, không để lại bản sao trong library, và biết chắc b
 
 ## 2. Phạm vi
 
-**Có:** Edit (một tấm và cả loạt) · Paste Edits · Share · Copy · Combine Photos · Create Collage · Create Video ·
+**Có:** Markup (một tấm) · Share · Copy · Combine Photos · Create Collage · Create Video ·
 Resize · Export EXIF (CSV) · Import to Library (đã có). Lối vào: nhấn giữ ô, chế độ chọn, màn xem một ảnh.
 
 **Hai đợt** (plan 2026-09-30): đợt 1 là mọi lệnh trừ Combine Photos, Create Collage, Create Video; đợt 2 thêm ba
@@ -32,16 +32,18 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 ba lệnh này không có trong 
 
 ## 3. Menu
 
+*2026-12-27:* Edit và Paste Edits đã bỏ khỏi mọi lối vào ảnh server ([FS-05.05 §2](../FS-05-markup/05-open-and-save.md)).
+§5 còn mô tả trình sửa ảnh vì code chưa xoá; phiên tải bản tạm và sheet xuất vẫn dùng cho Markup và các lệnh còn lại.
+
 | Lối vào | Lệnh |
 |---|---|
-| Nhấn giữ một ảnh | Edit · Markup · Share · Copy · Import to Library — rồi nhóm Files: Rename · Delete |
-| Chế độ chọn, thanh trên | nút chữ **Edit** cạnh ⋯, như chế độ chọn của album |
-| Chế độ chọn, ⋯ | Paste Edits · Combine Photos · Create Collage · Create Video · Markup (đúng một ảnh) · Resize · Export EXIF (CSV) · Import to Library |
+| Nhấn giữ một ảnh | Markup · Share · Copy · Import to Library — rồi nhóm Files: Rename · Delete |
+| Chế độ chọn, thanh trên | ⋯ · Done |
+| Chế độ chọn, ⋯ | Combine Photos · Create Collage · Create Video · Markup (đúng một ảnh) · Resize · Export EXIF (CSV) · Import to Library |
 | Chế độ chọn, thanh dưới | Share · Delete (xoá trên server, hỏi như hiện nay) |
-| Màn xem một ảnh | Edit · Share · Import to Library |
+| Màn xem một ảnh | Markup · Share · Import to Library |
 
 - Tên và glyph giống hệt menu của album (`SelectionBarViews`). Đổi tên một chỗ là đổi cả hai chỗ.
-- Paste Edits chỉ hiện khi clipboard có nội dung (FS-03.10), và dán thì đi thẳng tới sheet xuất (§6).
 - File không phải ảnh, hoặc ảnh không mở được, không nhận lệnh nào ngoài Rename và Delete.
 
 ## 4. Tải bản tạm
@@ -64,7 +66,7 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 ba lệnh này không có trong 
   Discard thì xoá bản tạm và recipe. Editor che toàn màn hình nên không vuốt đóng được.
 - Rời mà chưa sửa gì thì không hỏi, chỉ xoá bản tạm. App bị giết thì bản tạm được dọn ở lần khởi động sau.
 - Recipe chỉ sống trong phiên và không bao giờ vào kho recipe của ảnh Photos.
-- Collage, Video, Combine Photos, Resize và Paste Edits cũng dùng bản tạm. Nút lưu của các màn đó mở cùng sheet xuất.
+- Collage, Video, Combine Photos, Resize và Markup cũng dùng bản tạm. Nút lưu của các màn đó mở cùng sheet xuất.
 
 ### 5b. Collage, Combine Photos, Create Video (đợt 2)
 
@@ -79,8 +81,7 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 ba lệnh này không có trong 
 - Rời công cụ khi đã làm gì đó thì hỏi "Discard?", như công cụ đó vẫn hỏi với ảnh library: Collage và Video khi có
   bước undo nào, Combine khi đã có nét retouch. Chưa làm gì thì không hỏi. Cả hai đường đều xoá bản tạm.
 - Video Studio đọc ảnh server ở cỡ render, không giải mã full-res cho mỗi khung (NF-02).
-- Paste Edits và Resize không mở editor: tải xong là vào thẳng sheet xuất. Mọi lần xuất không gộp (Edit, Paste Edits,
-  Resize) có mục **Size**: preset của Resize **kể cả preset tự tạo**, Original đầu và mặc định, Resize mặc định
+- Resize không mở màn sửa: tải xong là vào thẳng sheet xuất. Mọi lần xuất không gộp (Markup, Resize) có mục **Size**: preset của Resize **kể cả preset tự tạo**, Original đầu và mặc định, Resize mặc định
   2048 px; preset có Format riêng thì đặt Format theo nó ([FS-03.07b](../FS-03-photo-editor/07b-export-to-files.md) §8,
   chốt 2026-10-03, làm 2026-10-04 — `ServerExportSizes`, `ServerExportSizeTests`).
 
@@ -141,10 +142,10 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 ba lệnh này không có trong 
 
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
-| AC-52 | folder NAS có `a.JPG` | nhấn giữ `a.JPG` | menu có Edit, Markup, Share, Copy, Import to Library, Rename, Delete; không có Adjust Date, Add to Collection, Duplicate, Favorite, Hide | `ServerEditMenuTests.longPressMenu` + ảnh `assets/2026-09-30-fs1706-ios26-11-long-press-menu.png` |
-| AC-53 | chọn 3 ảnh | nhìn thanh trên, mở ⋯ | nút Edit cạnh ⋯; ⋯ có các lệnh §3 của đợt này theo đúng thứ tự, tên + glyph trùng menu album | `ServerEditMenuTests.matchesAlbumMenu` + ảnh `…-ios26-20-selecting.png`, `…-ios26-21-selection-menu.png`, `…-ios18-20-selecting.png` |
-| AC-54 | `a.JPG` 12 MB, máy còn 2 GB | Edit | tải 1 file, editor mở, server không có thay đổi nào (không ghi, không đổi tên) | `ServerEditSessionTests.downloadsOriginalOnly` |
-| AC-55 | 3 RAW × 60 MB, máy còn 1.1 GB | Edit | không tải byte nào, báo "about 80 MB more needed" (cần 1.18 GB) | `ServerEditSessionTests.spaceCheckBeforeDownload` |
+| AC-52 | folder NAS có `a.JPG` | nhấn giữ `a.JPG` | menu có Markup, Share, Copy, Import to Library, Rename, Delete; không có Edit, Adjust Date, Add to Collection, Duplicate, Favorite, Hide | `ServerEditMenuTests.longPressMenu` + ảnh `assets/2026-09-30-fs1706-ios26-11-long-press-menu.png` |
+| AC-53 | chọn 3 ảnh | nhìn thanh trên, mở ⋯ | thanh trên có ⋯ và Done, không có Edit; ⋯ có các lệnh §3 của đợt này theo đúng thứ tự, tên + glyph trùng menu album | `ServerEditMenuTests.matchesAlbumMenu` + ảnh `…-ios26-20-selecting.png`, `…-ios26-21-selection-menu.png`, `…-ios18-20-selecting.png` |
+| AC-54 | `a.JPG` 12 MB, máy còn 2 GB | Markup | tải 1 file, màn Markup mở, server không có thay đổi nào (không ghi, không đổi tên) | `ServerEditSessionTests.downloadsOriginalOnly` |
+| AC-55 | 3 RAW × 60 MB, máy còn 1.1 GB | Resize | không tải byte nào, báo "about 80 MB more needed" (cần 1.18 GB) | `ServerEditSessionTests.spaceCheckBeforeDownload` |
 | AC-56 | đang tải ảnh 2/3 | Cancel | thư mục tạm bị xoá, quay lại lưới, không mở editor | `ServerEditSessionTests.cancelRemovesTemp` |
 | AC-57 | editor, Exposure +1 | Cancel → Discard | bản tạm + recipe mất; mở lại `a.JPG` thì Exposure = 0 | `ServerEditSessionTests.discardDropsDraft` + ảnh `…-ios26-30-discard.png` |
 | AC-58 | editor, chưa sửa gì | Cancel | không hỏi, bản tạm bị xoá | `ServerEditSessionTests.cleanLeaveNoPrompt` |
@@ -160,11 +161,11 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 ba lệnh này không có trong 
 | AC-68 | chọn 2 ảnh | Export EXIF (CSV) | CSV 2 dòng; mỗi file chỉ đọc phần đầu (≤ 1 MB) | `ServerEditHandoffTests.readsHeadOnly` |
 | AC-69 | server tắt giữa lúc xuất (Original Folder), Photos đã xong | Export | Photos xong; Original Folder lỗi + Retry Failed; bản tạm + recipe còn | `ServerEditExportTests.failedDestinationKeepsDraft` |
 | AC-70 | iOS 26.5, 18.6, iPad, Duo trong | menu + sheet | không bị cắt, cùng lệnh ở hai nhánh | iPhone 17 Pro 26.5 + iPhone 16 Pro 18.6: ảnh ở các AC trên; iPad Pro 13 (26.5, dọc): ảnh `…-ipad-20-selecting.png`, `…-ipad-21-selection-menu.png`, `…-ipad-63-composed-sheet.png`; iPad Pro 13 ngang (2026-10-02, `ui-drive` `server-edit-ipad-landscape.json` + `Tools/sim-shot`): ảnh `2026-10-02-fs1706-ipad-land-21-selection-menu.png`, `…-ipad-land-63-composed-sheet.png`; Duo màn ngoài 466×678 (`server-edit-duo.json`, element dump): sheet gộp nằm trong x 24…382 trước rail 84pt, Export x 301…378, Cancel x 28; Duo màn trong ⚠️ chưa có (sim gập sau khi boot lại, simctl không mở được) |
-| AC-72 | clipboard có look (Exposure +1), chọn 2 ảnh | Paste Edits | tải 2 bản tạm, sheet xuất mở với `2 photos`; không ghi gì trước khi bấm Export | `ServerEditHandoffTests.pasteEditsGoesToExportSheet` |
+| ~~AC-72~~ | *(bỏ 2026-12-27: Paste Edits không còn trên ảnh server)* | | | |
 | AC-73 | 1 ảnh 600×400 | Resize, cạnh dài 300 → Export tới Original Folder | `a_edited.jpg` 300×200; `a.JPG` giữ nguyên | `ServerEditHandoffTests.resizeExportsThroughSheet` |
 | AC-74 | `a.JPG` có GPS, Share bỏ vị trí đang bật | Share | share sheet nhận file bản gốc đã bỏ GPS; đóng share sheet thì bản tạm bị xoá | `ServerEditHandoffTests.shareHandsOriginalAndCleansUp` |
 | AC-75 | `b.CR3` 6000×4000 | Copy | pasteboard có ảnh cạnh dài ≤ 4096 px; bản tạm bị xoá | `ServerEditHandoffTests.copyBoundsAndCleansUp` |
-| AC-76 | (đợt 2) chọn 3 ảnh | mở ⋯ | Paste Edits · Combine Photos (Focus Stack, Panorama, Stack Exposures) · Create Collage · Create Video · Markup · Resize · Export EXIF (CSV) · Import to Library, tên + glyph trùng album | `ServerEditMenuTests.matchesAlbumMenu` + ảnh `…-ios26-60-selection-menu-phase2.png`, `…-ios26-68-combine-submenu.png`, `…-ios18-60-selection-menu-phase2.png`, `…-ipad-21-selection-menu.png` |
+| AC-76 | (đợt 2) chọn 3 ảnh | mở ⋯ | Combine Photos (Focus Stack, Panorama, Stack Exposures) · Create Collage · Create Video · Markup · Resize · Export EXIF (CSV) · Import to Library, tên + glyph trùng album | `ServerEditMenuTests.matchesAlbumMenu` + ảnh `…-ios26-60-selection-menu-phase2.png`, `…-ios26-68-combine-submenu.png`, `…-ios18-60-selection-menu-phase2.png`, `…-ipad-21-selection-menu.png` |
 | AC-77 | (đợt 2) collage từ `DSCF1000.JPG` + 3 ảnh | Export… | sheet có Name = `DSCF1000_collage`, không có Replace/Format/Size; Original Folder ghi `DSCF1000_collage.jpg`, lần hai `DSCF1000_collage (2).jpg`; đổi tên thành `Trip` thì ghi `Trip.jpg` | `ServerComposedExportTests.composedNamesFromFirstPhoto` + `composedWritesUnderTypedNameAndNeverReplaces` + `composedCarriesItsNameToPhotosAndShare` + ảnh `…-ios26-63-composed-sheet.png`, `…-ios18-63-composed-sheet.png` |
 | AC-78 | (đợt 2) sheet gộp | xoá hết ô Name, hoặc nhập `/` | nút Export mờ | `ServerComposedExportTests.composedNameIsCleaned` + `composedEmptyNameDisablesExport` |
 | AC-79 | (đợt 2) 3 JPEG server, ngày EXIF ngược thứ tự tên file | Combine → Focus Stack → Export… | khung xếp theo DateTimeOriginal; sheet mở với Name `…_focus-stack` | `ServerComposeToolTests.focusStackOrdersByEXIF` + `stackExposuresSavesAFileForTheSheet` + ảnh `…-ios26-69-focus-stack.png`, `…-ios26-70-focus-stack-sheet.png` |

@@ -18,7 +18,7 @@ struct ServerBrowserScreen: View {
     @State private var downloadModel: ServerDownloadModel?
     /// Save to Photos after the free week (FS-27 §3.2 download row).
     @State private var unlockRequest: UnlockRequest?
-    /// Edit, Share, Copy… on server photos (FS-17.06).
+    /// Markup, Share, Copy… on server photos (FS-17.06).
     @State private var commandRun: ServerPhotoCommandRun?
     @State private var viewing: ServerPhoto?
     /// Picked in the one-photo viewer, run once it has closed: a sheet
@@ -379,13 +379,6 @@ struct ServerBrowserScreen: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         if folder.isSelecting {
-            // Alone on the leading side, as the album's Edit is; Select All
-            // lives in ⋯ there too, and two words here squeeze the
-            // "N Selected" title to "N Selec…" on a phone.
-            ToolbarItem(placement: .topBarLeading) {
-                Button(PhotoCommand.edit.title) { perform(.edit, on: folder.selectedPhotos) }
-                    .disabled(folder.selected.isEmpty || model.isWorking)
-            }
             if actionsInToolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button {
@@ -495,7 +488,7 @@ struct ServerBrowserScreen: View {
                     } label: {
                         command.label
                     }
-                } else if command != .pasteEdits || dependencies.editClipboard.recipe != nil {
+                } else {
                     Button { perform(command, on: folder.selectedPhotos) } label: { command.label }
                         .disabled(folder.selected.isEmpty || model.isWorking
                                   || (command == .collage && !CollageTemplateCatalog.supportedCounts.contains(folder.selected.count))
@@ -681,13 +674,9 @@ struct ServerBrowserScreen: View {
     /// One of the album's commands on server photos (FS-17.06 §3).
     private func perform(_ command: PhotoCommand, on photos: [ServerPhoto]) {
         switch command {
-        case .edit: run(.edit, on: photos)
         case .share: run(.share, on: photos)
         case .copy: run(.copy, on: Array(photos.prefix(1)))
-        // FS-27 §3.2 (row 29f): pasting or resizing server photos writes
-        // copies — asked before anything is fetched.
-        case .pasteEdits: runGated(.pasteEdits) { run(.pasteEdits, on: photos) }
-        // FS-27 §3.2 (row 29f): pasting or resizing server photos writes
+        // FS-27 §3.2 (row 29f): resizing server photos writes
         // copies — asked before anything is fetched.
         case .resize: runGated(.resizeSave) { run(.resize, on: photos) }
         case .exportEXIF: exportEXIF(photos)
@@ -1035,7 +1024,7 @@ struct ServerPhotoViewer: View {
     @Environment(\.dismiss) private var dismiss
     let photo: ServerPhoto
     let model: ServerFolderModel
-    /// Edit, Share or Import to Library; run by the browser once this
+    /// Markup, Share or Save to Photos; run by the browser once this
     /// sheet has gone (FS-17.06 §3).
     let onCommand: (PhotoCommand) -> Void
     @State private var image: CGImage?
@@ -1074,15 +1063,15 @@ struct ServerPhotoViewer: View {
                     // Icons, as the library viewer draws them: with words,
                     // Import wraps to two lines on a 402pt phone.
                     Button {
-                        onCommand(.edit)
+                        onCommand(.markup)
                         dismiss()
                     } label: {
-                        Image(systemName: PhotoCommand.edit.systemImage)
+                        Image(systemName: PhotoCommand.markup.systemImage)
                             .frame(minWidth: 28)
                     }
                     .buttonStyle(.bordered)
                     .tint(.primary)
-                    .accessibilityLabel(PhotoCommand.edit.title)
+                    .accessibilityLabel(PhotoCommand.markup.title)
                     Button {
                         onCommand(.share)
                         dismiss()

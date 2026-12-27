@@ -164,6 +164,6 @@ Không còn `⚠️ CẦN QUYẾT`.
 
 ## 6. Tài liệu phải sửa khi Build
 
-- [FS-01.06](06-multi-select.md) — danh sách menu ⋯ (hiện còn thiếu cả Paste Edits lẫn Combine Photos).
+- [FS-01.06](06-multi-select.md) — danh sách menu ⋯ (Combine Photos là hàng đầu).
 - `DESIGN.md` §10.3b (Combine Photos thành ba màn; bộ chọn chỉ còn ở Stack Exposures) và §10.6 (danh sách menu ⋯).
 - [FS-14.01](../FS-14-panorama/01-screen-and-flow.md) §1 và §6 — đã trỏ về menu con này và giữ lựa chọn khi Cancel.

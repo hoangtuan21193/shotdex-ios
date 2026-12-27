@@ -27,8 +27,6 @@ private struct PhotoDetailActionTarget: Identifiable {
     let id: String
     let asset: PHAsset
     let sourceAlbum: PHAssetCollection?
-    /// For the editor: the file *Edit which version?* chose.
-    var editSource: PhotoEditSource? = nil
 }
 
 /// Fullscreen photo viewer: horizontal paging between photos, pinch/double-tap
@@ -137,18 +135,11 @@ struct PhotoDetailScreen: View {
     @State private var editsProbeTask: Task<Void, Never>?
     @State private var pendingRevert: PendingRevert?
     @State private var revertFailure: RevertFailure?
-    @State private var editorTarget: PhotoDetailActionTarget?
-    /// A file photo's copy open in the editor (FS-19.02 §3).
-    @State private var fileEditorTarget: FileCopyPhoto?
     /// A photo that goes by a folder's id is in Photos too.
     @State private var hasPhotosCopy = false
-    /// The folder or drive file Edit opens for a photo with no asset; nil
-    /// when its only copies are on a server, whose originals come down
-    /// through the server editor (FS-17.06) instead.
+    /// The folder or drive file Markup opens for a photo with no asset; nil
+    /// when its only copies are on a server.
     @State private var fileEditURL: URL?
-    /// Edit on a RAW this iOS build can't read says so instead of opening
-    /// the editor (FS-03.04b §3).
-    @State private var unsupportedRAWMessage: UnsupportedRAWMessage?
     @State private var isUnsupportedRAWCardPresented = false
     /// The offline-source glyph's note.
     @State private var isOfflineNotePresented = false
@@ -164,9 +155,8 @@ struct PhotoDetailScreen: View {
     @State private var markupRequest: MarkupRequest?
     @State private var compressionTarget: PhotoDetailActionTarget?
     @State private var videoStudioTarget: PhotoDetailActionTarget?
-    /// Asset saved by the editor, waiting for its cover to finish dismissing —
-    /// then the viewer pages to it (Save Changes: this page rebuilt with the
-    /// edit; Save Copy: the new copy, once the library change lands).
+    /// The new photo a tool saved, waiting for its cover to finish
+    /// dismissing — then the viewer pages to it, once the library change lands.
     @State private var pendingSavedAssetID: String?
     @State private var revealSavedTask: Task<Void, Never>?
     /// True while the current image is pinch/double-tap zoomed in — hides all
@@ -465,7 +455,7 @@ struct PhotoDetailScreen: View {
         .onPreferenceChange(ChromeHeightKey.self) { bottomChromeHeight = $0 }
         // Not under any cover of its own: a presented view's key commands
         // reach the presenter's too, so the slideshow's ← → B would lose to
-        // these, and the editor's B (Compare) would also blank the external
+        // these, and the Video Studio's B would also blank the external
         // screen through the Viewer's B (row 28j).
         .background { if !hasCover { arrowKeys } }
         // The inspector before the toolbar: attached after it, `.inspector`
@@ -534,9 +524,9 @@ struct PhotoDetailScreen: View {
         // pill only changes in place.
         .onChange(of: dependencies.externalDisplay.isBlank) { _, blank in
             guard showsExternalDisplayControls else { return }
-            // The editor (its ⇧B) and the Video Studio (its B) over the
-            // Viewer say it themselves; the slideshow leaves it to this line.
-            guard editorTarget == nil, fileEditorTarget == nil, videoStudioTarget == nil else { return }
+            // The Video Studio (its B) over the Viewer says it itself; the
+            // slideshow leaves it to this line.
+            guard videoStudioTarget == nil else { return }
             // Blank off with a clip held: the clip's own line below says it.
             guard blank || !currentVideoPlaysExternally else { return }
             AccessibilityNotification.Announcement(ExternalDisplayStatusPill.statusText(isBlank: blank)).post()
@@ -622,12 +612,6 @@ struct PhotoDetailScreen: View {
         }
         .onAppear {
             recordCurrentAsViewed()
-            // The share sheet's "Edit in ShotDex" lands here and means the
-            // editor, not the viewer. Consumed once, so paging to the next photo
-            // is a plain view again.
-            if navigation.consumePendingEditorRequest(), let currentAsset {
-                openEditor(for: currentAsset)
-            }
         }
         // In the frame the inspector holds Info (`frameInspector`).
         .formSheet(isPresented: isInFrame ? .constant(false) : $isMetadataPresented) {
@@ -643,27 +627,7 @@ struct PhotoDetailScreen: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
-        .unsupportedRAWAlert($unsupportedRAWMessage, shareOriginal: shareCurrentOriginal)
-        .fullScreenCover(item: $editorTarget) { target in
-            PhotoEditorScreen(
-                asset: target.asset,
-                sourceAlbum: target.sourceAlbum,
-                // Only so a text overlay can say "Shot on …" — the row is already
-                // in hand for the viewer.
-                metadata: currentMetadata,
-                editSource: target.editSource,
-                onSaved: { pendingSavedAssetID = $0 }
-            )
-        }
-        .fullScreenCover(item: $fileEditorTarget) { file in
-            PhotoEditorScreen(fileCopy: file, metadata: currentMetadata)
-        }
         .markupPresenter($markupRequest)
-        // Reveal only once the cover is gone — paging the viewer underneath a
-        // dismissing full-screen cover just flashes.
-        .onChange(of: editorTarget?.id) { _, targetID in
-            if targetID == nil { revealSavedAssetIfNeeded() }
-        }
         .fullScreenCover(item: $compressionTarget) { target in
             CompressionScreen(
                 assets: [target.asset],
@@ -677,6 +641,8 @@ struct PhotoDetailScreen: View {
                 onSaved: { pendingSavedAssetID = $0 }
             )
         }
+        // Reveal only once the cover is gone — paging the viewer underneath a
+        // dismissing full-screen cover just flashes.
         .onChange(of: videoStudioTarget?.id) { _, targetID in
             if targetID == nil { revealSavedAssetIfNeeded() }
         }
@@ -700,11 +666,9 @@ struct PhotoDetailScreen: View {
             }
         )
         .revertAlerts(pending: $pendingRevert, failure: $revertFailure, onRevert: revert)
-        // An edit made while the viewer is up: a turn, a file photo's
-        // editor, a change from Photos.
+        // An edit made while the viewer is up: a turn, a change from Photos.
         .onChange(of: photoLibrary.libraryChangeToken) { _, _ in probeEdits() }
         .onChange(of: dependencies.photoRotator.isBusy) { _, busy in if !busy { probeEdits() } }
-        .onChange(of: fileEditorTarget?.id) { _, target in if target == nil { probeEdits() } }
         // Same photo, new picture (Rotate, Revert to Original): draw its page again.
         .onReceive(NotificationCenter.default.publisher(for: .photoPictureChanged)) { note in
             guard let id = model.photoId(at: currentIndex), note.object as? String == id else { return }
@@ -752,10 +716,8 @@ struct PhotoDetailScreen: View {
         .environment(\.isDuoInner, isDuoInner)
     }
 
-    /// Pages the viewer to the asset the editor just saved. Save Changes finds
-    /// its index on the first try (same asset) — the reseat still matters, it
-    /// rebuilds the page so the edited render replaces the cached one. Save
-    /// Copy has to wait for the library change and the index's fast pass to put
+    /// Pages the viewer to the photo a tool just saved. A new photo has to
+    /// wait for the library change and the index's fast pass to put
     /// the new asset into the source, so this polls briefly instead of giving
     /// up on the first miss.
     private func revealSavedAssetIfNeeded() {
@@ -1075,7 +1037,7 @@ struct PhotoDetailScreen: View {
     /// The frame's toolbar on the pushed viewer (board `IP_Viewer`): Back
     /// (the system's), the file name and its format over the date and
     /// "12 of 112"; then Zoom · [Favorite · Rotate · Share · Delete · ⋯] ·
-    /// Info · **Edit**. It goes with the rest of the chrome on a tap.
+    /// Info. It goes with the rest of the chrome on a tap.
     @ToolbarContentBuilder
     private var frameToolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
@@ -1108,12 +1070,6 @@ struct PhotoDetailScreen: View {
                 frameInspectorButton
             }
         }
-        if #available(iOS 26.0, *) {
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            frameEditButton
-        }
     }
 
     /// The External Display button and menu (FS-26 §5), only while a
@@ -1131,10 +1087,10 @@ struct PhotoDetailScreen: View {
         }
     }
 
-    /// A full-screen cover is up over the Viewer (editor, slideshow, Video
+    /// A full-screen cover is up over the Viewer (Markup, slideshow, Video
     /// Studio, Cull…): the Viewer's hidden keys go quiet under it.
     private var hasCover: Bool {
-        slideshow != nil || editorTarget != nil || fileEditorTarget != nil || burstFrames != nil
+        slideshow != nil || burstFrames != nil
             || compressionTarget != nil || videoStudioTarget != nil || panoramaTarget != nil || trimTarget != nil
             || cullRequest != nil || markupRequest != nil
     }
@@ -1348,33 +1304,6 @@ struct PhotoDetailScreen: View {
         .accessibilityValue(Text("Fit", comment: "iPad viewer toolbar: the zoom popup's level — the whole photo"))
     }
 
-    /// The one accent button on the screen (DESIGN.md "one screen, one
-    /// accent button"), as the board draws it.
-    @ViewBuilder
-    private var frameEditButton: some View {
-        // An HStack, not a Label: the toolbar draws a Label icon-only.
-        let button = Button {
-            performMenuBar(.edit)
-        } label: {
-            HStack(spacing: AppTheme.Spacing.sm) {
-                Image(systemName: "slider.horizontal.3")
-                Text("Edit")
-            }
-            .fontWeight(.semibold)
-            .foregroundStyle(theme.onAccentFill)
-        }
-        // DESIGN.md §10: a filled control with words is `accentFill` under
-        // `onAccentFill`, readable in both modes (R1: white on the stroke
-        // accent was ~3:1).
-        .tint(theme.accentFill)
-        .disabled(!menuBarRows.contains(.edit))
-        .accessibilityLabel(Text("Edit"))
-        if #available(iOS 26.0, *) {
-            button.buttonStyle(.glassProminent)
-        } else {
-            button.buttonStyle(.borderedProminent)
-        }
-    }
 
     /// The file's name over the toolbar's second line.
     private var frameTitle: String {
@@ -1410,10 +1339,10 @@ struct PhotoDetailScreen: View {
     /// as it does for a cover, or ⌘[ and ⌘⌫ would act behind it (R1).
     private var hasOwnPresentation: Bool {
         isMetadataPresented || (inspector.isSheetOpen && frameLayout?.inspectorIsColumn == false) || slideshow != nil || burstFrames != nil || trimTarget != nil
-            || panoramaTarget != nil || editorTarget != nil || fileEditorTarget != nil
+            || panoramaTarget != nil
             || compressionTarget != nil || videoStudioTarget != nil || cullRequest != nil
             || keepRequest != nil || fileExportRequest != nil || markupRequest != nil || sourceDeletion != nil
-            || pendingHide != nil || pendingRevert != nil || revertFailure != nil || liveVideoErrorMessage != nil || unsupportedRAWMessage != nil
+            || pendingHide != nil || pendingRevert != nil || revertFailure != nil || liveVideoErrorMessage != nil
             || hasAssetActionPresentation
     }
 
@@ -1455,7 +1384,6 @@ struct PhotoDetailScreen: View {
     private var menuBarRows: Set<AppCommand> {
         guard isInFrame, currentMetadata != nil else { return [] }
         var rows: Set<AppCommand> = [.back, .toggleInspector, .getInfo, .favorite, .rating, .pick, .reject, .clearFlag]
-        if canEditCurrent { rows.insert(.edit) }
         if canMarkUpCurrent { rows.insert(.markup) }
         if !filePhotoIsOffline { rows.insert(.delete) }
         if !isCurrentVideo, !dependencies.photoRotator.isBusy, !dependencies.photoReverter.isBusy {
@@ -1494,7 +1422,6 @@ struct PhotoDetailScreen: View {
         // ⌥⌘I toggles the inspector, ⌘I opens it at Get Info (FS-21.01 §7).
         case .toggleInspector: runInspector(.toggle)
         case .getInfo: runInspector(.getInfo)
-        case .edit: editCurrent()
         case .markup: openMarkup()
         case .favorite: toggleFavorite(metadata)
         case .pick: Task { await marks.apply(.flag(.pick), to: [id]) }
@@ -1510,13 +1437,6 @@ struct PhotoDetailScreen: View {
         case .delete: deleteCurrentPhoto()
         default: break
         }
-    }
-
-    /// Edit opens what the bottom bar's Edit opens: the editor, a file
-    /// copy's editor, or Video Studio for a clip.
-    private var canEditCurrent: Bool {
-        if isCurrentVideo { return currentAsset != nil }
-        return currentAsset != nil || (isFilePhoto && fileEditURL != nil && !filePhotoIsOffline)
     }
 
     /// The photo has a picture Markup can open: in Photos, or a file.
@@ -1537,17 +1457,6 @@ struct PhotoDetailScreen: View {
                 pendingSavedAssetID = assetID
                 revealSavedAssetIfNeeded()
             }
-        }
-    }
-
-    private func editCurrent() {
-        if isCurrentVideo, let currentAsset {
-            showVideoChrome()
-            videoStudioTarget = PhotoDetailActionTarget(id: currentAsset.localIdentifier, asset: currentAsset, sourceAlbum: model.sourceAlbum)
-        } else if let currentAsset {
-            openEditor(for: currentAsset)
-        } else if isFilePhoto, fileEditURL != nil {
-            openFileEditor()
         }
     }
 
@@ -1603,22 +1512,6 @@ struct PhotoDetailScreen: View {
                         isMetadataPresented = true
                     }
                     .keyboardShortcut("i", modifiers: [])
-                    if !isCurrentVideo, let currentAsset {
-                        actionBarCenterButton(
-                            systemImage: "slider.horizontal.3",
-                            accessibilityLabel: "Edit"
-                        ) {
-                            openEditor(for: currentAsset)
-                        }
-                    } else if !isCurrentVideo, isFilePhoto, fileEditURL != nil {
-                        actionBarCenterButton(
-                            systemImage: "slider.horizontal.3",
-                            accessibilityLabel: "Edit"
-                        ) {
-                            openFileEditor()
-                        }
-                        .disabled(filePhotoIsOffline)
-                    }
                     if offersMarkup {
                         actionBarCenterButton(
                             systemImage: PhotoCommand.markup.systemImage,
@@ -1700,6 +1593,8 @@ struct PhotoDetailScreen: View {
                     .contentShape(Rectangle())
             }
         }
+        // White like Favorite, Info and Markup beside it, not the accent.
+        .tint(.primary)
         .accessibilityLabel("More actions")
     }
 
@@ -2257,49 +2152,6 @@ struct PhotoDetailScreen: View {
     private var currentMarkState: MarkState? {
         guard let metadata = currentMetadata, let marks = currentMarks(metadata) else { return nil }
         return MarkState(id: metadata.assetId, marks: marks)
-    }
-    /// Edit: the editor, unless the photo is a RAW the index already knows
-    /// this iOS build can't read — then the message, at once, with nothing
-    /// loaded or downloaded (FS-03.04b AC-3, AC-4).
-    private func openEditor(for asset: PHAsset) {
-        if let message = unsupportedRAWIndex?.message(for: asset.localIdentifier) {
-            unsupportedRAWMessage = message
-            return
-        }
-        let album = model.sourceAlbum
-        let choice = EditSourceChoice(
-            resources: EditSourcePrompt.resources(of: asset),
-            rawIsReadable: !(unsupportedRAWIndex?.isCameraUnreadable(assetId: asset.localIdentifier) ?? false)
-        )
-        guard choice.isPair else {
-            editorTarget = PhotoDetailActionTarget(id: asset.localIdentifier, asset: asset, sourceAlbum: album)
-            return
-        }
-        // Every pair asks, every time (AC-5, AC-16).
-        Task { @MainActor in
-            guard let source = await EditSourcePrompt.ask(choice) else { return }
-            editorTarget = PhotoDetailActionTarget(
-                id: asset.localIdentifier, asset: asset, sourceAlbum: album, editSource: source
-            )
-        }
-    }
-
-    /// Edit on a photo with no asset: its first reachable file copy, by the
-    /// copy order of FS-19.02 §3. The recipe saves as it changes (D16).
-    private func openFileEditor() {
-        guard let id = currentMetadata?.assetId, let url = fileEditURL else { return }
-        fileEditorTarget = FileCopyPhoto(photoId: id, url: url)
-    }
-
-    /// Share Original from the unreadable-DNG alert (FS-03.04b AC-7): the
-    /// viewer's own share, which hands an untouched RAW over byte for byte
-    /// and asks the RAW question below All Metadata (AC-8).
-    private func shareCurrentOriginal() {
-        guard let asset = currentAsset else { return }
-        let downloads = dependencies.originalDownloads
-        // The alert is the decoder's word for this file, index or not.
-        let unreadable: Set<String> = [asset.localIdentifier]
-        Task { await PhotoShareSheet.share(assets: [asset], downloads: downloads, unreadableRAW: unreadable) }
     }
 
     // MARK: Dismiss gesture
@@ -3443,9 +3295,8 @@ struct PhotoDetailPage: View {
                         .allowsHitTesting(false)
                     }
                 }
-                // Press and hold to see the photo as it was shot — the
-                // comparison the editor has, in the place people actually
-                // notice an edit. Offered only on an edited photo; the
+                // Press and hold to see the photo as it was shot, in the
+                // place people notice an edit. Offered only on an edited photo; the
                 // recognizer itself lives in `ZoomableImageView`.
                 // Bottom-centre, not the top: the viewer's own close button
                 // and title capsule own the top of the page, and this page

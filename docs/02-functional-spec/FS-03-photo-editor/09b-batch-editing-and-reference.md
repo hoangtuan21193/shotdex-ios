@@ -81,7 +81,7 @@ Bản đầu bê nguyên recipe, tức dán crop 4:5 và mask khuôn mặt của
   **toggle sáng trong menu ⋯, không phải chế độ ẩn** — Lightroom giấu nó sau ⌥-click và người dùng bỏng
   tay suốt mười lăm năm; iPad thì không có ⌥-click để lộ ra.
 - **Apply Previous**: nhớ ảnh vừa rời, áp recipe của nó lên ảnh hiện tại theo mức đang dùng.
-- **Paste Edits thẳng từ lưới**: chọn ảnh → ⋯ → Paste Edits, dán look đang có trong clipboard lên cả loạt
+- *(bỏ trên iPhone, iPad, Duo 2026-12-27)* **Paste Edits thẳng từ lưới**: chọn ảnh → ⋯ → Paste Edits, dán look đang có trong clipboard lên cả loạt
   bằng cùng vòng lặp không giao diện, **không mở editor**. Chỉ hiện khi clipboard có nội dung.
 
 ## 4. Lưu

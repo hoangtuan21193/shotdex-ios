@@ -35,7 +35,6 @@ struct OnThisDayScreen: View {
     @State private var videoCompressionRequest: VideoCompressionRequest?
     @State private var stackPresentation: PhotoStackPresentation?
     @State private var panoramaPresentation: PanoramaMergePresentation?
-    @State private var multiEditPresentation: MultiEditPresentation?
     @State private var selectedIds: [String] = []
     @State private var swipeBaseline: [String] = []
     @State private var isDeleting = false
@@ -106,7 +105,6 @@ struct OnThisDayScreen: View {
             }
         }
         .selectionCompare($compareRequest, onDismiss: stopSelecting)
-        .multiEditCover($multiEditPresentation, sourceAlbum: nil, onDismiss: stopSelecting)
         .panoramaMergeCover($panoramaPresentation, onSaved: { assetID in
             stopSelecting()
             navigation.openPhoto(assetId: assetID)
@@ -256,17 +254,6 @@ struct OnThisDayScreen: View {
         }
     }
 
-    /// Opens the editor on the whole selection.
-    private func presentMultiEdit() {
-        guard let model else { return }
-        let assets: [PHAsset] = selectedIds.compactMap { id -> PHAsset? in
-            guard let asset = model.assetsById[id], asset.mediaType == .image else { return nil }
-            return asset
-        }
-        guard let first = assets.first else { return }
-        multiEditPresentation = MultiEditPresentation(assets: assets, first: first)
-    }
-
     private func presentCompression() {
         guard let model else { return }
         let assets: [PHAsset] = selectedIds.compactMap { id -> PHAsset? in
@@ -344,7 +331,6 @@ struct OnThisDayScreen: View {
             onCompressVideos: {
                 videoCompressionRequest = VideoCompressionRequest(selection: selectedIds, imageIDs: selectedIds.filter { model?.assetsById[$0]?.mediaType == .image })
             },
-            onEdit: presentMultiEdit,
             onCombine: presentCombine,
             onDelete: deleteSelected,
             offersFileExport: true,

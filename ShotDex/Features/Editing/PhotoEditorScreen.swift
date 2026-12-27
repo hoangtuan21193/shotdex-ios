@@ -251,9 +251,6 @@ struct PhotoEditorScreen: View {
     @State private var isFramePresetsShown = false
     /// The file name the frame's toolbar shows, read once per photo.
     @State private var frameFileName: String?
-    /// The menu bar's way in (iPad): one per editor, its closure refreshed
-    /// on every render.
-    @State private var commandTarget = EditorCommandTarget()
     /// The indexed row of the photo on the frame's canvas, for its EXIF
     /// strip and the toolbar's camera; read once per photo.
     @State private var frameMetadata: PhotoMetadata?
@@ -301,8 +298,6 @@ struct PhotoEditorScreen: View {
         // The iPad frame's menu bar steps aside while the editor is up: its
         // ⌃⌘S and ⌘E would act on the window behind (FS-21.01 §7).
         .focusedSceneValue(\.shellIsCovered, true)
-        // …and its own rows answer for this photo (row 23b).
-        .focusedSceneValue(\.editorCommands, editorCommandState)
         .toolsColorScheme()
         .statusBarHidden()
         .task {
@@ -575,16 +570,12 @@ struct PhotoEditorScreen: View {
             }
             .keyboardShortcut(EditorShortcut.done.key)
             .disabled(controller.isLoading || controller.isSaving)
-            // On an iPad the menu bar's Edit rows bind ⇧⌘C / ⇧⌘V
-            // (`editorCommandState`); a second binding here would race them.
-            if !Self.hasMenuBar {
-                Button(EditorShortcut.copyEdits.title) { dependencies.editClipboard.copy(from: controller.recipe) }
-                    .keyboardShortcut(EditorShortcut.copyEdits.key)
-                    .disabled(controller.recipe.isIdentity)
-                Button(EditorShortcut.pasteEdits.title) { controller.pasteEdits(from: dependencies.editClipboard) }
-                    .keyboardShortcut(EditorShortcut.pasteEdits.key)
-                    .disabled(!dependencies.editClipboard.hasContent)
-            }
+            Button(EditorShortcut.copyEdits.title) { dependencies.editClipboard.copy(from: controller.recipe) }
+                .keyboardShortcut(EditorShortcut.copyEdits.key)
+                .disabled(controller.recipe.isIdentity)
+            Button(EditorShortcut.pasteEdits.title) { controller.pasteEdits(from: dependencies.editClipboard) }
+                .keyboardShortcut(EditorShortcut.pasteEdits.key)
+                .disabled(!dependencies.editClipboard.hasContent)
             Button(EditorShortcut.zoomFitActual.title) { chrome.requestFillZoomToggle() }
                 .keyboardShortcut(EditorShortcut.zoomFitActual.key)
                 .disabled(isTyping(controller))
@@ -632,51 +623,9 @@ struct PhotoEditorScreen: View {
         .accessibilityHidden(true)
     }
 
-    // MARK: Menu bar (iPad)
-
-    /// An iPad draws the menu bar (FS-21.01 §7); the phone and the Duo do not.
-    private static var hasMenuBar: Bool { UIDevice.current.userInterfaceIdiom == .pad }
-
-    /// Edit › Copy Edits · Paste Edits · Sync Edits · Revert to Original…
-    /// and View › Show Original, answered for the photo on the canvas while
-    /// the editor is up (row 23b). Off while a sheet or alert of its own is
-    /// up, the photo is opening or saving, or a text layer is being typed.
-    private var editorCommandState: EditorCommandState? {
-        guard Self.hasMenuBar, let controller else { return nil }
-        commandTarget.perform = { command in performMenuCommand(command, controller: controller) }
-        // Every sheet and alert of the editor's own: the old hidden key
-        // buttons went quiet behind them, menu-bar rows do not.
-        let isCovered = isSaveSheetPresented || syncSheet != nil || isRevertConfirmationPresented
-            || isDiscardConfirmationPresented || pendingToolCancel != nil || isFallbackNoticePresented
-            || isRenamePresented || isLayerRenamePresented || isFontPickerPresented || isImagePickerPresented
-            || isSignatureLibraryPresented || isSignatureNamePresented || isSaveLookPresented || showsBatchFailures
-            || chrome.isNewMaskSheetPresented || chrome.isMaskPickerPresented || chrome.isHistorySheetPresented
-        let facts = CommandCatalog.EditorFacts(
-            hasEdit: !controller.recipe.isIdentity,
-            hasCopiedEdit: dependencies.editClipboard.hasContent,
-            isMultiPhoto: session?.isMultiPhoto == true,
-            canRevertToOriginal: controller.canRevertToOriginal,
-            isTyping: isTyping(controller),
-            isBusy: controller.isLoading || controller.isSaving || isCovered
-        )
-        return EditorCommandState(target: commandTarget, enabled: CommandCatalog.editorEnabled(facts))
-    }
-
     /// A text layer or the Look Amount field has the keys.
     private func isTyping(_ controller: PhotoEditorController) -> Bool {
         controller.isEditingText || isLookAmountFocused
-    }
-
-    private func performMenuCommand(_ command: AppCommand, controller: PhotoEditorController) {
-        switch command {
-        case .copyEdits: dependencies.editClipboard.copy(from: controller.recipe)
-        case .pasteEdits: controller.pasteEdits(from: dependencies.editClipboard)
-        case .syncEdits: syncEditsToAll(.look)
-        case .revertToOriginal: if controller.canRevertToOriginal { isRevertConfirmationPresented = true }
-        // The same toggle as its `\` key and B.
-        case .showOriginal: toggleSplitCompare()
-        default: break
-        }
     }
 
     // MARK: Multi-photo session

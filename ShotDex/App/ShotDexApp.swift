@@ -199,10 +199,8 @@ struct ShotDexApp: App {
                     case .onThisDay(let dayKey):
                         guard let date = WidgetSharedContainer.date(fromDayKey: dayKey) else { return }
                         IntentRouter.shared.request(.onThisDay(date: date))
-                    case .photo(let assetId, let opensEditor):
-                        IntentRouter.shared.request(
-                            .photo(assetId: assetId, opensEditor: opensEditor)
-                        )
+                    case .photo(let assetId, _):
+                        IntentRouter.shared.request(.photo(assetId: assetId))
                     case .widgetSettings:
                         IntentRouter.shared.request(.widgetSettings)
                     }

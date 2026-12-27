@@ -55,12 +55,6 @@ struct SelectionBarModel {
     /// Middle cluster — compress the picked videos to HEVC (FS-24). Enabled
     /// when the selection holds at least one video.
     var onCompressVideos: (() -> Void)? = nil
-    /// Opens the editor on the whole selection — one photo on the canvas, the
-    /// rest in a filmstrip under it.
-    var onEdit: (() -> Void)? = nil
-    /// Writes the copied look onto every selected photo without opening the
-    /// editor. Nil where there is nothing on the clipboard to paste.
-    var onPasteEdits: (() -> Void)? = nil
     /// Combines the selection into one photo — one row of the Combine Photos
     /// submenu (`CombinePurpose`): focus stack, panorama, stacked exposures.
     var onCombine: ((CombinePurpose) -> Void)? = nil

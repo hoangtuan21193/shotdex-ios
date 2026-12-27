@@ -4,10 +4,8 @@ import SwiftUI
 /// one place — the album menu and the server menu read the same rows, so a
 /// rename in one is a rename in both (FS-17.06 §3, D9).
 enum PhotoCommand: String, CaseIterable, Identifiable {
-    case edit
     case share
     case copy
-    case pasteEdits
     case combine
     case cull
     case collage
@@ -30,10 +28,8 @@ enum PhotoCommand: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .edit: String(localized: "Edit", comment: "Photo command")
         case .share: String(localized: "Share", comment: "Photo command")
         case .copy: String(localized: "Copy", comment: "Photo command")
-        case .pasteEdits: String(localized: "Paste Edits", comment: "Photo command")
         case .combine: String(localized: "Combine Photos", comment: "Photo command")
         case .cull: MarkCopy.cull
         case .collage: String(localized: "Create Collage", comment: "Photo command")
@@ -55,10 +51,8 @@ enum PhotoCommand: String, CaseIterable, Identifiable {
 
     var systemImage: String {
         switch self {
-        case .edit: "slider.horizontal.3"
         case .share: "square.and.arrow.up"
         case .copy: "doc.on.doc"
-        case .pasteEdits: "doc.on.clipboard"
         case .combine: "square.3.layers.3d"
         case .cull: "flag.2.crossed"
         case .collage: "rectangle.split.2x2"
@@ -82,10 +76,8 @@ enum PhotoCommand: String, CaseIterable, Identifiable {
     /// in `CommandCatalog`, the touch lists' words and glyphs here.
     var command: AppCommand {
         switch self {
-        case .edit: .edit
         case .share: .share
         case .copy: .copy
-        case .pasteEdits: .pasteEdits
         case .combine: .combine
         case .cull: .startCullingPass
         case .collage: .createCollage
@@ -124,9 +116,9 @@ enum PhotoCommand: String, CaseIterable, Identifiable {
     /// What works on a file: the album's rows minus the Photos-only ones,
     /// in the album's order, then the server's own Import (FS-17.06 §3).
     static let serverSelectionMenu: [PhotoCommand] = [
-        .pasteEdits, .combine, .collage, .video, .markup, .resize, .exportEXIF, .saveToPhotos,
+        .combine, .collage, .video, .markup, .resize, .exportEXIF, .saveToPhotos,
     ]
 
     /// The long-press menu of a server photo, before the Files group.
-    static let serverPhotoMenu: [PhotoCommand] = [.edit, .markup, .share, .copy, .saveToPhotos]
+    static let serverPhotoMenu: [PhotoCommand] = [.markup, .share, .copy, .saveToPhotos]
 }

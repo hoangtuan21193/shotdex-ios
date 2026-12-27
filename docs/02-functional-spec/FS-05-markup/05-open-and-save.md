@@ -20,7 +20,9 @@
 | Menu bar iPad và Mac: **Image › Create › Markup** | như menu của lựa chọn |
 | Ảnh server: menu của ảnh, menu của lựa chọn | tải bản gốc về rồi mở |
 
-- Nút Markup ở trình xem đứng cạnh Edit trên iPhone và Duo (Favorite · Info · Edit · Markup · ⋯), cạnh Rotate trên
+- Trên iPhone, iPad và Duo không còn lối nào vào trình sửa ảnh (2026-12-27, [intent](../../_intents/2026-12-26-library-focus.md)):
+  Edit, Copy/Paste/Sync Edits đã bỏ khỏi trình xem, lựa chọn, menu ảnh server và menu bar. Revert to Original ở lại.
+- Nút Markup ở trình xem đứng sau Info trên iPhone và Duo (Favorite · Info · Markup · ⋯), cạnh Rotate trên
   thanh công cụ iPad, giữa Favorite và Share trên thanh công cụ Mac (video thì mờ). Nó mờ khi ảnh chưa sửa được hoặc đang có lượt Rotate/Revert ghi dở.
 - Ảnh trong thư mục hay ổ đang không nối thì báo *Markup opens photos in Photos and in folders you can reach now.
   Connect the drive or folder and try again.* và ở nguyên chỗ cũ.
@@ -141,6 +143,7 @@ album thì nó vào cả album đó.
 | AC-96 | Markup đang mở, ảnh bị sửa ở nơi khác | Save Changes | không ghi đè bản sửa kia, báo lý do, lớp còn nguyên; Save as Copy vẫn được | `MarkupSaveTests.anEditMadeMeanwhileIsNotWrittenOver` |
 | AC-97 | Mac, 1 lớp chưa lưu | Go › Albums, ⌘W, ⌘Q | hỏi Discard changes?; Keep Editing giữ lớp và ở lại; ⌘W không đóng; Discard Changes tới Albums | `mac-markup-leave.json` (thư viện demo) + ảnh, 2026-12-27; lúc đang lưu dở: chưa |
 | AC-98 | ảnh vào Library từ thư mục trước, sau đó khớp với bản trong Photos | Markup, Save Changes, rồi Revert | mở bản Photos và có Save Changes; bản Photos đổi, file y nguyên; trình xem vẽ lại; Revert trả bản Photos về gốc | `MarkupSaveTests.aFolderPhotoAlsoInPhotosSavesToItsPhotosCopy` |
+| AC-99 | iPhone, iPad, Duo | mở trình xem một ảnh, lựa chọn và ⋯, menu nhấn giữ, ảnh server, menu bar iPad | không có Edit, Copy/Paste/Sync Edits hay Show Original, không phím ⌘E, ⇧⌘C, ⇧⌘V; Markup và Revert to Original còn đó | `CommandCatalogTests.noListOffersAnEditor`, `ServerEditMenuTests` + ảnh iPhone 17, iPad 13 ngang và dọc, Duo ngoài, 2026-12-27; Duo trong: chưa |
 
 **Chưa chứng minh được:** trên Mac: lưu thật vào Photos (Save as Copy, Save Changes) và ảnh vừa ở Photos vừa ở
 thư mục — bản demo thay Photos bằng file tạm, app Mac không chạy trên thư viện thật; bộ nhớ AC-95 trên máy thật. Trình xem

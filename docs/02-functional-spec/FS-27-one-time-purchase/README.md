@@ -99,7 +99,7 @@ New Backup, Common Photos: `Nothing was copied.`
 màn biến mất trong lúc đọc quyền mua → không bắt đầu gì; export đã chạy thì chạy hết). Editor giữ một `GateSession`
 (Domain): mở trong tuần/đã mua — hoặc thấy được phép lúc nào đó trong phiên — thì phiên đó lưu không hỏi
 (`runPaid(_:session:)`); chỉ Editor có phiên, công cụ khác chặn lúc bấm. iOS: Save/⌘↩ → `.editorSave` (server: `.serverEditSave`),
-mua xong tự mở bảng Save; Save as Copy của ảnh file → `.editorSaveAsCopy`; Paste Edits nhiều ảnh (nút `Paste onto N Photos`,
+mua xong tự mở bảng Save; Save as Copy của ảnh file → `.editorSaveAsCopy`; (iOS bỏ Paste Edits 2026-12-27) Paste Edits nhiều ảnh (nút `Paste onto N Photos`,
 đọc lại ảnh sau màn mua); xoay (Viewer, thanh menu iPad); cắt video (`Save` của Trim, đọc lại video); Video Studio
 `Export`; Collage Save/Share/Retry; Combine (Panorama, HDR, Focus Stack); Resize; Compress Videos. Mac: Done (`.editorSave`,
 chỉ chạy lại cho đúng ảnh đã bấm), sheet Save and Export, mở từ File, viewer hay Editor (`.photoExport`; bản gốc, ảnh chưa sửa

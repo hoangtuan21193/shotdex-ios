@@ -51,7 +51,7 @@ import Testing
         }
         // The album's rows and the Photos block keep their order (FS-01.09 §2, AC-11).
         #expect(PhotoCommand.albumSelectionMenu == [
-            .pasteEdits, .combine, .cull, .collage, .video, .markup, .resize, .export, .addToCollection, .captionKeywords, .exportEXIF, .duplicate,
+            .combine, .cull, .collage, .video, .markup, .resize, .export, .addToCollection, .captionKeywords, .exportEXIF, .duplicate,
         ])
         #expect(PhotoCommand.selectionLibraryMenu == [.adjustDate, .adjustLocation, .copy])
     }
@@ -115,8 +115,8 @@ import Testing
                 inspectorShown: nil, canGoBack: false, canSearch: true, viewerCommands: viewer
             )
         }
-        #expect(enabled([.edit, .markup]).contains(.markup))
-        #expect(!enabled([.edit]).contains(.markup), "a video on screen")
+        #expect(enabled([.favorite, .markup]).contains(.markup))
+        #expect(!enabled([.favorite]).contains(.markup), "a video on screen")
     }
 
     /// FS-05.05 AC-72: Markup takes exactly one photo. Image › Create opens
@@ -160,19 +160,18 @@ import Testing
             .edit: [
                 ["Undo", "Redo"],
                 ["Cut", "Copy", "Paste", "Select All", "Deselect All"],
-                ["Copy Edits", "Paste Edits", "Sync Edits", "Revert to Original…"],
+                ["Revert to Original…"],
                 ["Search", "Advanced Search…"],
             ],
             .view: [
                 ["as Grid", "as List"],
                 ["Sort By", "Filter", "Filter and Sort…", "Show Filter Bar"],
                 ["Zoom In", "Zoom Out", "Show Info on Thumbnails", "Show File Type Badges", "Group by Day"],
-                ["Show Original"],
                 ["Show Sidebar", "Show Inspector"],
                 ["Play Slideshow"],
             ],
             .image: [
-                ["Edit", "Compare", "Quick Look", "Get Info"],
+                ["Compare", "Quick Look", "Get Info"],
                 ["Rotate Counterclockwise", "Rotate Clockwise"],
                 ["Favorite", "Rating", "Pick", "Reject", "Clear Flag", "Start Culling Pass", "Caption & Keywords…"],
                 ["Adjust Date & Time…", "Adjust Location…"],
@@ -203,7 +202,7 @@ import Testing
     }
 
     /// The board's keys (IP_MenuBar, MAC_STYLE §Shortcuts), one command per
-    /// key, and the editor's from `EditorShortcut` (shared with the Mac).
+    /// key; undo, redo and the sidebar from `EditorShortcut` (shared with the Mac).
     @Test func keysAreTheBoardsAndUnique() {
         typealias Key = VideoShortcut.Key
         let commandKeys = AppCommand.allCases.compactMap { command in command.key.map { (command, $0) } }
@@ -215,7 +214,6 @@ import Testing
         #expect(AppCommand.search.key.map(VideoShortcut.label) == "⌘F")
         #expect(AppCommand.toggleSidebar.key == EditorShortcut.toggleSidebar.key)
         #expect(AppCommand.toggleInspector.key.map(VideoShortcut.label) == "⌥⌘I")
-        #expect(AppCommand.edit.key.map(VideoShortcut.label) == "⌘E")
         #expect(AppCommand.compare.key.map(VideoShortcut.label) == "⌥⌘C")
         #expect(AppCommand.getInfo.key.map(VideoShortcut.label) == "⌘I")
         #expect(AppCommand.delete.key.map(VideoShortcut.label) == "⌘⌫")
@@ -238,7 +236,7 @@ import Testing
         }
         #expect(CommandCatalog.builtMenuBar(.window).isEmpty)
         #expect(CommandCatalog.builtMenuBar(.go).flatMap { $0 }.map(\.command).first == .back)
-        #expect(CommandCatalog.builtMenuBar(.image).flatMap { $0 }.map(\.command).contains(.edit))
+        #expect(CommandCatalog.builtMenuBar(.image).flatMap { $0 }.map(\.command).first == .compare)
     }
 
     /// FS-21.02 §3 (row 22f1): the viewer pushed in the frame draws the
@@ -253,7 +251,7 @@ import Testing
             #expect(menuBar.contains(command), "\(command) is not a menu-bar row")
         }
         #expect(CommandCatalog.viewerMenuBar.contains(.back))
-        let selection = ShellCommandPublisher.SelectionFacts(count: 3, imageCount: 3, offered: [.edit, .compare, .delete, .createCollage, .favorite])
+        let selection = ShellCommandPublisher.SelectionFacts(count: 3, imageCount: 3, offered: [.resize, .compare, .delete, .createCollage, .favorite])
         let open = ShellCommandPublisher.enabled(
             selection: selection, inspectorShown: nil, canGoBack: false, canSearch: true,
             viewerCommands: [.favorite, .delete, .rotateClockwise, .createCollage]
@@ -261,7 +259,6 @@ import Testing
         #expect(open.isSuperset(of: [.back, .favorite, .delete, .rotateClockwise, .goStatistics, .toggleSidebar]))
         #expect(!open.contains(.compare), "the grid's selection behind the viewer answers nothing")
         #expect(!open.contains(.createCollage), "only the viewer's own rows")
-        #expect(!open.contains(.edit), "Edit only when the viewer offers it")
         let closed = ShellCommandPublisher.enabled(selection: selection, inspectorShown: nil, canGoBack: false, canSearch: true)
         #expect(closed.contains(.compare))
         #expect(!closed.contains(.back))
@@ -315,17 +312,17 @@ import Testing
     /// Image's rows answer only while photos are chosen; Compare from two.
     @Test func selectionRowsFollowTheSelection() {
         let none = ShellCommandPublisher.enabled(selection: nil, inspectorShown: nil, canGoBack: false, canSearch: true)
-        #expect(!none.contains(.edit))
+        #expect(!none.contains(.resize))
         #expect(!none.contains(.toggleInspector))
         #expect(!none.contains(.back))
         #expect(none.contains(.goStatistics))
         #expect(none.contains(.search))
-        let offered: Set<AppCommand> = [.edit, .compare, .favorite, .hide, .delete, .resize]
+        let offered: Set<AppCommand> = [.compare, .favorite, .hide, .delete, .resize]
         let one = ShellCommandPublisher.enabled(
             selection: .init(count: 1, imageCount: 1, offered: offered),
             inspectorShown: false, canGoBack: true, canSearch: true
         )
-        #expect(one.isSuperset(of: [.edit, .favorite, .delete, .resize, .toggleInspector, .back]))
+        #expect(one.isSuperset(of: [.favorite, .delete, .resize, .toggleInspector, .back]))
         #expect(!one.contains(.compare))
         #expect(one.contains(.hide))
         let two = ShellCommandPublisher.enabled(
@@ -334,37 +331,20 @@ import Testing
         )
         #expect(two.contains(.compare))
         #expect(two.contains(.hide))
-        #expect(!two.contains(.edit), "videos only: nothing to edit")
+        #expect(!two.contains(.resize), "videos only: nothing to resize")
     }
 
-    /// Row 23b (task 48): the editor's Edit and View rows are built and
-    /// drawn, keyed by `EditorShortcut`, and act only on what the photo on the
-    /// canvas can do — nothing while it opens, saves or a text layer is typed.
-    @Test func editorRowsAnswerForThePhotoOnTheCanvas() {
-        let menuBar = Set(AppCommand.Menu.allCases.flatMap { CommandCatalog.builtMenuBar($0).flatMap { $0 }.map(\.command) })
-        for command in CommandCatalog.editorMenuBar {
-            #expect(command.isBuilt)
-            #expect(menuBar.contains(command), "\(command) is not drawn")
-        }
-        #expect(AppCommand.copyEdits.menuKey.map(VideoShortcut.label) == "⇧⌘C")
-        #expect(AppCommand.pasteEdits.menuKey.map(VideoShortcut.label) == "⇧⌘V")
-        // A bare key never binds in the menu bar (it would eat typed letters).
-        #expect(AppCommand.showOriginal.menuKey == nil)
-        let idle = CommandCatalog.EditorFacts(
-            hasEdit: false, hasCopiedEdit: false, isMultiPhoto: false, canRevertToOriginal: false, isTyping: false, isBusy: false
-        )
-        #expect(CommandCatalog.editorEnabled(idle) == [.showOriginal])
-        var full = idle
-        full.hasEdit = true
-        full.hasCopiedEdit = true
-        full.isMultiPhoto = true
-        full.canRevertToOriginal = true
-        #expect(CommandCatalog.editorEnabled(full) == Set(CommandCatalog.editorMenuBar))
-        var typing = full
-        typing.isTyping = true
-        #expect(CommandCatalog.editorEnabled(typing).isEmpty)
-        var busy = full
-        busy.isBusy = true
-        #expect(CommandCatalog.editorEnabled(busy).isEmpty)
+    /// ShotDex has no photo editor (library focus, 2026-12-26): no list and no
+    /// menu offers Edit or passing an edit between photos, and ⌘E, ⇧⌘C and
+    /// ⇧⌘V are free. Revert to Original… stays, answered by the viewer.
+    @Test func noListOffersAnEditor() {
+        let menuBar = AppCommand.Menu.allCases.flatMap { CommandCatalog.menuBar($0).flatMap { $0 }.flatMap { [$0.command] + $0.children } }
+        let lists = CommandCatalog.Surface.allCases.flatMap { CommandCatalog.commands(on: $0) }
+        let titles = Set((menuBar + lists + CommandCatalog.viewerToolbar).map(\.title))
+            .union((PhotoCommand.serverPhotoMenu + PhotoCommand.serverSelectionMenu).map(\.title))
+        #expect(titles.isDisjoint(with: ["Edit", "Copy Edits", "Paste Edits", "Sync Edits", "Show Original"]))
+        let keys = Set(AppCommand.allCases.compactMap { $0.key.map(VideoShortcut.label) })
+        #expect(keys.isDisjoint(with: ["⌘E", "⇧⌘C", "⇧⌘V"]))
+        #expect(menuBar.contains(.revertToOriginal))
     }
 }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The originals coming down before Edit, Share, Copy, Paste Edits or Resize
+/// The originals coming down before Markup, Share, Copy or Resize
 /// can run (FS-17.06 §4). Tier A — the same progress block as Import.
 struct ServerEditFetchSheet: View {
     @Environment(\.dismiss) private var dismiss

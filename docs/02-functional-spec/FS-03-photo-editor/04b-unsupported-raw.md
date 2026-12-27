@@ -57,6 +57,8 @@ RAW; chọn RAW trong menu Source thì lỗi bị nuốt. Mục này thay cả b
 - **Viewer** có cùng glyph trong cụm trạng thái góc trên-phải (hình tròn kính 28pt), vùng chạm ≥ 44pt. Chạm glyph mở một thẻ:
   *"Nikon Z5II — iOS 27.0 can't read RAW files from this camera yet. You can still view the preview, but you
   can't edit the RAW."*
+- *2026-12-27:* nút Edit ở Photo Detail và ở lựa chọn đã bỏ trên iPhone, iPad, Duo, nên thông báo khi bấm Edit (AC-3, AC-4, AC-7)
+  không còn mở được từ đó; Markup nói câu của nó ([FS-05.05 §2](../FS-05-markup/05-open-and-save.md)).
 - Glyph phải vào từ điển icon của `DESIGN.md` §8 — người dùng tự sửa file đó.
 - **Mục lọc "Unsupported RAW"** nằm trong menu con kiểu chụp ([FS-01.05 §3](../FS-01-library/05-filtering-and-sorting.md)),
   gom mọi ảnh RAW-only của máy "chưa đọc được" để chuyển DNG một lượt. Máy "chưa biết" không vào mục này.

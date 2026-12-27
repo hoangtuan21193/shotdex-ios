@@ -35,7 +35,6 @@ struct AlbumDetailScreen: View {
     @State private var compareRequest: CompareRequest?
     @State private var compressionPresentation: CompressionPresentation?
     @State private var videoCompressionRequest: VideoCompressionRequest?
-    @State private var multiEditPresentation: MultiEditPresentation?
     @State private var collagePresentation: CollagePresentation?
     @State private var stackPresentation: PhotoStackPresentation?
     @State private var panoramaPresentation: PanoramaMergePresentation?
@@ -59,7 +58,6 @@ struct AlbumDetailScreen: View {
             }
         }
         .selectionCompare($compareRequest, onDismiss: stopSelecting)
-        .multiEditCover($multiEditPresentation, sourceAlbum: model?.sourceAlbum, onDismiss: stopSelecting)
         .fullScreenCover(item: $videoCompressionRequest, onDismiss: stopSelecting) { request in
             VideoCompressionScreen(request: request)
         }
@@ -362,17 +360,6 @@ struct AlbumDetailScreen: View {
         }
     }
 
-    /// Opens the editor on the whole selection. Same run a shoot lives in: an
-    /// album is where a day's frames land, so batch editing has to reach here.
-    private func presentMultiEdit(_ model: AlbumDetailModel) {
-        let assets: [PHAsset] = selectedIds.compactMap { id -> PHAsset? in
-            guard let asset = model.assetsById[id], asset.mediaType == .image else { return nil }
-            return asset
-        }
-        guard let first = assets.first else { return }
-        multiEditPresentation = MultiEditPresentation(assets: assets, first: first)
-    }
-
     private func presentCompression(_ model: AlbumDetailModel) {
         let assets: [PHAsset] = selectedIds.compactMap { id -> PHAsset? in
             guard let asset = model.assetsById[id], asset.mediaType == .image else { return nil }
@@ -568,7 +555,6 @@ struct AlbumDetailScreen: View {
             onCompressVideos: {
                 videoCompressionRequest = VideoCompressionRequest(selection: selectedIds, imageIDs: selectedImageIDs(model))
             },
-            onEdit: { presentMultiEdit(model) },
             onCombine: { presentCombine($0, model) },
             onDelete: { deleteSelected(model) },
             onAddToCollection: { addToCollection(model) },

@@ -13483,7 +13483,7 @@
     "What differs · %lld" : {
       "comment" : "Compare: opens the list of fields that differ between A and B, with how many"
     },
-    "What goes with a photo when it leaves ShotDex: Share, Save Copy, Paste Edits, Resize and dragging it into another app. Each of them can choose differently for one time. No Location removes where it was taken; camera, lens, exposure and date still go with it. No Metadata keeps only what the picture needs to look right, and the Artist and Copyright.\n\nVideos always keep their metadata: removing it would mean copying the whole clip." : {
+    "What goes with a photo when it leaves ShotDex: Share, Save as Copy, Resize and dragging it into another app. Each of them can choose differently for one time. No Location removes where it was taken; camera, lens, exposure and date still go with it. No Metadata keeps only what the picture needs to look right, and the Artist and Copyright.\n\nVideos always keep their metadata: removing it would mean copying the whole clip." : {
 
     },
     "What happened" : {

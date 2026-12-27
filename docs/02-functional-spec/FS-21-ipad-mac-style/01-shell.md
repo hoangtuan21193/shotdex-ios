@@ -86,7 +86,7 @@ dựng từ sidebar và toolbar của hệ thống.
 
 - **Select** (nút chữ) vào chế độ chọn; nút thành **Done**. Chạm ô = chọn/bỏ; kéo hai ngón hoặc kéo con trỏ = chọn
   cả dải. Nhấn giữ một ô vẫn mở menu ngữ cảnh, không vào chế độ chọn ([FS-01.06](../FS-01-library/06-multi-select.md) §1).
-- Toolbar khi chọn: `[Grid · List · Filter]` **Compare** · **Edit** `[Share · ⋯ · Delete]` Hide Inspector · Done.
+- Toolbar khi chọn: `[Grid · List · Filter]` **Compare** `[Share · ⋯ · Delete]` Hide Inspector · Done.
   **Compare** (2–6 ảnh) mở màn A/B dùng chung `PhotoCompareScreen` với nguồn `SelectionCompareModel` — Keep | Delete từng
   ảnh, **Delete N** trên thanh trên ([FS-01.08](../FS-01-library/08-compare.md), board `IP_Compare`); không có chế độ so
   sánh nào trong Viewer.
@@ -97,7 +97,7 @@ dựng từ sidebar và toolbar của hệ thống.
   ⌘-chạm bật/tắt một ô, ⇧-chạm chọn cả dải từ ô chọn cuối. Chạm thường bằng con trỏ vẫn mở ảnh như ngón tay.
 - *Code 2026-11-24 (row 22d):* lựa chọn nằm trên `LibraryModel` (không phải `@State` của màn) nên xoay qua 1100 và qua
   mốc 700 giữ nguyên; đổi hàng sidebar thì kết thúc lựa chọn (lưới mới không nhận lựa chọn của lưới cũ). Trong khung,
-  lưới Library không có thanh chọn nổi: Compare · Edit · `[Share · ⋯ · Delete]` · inspector · Done nằm bên phải toolbar
+  lưới Library không có thanh chọn nổi: Compare · `[Share · ⋯ · Delete]` · inspector · Done nằm bên phải toolbar
   (tiêu đề trái không bị chen), dòng phụ "5 selected · 68.4 MB". Inspector tự mở thành cột ở ô chọn đầu tiên (ghim),
   không tự mở sheet ở 700–1099; Done trả về như trước Select (`ShellInspectorState`, Domain). Inspector: tiêu đề +
   ngày · dung lượng, Selection (Taken, Formats, nguồn), Gear, Keywords (chip chung / "n of m"; *row 22d2:* ô "Add keyword
@@ -118,7 +118,7 @@ dựng từ sidebar và toolbar của hệ thống.
 - Có bàn phím: thanh menu iPadOS 26 (vuốt xuống từ đỉnh, hoặc giữ ⌘ để xem bảng phím tắt) có các menu **ShotDex ·
   File · Edit · View · Image · Go · Window · Help**, nội dung đúng board `IP_MenuBar`.
 - Phím tắt lấy bảng chuẩn của MAC_STYLE v2 §Shortcuts: ⌘F Search · ⌘1/⌘2 Grid/List · ⇧⌘L Filter and Sort… ·
-  ⌃⌘S sidebar · ⌥⌘I inspector · ⌘E Edit · ⌥⌘C Compare (mở màn A/B) · ⌘I Get Info · ⌘R/⌥⌘R xoay · ⌘⌫ Delete.
+  ⌃⌘S sidebar · ⌥⌘I inspector · ⌥⌘C Compare (mở màn A/B) · ⌘I Get Info · ⌘R/⌥⌘R xoay · ⌘⌫ Delete.
   Trong Editor: `B` bật/tắt so sánh chia đôi (FS-03.18 §6).
 - Phím trần giữ như hôm nay: 0–5 sao, P/X/U cờ, "." Favorite, Esc đóng, ←/→ lật ảnh, Z phóng (Cull). Mới: Space =
   Quick Look ảnh đang chọn trong lưới — đường tắt của chạm mở Viewer, không phải chức năng mới.

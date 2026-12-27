@@ -587,7 +587,6 @@ struct ShellSplitView: View {
         let ids = bar.selectedIds
         let marks = dependencies.photoMarks
         switch command {
-        case .edit: bar.onEdit?()
         case .compare: bar.onCompare?()
         case .createCollage: bar.onCollage?()
         case .createVideo, .newVideoProject: bar.onVideo?()

@@ -154,7 +154,7 @@ final class DirectRemoteAccess: RemoteFileAccess, @unchecked Sendable {
         await waitUntilSettled(model)
         #expect(model.stage == .fetched)
         let server = FileServer(name: "NAS", transferProtocol: .smb, host: "nas.local", username: "u", share: "photos")
-        return (ServerPhotoCommandRun(command: .edit, server: server, access: DirectRemoteAccess(client), fetch: model), client)
+        return (ServerPhotoCommandRun(command: .markup, server: server, access: DirectRemoteAccess(client), fetch: model), client)
     }
 
     /// AC-57: Exposure +1 on a server photo, then Discard — the editor asks

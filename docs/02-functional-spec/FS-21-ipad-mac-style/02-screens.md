@@ -67,7 +67,7 @@
   đang ẩn thì hiện chrome cùng inspector. Vòng tải iCloud 22pt vẫn hiện khi ẩn (`IP_ViewerCloudDownload`).
 - Sao/cờ đổi bằng phím hay menu báo bằng **toast** (FS-01.12 §7); không có bảng tóm tắt cạnh nút.
 - Toolbar: Back · tên file + nhãn định dạng, dòng phụ ngày · "12 of 112"
-  · `[Zoom · Favorite · Rotate Counterclockwise · Markup · Share · Delete · ⋯]` · Hide Inspector · **Edit**. **Không** có Show
+  · `[Zoom · Favorite · Rotate Counterclockwise · Markup · Share · Delete · ⋯]` · Hide Inspector. **Không** có Show
   Sidebar cạnh Back (row 22f1): Viewer có cả cửa sổ, Back là đường ra; ⌃⌘S vẫn mở sidebar nếu muốn. Capsule giữa lấy
   từ `CommandCatalog.viewerToolbar`; Zoom là popup `Fit ⌃⌄` (đang phóng thì chrome đã ẩn nên luôn đọc Fit; Zoom In =
   chạm đúp). Toolbar thay thanh kính dưới đáy của cover — trong khung không còn thanh đó, không còn nút ✕.
@@ -78,7 +78,7 @@
 - **Sidebar do khung giữ** (`ShellViewerPresence`): ẩn khi Viewer mở, trả về như cũ khi đóng — kể cả khi màn bên dưới
   mất đi (đổi hàng, ⌘F, Go to Date…, chọn lại hàng đang đứng) hay xoay qua mốc 1100 (khi đó trả về theo bề rộng mới).
 - **Thanh menu sống trong Viewer** (không còn `shellIsCovered`): Go › Back ⌘[ đóng Viewer; các hàng Image
-  (`CommandCatalog.viewerMenuBar`: Edit, Create › Markup, Rotate ×2, Favorite, Rating, Pick/Reject/Clear, Adjust Date/Location,
+  (`CommandCatalog.viewerMenuBar`: Create › Markup, Rotate ×2, Favorite, Rating, Pick/Reject/Clear, Adjust Date/Location,
   Duplicate, Print…, Delete) và View › Show Inspector tác động lên **ảnh đang xem**, không lên lựa chọn của lưới phía
   sau; hàng Image khác tắt. Go tới hàng khác đóng Viewer.
 - Single · 2-Up · Survey đã bỏ 2026-10-24; Compare từ chế độ chọn là màn A/B của Duplicates ([FS-01.08](../FS-01-library/08-compare.md)).
@@ -97,7 +97,7 @@
   Chạm ẩn chrome thì inspector ẩn theo và về đúng trạng thái; **phóng to không ẩn inspector** (trang đổi bề rộng dưới
   ngón đang phóng). Mở/đóng cột nhớ theo cửa sổ (`viewer.isInspectorPresented`, mặc định mở như board). Nền inspector Viewer **đặc** (không kính iOS 26 — nằm cạnh ảnh, màu ảnh từng loang qua); ảnh và filmstrip dừng ở mép cột. Xoay/kéo cửa sổ hẹp lại qua 1100: đợi 300 ms cửa sổ đứng yên rồi mới đổi cột → sheet; rộng ra thì đổi ngay.
 - Share: popover từ nút Share — Copy · Save to Files · Share With Location · Share Without Location (FS-08.06).
-- Dọc: toolbar Back · Favorite · Info · Markup · Share · ⋯ · Delete · Edit; Info (hay I, ⌘I) là sheet dưới cao 576 tiêu đề "Info" có
+- Dọc: toolbar Back · Favorite · Info · Markup · Share · ⋯ · Delete; Info (hay I, ⌘I) là sheet dưới cao 576 tiêu đề "Info" có
   Done, cùng nội dung inspector (board `IPP_Viewer` + `IPP16_InfoKeywords`). Sheet là modal: khi nó mở, thanh menu nhường (⌘[ / ⌘⌫ không tác động phía sau) nên I và ⌘I không đóng được — Done hoặc vuốt xuống đóng. Trên iPadOS 26 sheet nổi giữa màn. Xoay qua mốc 1100 khi đang mở: cột ↔ sheet,
   cùng ảnh (AC-26). Mọi nút toolbar dọc chạm ≥ 44×44 (AC-59).
 
@@ -106,6 +106,8 @@
   (chrome hiện → `systemBackground`, chrome ẩn → đen; AC-7 iPad sáng + tối ✅).
 
 ## 4. Editor ngang — `IP1_Edit` … `IP24_FileName`
+
+*2026-12-27:* không còn lối vào Editor trên iPad ([FS-05.05 §2](../FS-05-markup/05-open-and-save.md)); §4–§5b còn đây tới khi code bị xoá.
 
 - Tầng D. Toolbar: `[Show Sidebar | Back]` · tên file (▾ Edit Version khi ảnh là cặp RAW + JPEG) + dòng phụ
   "Photos Library · Fujifilm X-T5 · 3 of 48" · segmented **Adjust · Crop · Mask · Heal · Markup** · một capsule
@@ -132,7 +134,7 @@
   ra ngoài (lên ảnh) hoặc Esc thì sidebar đóng. Esc đóng sidebar trước. Nhiều ảnh: filmstrip 100 dưới ảnh, ô 88×60.
 - **Lưu giữ kiểu iOS**: Save mở sheet Save Edit 600 (Save Changes · Save Copy, JPEG | HEIC, Metadata — FS-03.17 D6);
   dòng phụ "DSCF4127.RAF · Photos Library · 9 adjustments" (đếm slider đã đổi, look, khung, từng mask, từng lớp markup…).
-- Thanh menu khi Editor mở: Edit › Copy Edits ⇧⌘C · Paste Edits ⇧⌘V · Sync Edits (nhiều ảnh) · Revert to Original…,
+- *(bỏ 2026-12-27 cùng `editorMenuBar`)* Thanh menu khi Editor mở: Edit › Copy Edits ⇧⌘C · Paste Edits ⇧⌘V · Sync Edits (nhiều ảnh) · Revert to Original…,
   View › Show Original (`\`, cùng việc với B) — trả lời cho ảnh trên khung; mờ khi đang mở/lưu, đang gõ chữ, hay sheet/alert
   của Editor đang mở (`CommandCatalog.editorMenuBar`, row 23b).
   Không tự lưu như Mac; lưu ảnh nguồn thư mục/server theo FS-19.

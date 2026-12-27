@@ -33,21 +33,21 @@ hai nhánh iOS, mờ dần theo việc có đang chọn hay không.
 
 | Vùng | Nội dung |
 |---|---|
-| Nav bar | **Compare** và **Edit** là hai nút chữ bên trái (Compare mờ khi chưa đủ số ảnh, Edit mờ khi không có ảnh nào) · **⋯** · rồi **×** đứng riêng một viên kính |
+| Nav bar | **Compare** là nút chữ bên trái (mờ khi chưa đủ số ảnh) · **⋯** · rồi **×** đứng riêng một viên kính |
 | Thanh đáy | `[ Share tròn 48 · pill đếm · Delete tròn 48 ]` |
 
 - Nav bar này **giống nhau ở Library, album thường và smart album**. Khi đang chọn, tiêu đề (tên album,
   ngày) **tạm ẩn** như Photos, và ở album **nút Back cũng ẩn** — thoát bằng ×. Nếu không ẩn, trên nhánh
-  trước iOS 26 tên album bị kẹp sát Edit, và với nút Filter thêm vào thì × bị đẩy ra khỏi thanh 402pt.
+  trước iOS 26 tên album bị kẹp sát Compare, và với nút Filter thêm vào thì × bị đẩy ra khỏi thanh 402pt.
 
-- **Menu ⋯**: Paste Edits (chỉ khi có bản sửa đã copy) · **Combine Photos ▸** (menu con Focus Stack ·
+- **Menu ⋯**: **Combine Photos ▸** (menu con Focus Stack ·
   Panorama · Stack Exposures, [FS-01.09](09-photo-stacking.md)) · Create Collage (bật khi số ảnh nằm trong tập
   template hỗ trợ) · Create Video · **Markup** (bật khi chọn đúng một ảnh, không phải video,
   [FS-05.05](../FS-05-markup/05-open-and-save.md)) · Resize · Add to Collection · Export EXIF (CSV) · **Upload to Server**
   ([FS-15](../FS-15-server-upload/README.md)) · Duplicate · rồi nhóm riêng cuối cùng: **Hide** (album thêm
   Remove from Album). Màn không cấp hành động nào thì dòng đó **không hiện**; ngoài khoảng hợp lệ thì **mờ** —
   ở Combine Photos là từng dòng con mờ, dòng cha vẫn mở được.
-- Compare và Edit **không** nằm trong menu — hai thứ người ta chọn ảnh *để làm*, còn menu là chỗ tìm những
+- Compare **không** nằm trong menu — thứ người ta chọn ảnh *để làm*, còn menu là chỗ tìm những
   thứ còn lại.
 - Share đổi thành vòng quay khi đang gom ảnh. Delete **không tô đỏ** (hệ thống đã hỏi xác nhận). Không dùng
   được thì **mờ, không ẩn**.

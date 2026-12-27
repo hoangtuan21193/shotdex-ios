@@ -18,7 +18,7 @@ và cần chắc chắn file đã rời máy không mang toạ độ khi họ ch
 ## 2. Phạm vi
 
 **Có:** Share (ô lưới, chế độ chọn, Photo Detail, album, smart album, On This Day) · Share ảnh từ file server
-(FS-17.06) · đích Share của sheet xuất server · Save Copy, Paste Edits và Resize vào Photos · kéo ảnh sang app
+(FS-17.06) · đích Share của sheet xuất server · Save as Copy và Resize vào Photos · kéo ảnh sang app
 khác (iPad, Split View).
 
 **Cố ý không có:**
@@ -66,7 +66,7 @@ khác (iPad, Split View).
 |---|---|---|
 | Share (mọi lối ở §2) | Settings → Sharing → **Metadata When Sharing** | hai dòng hành động trong share sheet (dưới bảng) |
 | Save Copy của editor | Settings | picker 3 mức **trong section Save Copy** của sheet Save, thay công tắc Include Metadata; footer nói Save Changes giữ mọi thứ |
-| Paste Edits | Settings | picker 3 mức, thay công tắc Include Metadata |
+| Paste Edits *(chỉ còn trên Mac)* | Settings | picker 3 mức, thay công tắc Include Metadata |
 | Resize | Settings | segmented 3 mức, cùng kiểu với segmented Format đang có trên màn này |
 | Kéo sang app khác | Settings | không có — kéo thả không có chỗ để hỏi |
 | Save Changes | — | bỏ qua picker của sheet Save: ảnh không rời máy, ngày và vị trí asset giữ nguyên |

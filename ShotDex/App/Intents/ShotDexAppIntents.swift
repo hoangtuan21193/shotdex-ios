@@ -20,7 +20,7 @@ final class IntentRouter {
         case statistics
         /// A photo handed over from another device, already translated into
         /// this device's own identifier.
-        case photo(assetId: String, opensEditor: Bool = false)
+        case photo(assetId: String)
         /// The On This Day screen for one day, from a tapped widget.
         case onThisDay(date: Date)
         /// Utilities › Widgets, from a widget line that needs an access

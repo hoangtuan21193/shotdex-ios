@@ -269,14 +269,13 @@ class Component extends DCLogic {
     // Servers are indexed sources (FS-19): no Import from Server; a copy in Photos is an export, Save to Photos.
     const sExport=M([['Export 3 Photos…','⇧⌘E'],['Export Unmodified Originals…','⌥⇧⌘E'],['Export EXIF (CSV)'],'-',['Save to Photos']]);
     const mEdit=M([['Undo Rotate','⌘Z'],['Redo','⇧⌘Z'],'-',['Cut','⌘X'],['Copy','⌘C'],['Paste','⌘V'],['Select All','⌘A'],['Deselect All','⇧⌘A'],'-',
-      ['Copy Edits','⇧⌘C'],['Paste Edits','⇧⌘V'],['Sync Edits','','s'],['Revert to Original…'],'-',['Search','⌘F'],['Advanced Search…']]);
-    const sSync=M([['Sync Look…'],['Sync Everything…'],['Apply Previous'],'-',['Auto Sync','','c']]);
+      ['Revert to Original…'],'-',['Search','⌘F'],['Advanced Search…']]);
     const mView=M([['as Grid','⌘1','c'],['as List','⌘2'],'-',['Sort By','','s'],['Filter','','s'],['Filter and Sort…','⇧⌘L'],['Show Filter Bar','','c'],'-',
       ['Zoom In','⌘+'],['Zoom Out','⌘−'],['Show Info on Thumbnails','⇧⌘M','c'],['Show File Type Badges','','c'],['Group by Day','','c'],'-',
-      ['Show Original','\\'],'-',['Hide Sidebar','⌃⌘S'],['Show Inspector','⌥⌘I'],'-',['Play Slideshow','⌥⌘S']]);
+      ['Hide Sidebar','⌃⌘S'],['Show Inspector','⌥⌘I'],'-',['Play Slideshow','⌥⌘S']]);
     // Sort By (FS-01.05 §5.1): with File Size checked the two direction rows read Largest First / Smallest First.
     const sSort=M([['Date Taken','','c'],['Date Modified'],['File Size'],'-',['Newest First','','c'],['Oldest First']]);
-    const mImage=M([['Edit','⌘E'],['Compare','⌥⌘C'],['Quick Look','Space'],['Get Info','⌘I'],'-',
+    const mImage=M([['Compare','⌥⌘C'],['Quick Look','Space'],['Get Info','⌘I'],'-',
       ['Rotate Counterclockwise','⌘R'],['Rotate Clockwise','⌥⌘R'],'-',
       ['Favorite','.'],['Rating','','s'],['Pick','P'],['Reject','X'],['Clear Flag','U'],['Start Culling Pass','⌥⌘P'],['Caption & Keywords…','⇧⌘K'],'-',
       ['Adjust Date & Time…'],['Adjust Location…'],'-',['Create','','s'],['Combine Photos','','s'],['Resize…'],'-',
@@ -291,7 +290,7 @@ class Component extends DCLogic {
     const W=264, X=[16,286,556,826,1096], Y=54;
     const c1=column(X[0],Y,W,[{title:'File',rows:mFile},{title:'Image ▸ Rating',rows:sRating}]);
     const c6=column(X[3],834,W,[{title:'File ▸ Export',rows:sExport,w:330}]);
-    const c2=column(X[1],Y,W,[{title:'ShotDex',rows:mApp},{title:'Edit',rows:mEdit},{title:'Edit ▸ Sync Edits',rows:sSync},{title:'Help',rows:mHelp}]);
+    const c2=column(X[1],Y,W,[{title:'ShotDex',rows:mApp},{title:'Edit',rows:mEdit},{title:'Help',rows:mHelp}]);
     const c3=column(X[2],Y,W,[{title:'View (open)',rows:mView},{title:'View ▸ Sort By',rows:sSort}]);
     const c4=column(X[3],Y,W,[{title:'Image',rows:mImage}]);
     const c5=column(X[4],Y,W,[{title:'Go',rows:mGo},{title:'Window',rows:mWindow},{title:'Image ▸ Create',rows:sCreate}]);

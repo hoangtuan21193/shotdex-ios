@@ -62,7 +62,7 @@ Bảng AC không có dòng nào cho chúng, nên đợt này không làm.
 | Editor nhiều ảnh | preload tải bản gốc nhưng không báo gì | ô filmstrip có glyph iCloud khi bản gốc chưa về, có vòng tiến độ (không số) khi vòng preload đang tải ảnh đó. Save All: đợt sau (§2) |
 | Share | chọn nhiều: spinner trên nút, ảnh hỏng bị bỏ im lặng · viewer: *"Unable to Share"* chỉ có OK | **như Photos**, cùng một luật cho viewer, lưới, chế độ chọn, menu ô và album (§9): share sheet mở ngay, chưa tải gì cho tới khi người dùng chọn đích; chọn đích xong mới chạy §5 trong modal nhỏ giữa màn. Bỏ hẳn alert *Unable to Share* ([04](04-actions-and-extras.md) §3) |
 | Resize | *"Preparing original…"* không có %; tải trong vòng *Processing N of M* | §5 trước vòng xử lý, tiến độ tải hiện **trong modal xử lý của Resize** (§9); ảnh tải hỏng thì không nén và **không bị xoá** |
-| Paste Edits (lưới) | tải im lặng trong vòng lặp | đợt sau (§2) |
+| ~~Paste Edits (lưới)~~ | tải im lặng trong vòng lặp | bỏ 2026-12-27 cùng lối vào trình sửa ảnh |
 | Collage | ô tải hỏng ra ô trống, chỉ báo lỗi khi **mọi** ô hỏng | Export chạy §5 ở cỡ ô, tiến độ tải hiện **trong modal export của Collage** (§9); có ô hỏng thì không lưu, báo + Retry |
 
 ## 5. Pha chuẩn bị bản gốc

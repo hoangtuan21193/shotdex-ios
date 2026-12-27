@@ -5,11 +5,8 @@ import SwiftUI
 /// What a server photo command does once its originals are on this device
 /// (FS-17.06 §3).
 enum ServerPhotoCommand: Equatable {
-    case edit
     case share
     case copy
-    /// The clipboard's look onto every photo, then straight to the export.
-    case pasteEdits
     case resize
     /// One file made from all the photos, through the export sheet
     /// (FS-17.06 §5b).
@@ -38,13 +35,6 @@ enum ServerPhotoHandoff {
             )
         }
         return (sources, LocalFileShareReader(files: files))
-    }
-
-    /// Paste Edits: the clipboard's look on each photo, starting from
-    /// nothing — a server photo carries no recipe of its own.
-    @MainActor
-    static func pastedRecipes(for photos: [FetchedServerPhoto], clipboard: EditClipboard) -> [String: PhotoEditRecipe] {
-        Dictionary(photos.map { ($0.id, clipboard.paste(onto: .identity)) }, uniquingKeysWith: { first, _ in first })
     }
 
     /// Longest side a copy puts on the pasteboard: a 60 MP frame as a
@@ -78,7 +68,7 @@ final class ServerPhotoCommandRun: Identifiable {
         self.fetch = fetch
     }
 
-    /// What an editor on these photos needs to export them.
+    /// What a tool on these photos needs to export them.
     var exportContext: ServerExportContext? {
         fetch.workDirectory.map { directory in
             ServerExportContext(server: server, access: access, workDirectory: directory) { [weak self] in
@@ -110,10 +100,9 @@ struct ServerPhotoCommandHost: ViewModifier {
     @State private var fetching: ServerPhotoCommandRun?
     /// The same run, kept for `onDismiss`, which runs after the item is nil.
     @State private var pending: ServerPhotoCommandRun?
-    @State private var editing: ServerPhotoCommandRun?
     /// The run whose tool is on screen, cleaned up when it closes.
     @State private var open: ServerPhotoCommandRun?
-    /// Paste Edits and Resize go straight to the export sheet.
+    /// Resize goes straight to the export sheet.
     @State private var exporting: ExportPresentation?
     /// The tools that make one file from all the photos (FS-17.06 §5b).
     @State private var collaging: ServerPhotoCommandRun?
@@ -132,9 +121,6 @@ struct ServerPhotoCommandHost: ViewModifier {
             }
             .sheet(item: $fetching, onDismiss: afterFetch) { run in
                 ServerEditFetchSheet(model: run.fetch)
-            }
-            .fullScreenCover(item: $editing, onDismiss: closeTool) { run in
-                PhotoEditorScreen(serverPhotos: run.photos, export: run.exportContext)
             }
             .fullScreenCover(item: $collaging, onDismiss: closeTool) { run in
                 CollageScreen(serverPhotos: run.photos, export: run.exportContext)
@@ -171,8 +157,6 @@ struct ServerPhotoCommandHost: ViewModifier {
         }
         open = finished
         switch finished.command {
-        case .edit:
-            editing = finished
         case .share:
             let (sources, reader) = ServerPhotoHandoff.shareSources(for: finished.photos)
             Task { @MainActor in
@@ -198,12 +182,6 @@ struct ServerPhotoCommandHost: ViewModifier {
                 UIPasteboard.general.image = UIImage(cgImage: image)
             }
             closeTool()
-        case .pasteEdits:
-            guard let context = finished.exportContext else { return closeTool() }
-            let recipes = ServerPhotoHandoff.pastedRecipes(for: finished.photos, clipboard: dependencies.editClipboard)
-            exporting = ExportPresentation(model: .make(
-                photos: finished.photos, recipes: recipes, context: context, dependencies: dependencies
-            ))
         case .collage:
             guard CollageTemplateCatalog.supportedCounts.contains(finished.photos.count) else { return closeTool() }
             collaging = finished
@@ -247,7 +225,7 @@ extension View {
 }
 
 /// The connection a server run came from and where its copies live — what
-/// the editor's Export… needs (FS-17.06 §6).
+/// a tool's Export… needs (FS-17.06 §6).
 struct ServerExportContext {
     let server: FileServer
     let access: any RemoteFileAccess

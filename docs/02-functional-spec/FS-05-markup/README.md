@@ -74,7 +74,7 @@ Markup luôn tối (tier D), không có bản sáng.
 | Chữ và token | AC-50–AC-56 | [02 §7](02-text-tokens-and-styling.md#7-tiêu-chí-nghiệm-thu) |
 | Cử chỉ và preset | AC-60–AC-68 | [03 §8](03-canvas-gestures-and-render.md#8-tiêu-chí-nghiệm-thu) |
 | Watermark lúc xuất | AC-1–AC-21 | [04](04-watermark-on-export.md) |
-| Mở và lưu | AC-70–AC-97 | [05 §9](05-open-and-save.md#9-tiêu-chí-nghiệm-thu) |
+| Mở và lưu | AC-70–AC-99 | [05 §9](05-open-and-save.md#9-tiêu-chí-nghiệm-thu) |
 
 ## Rủi ro
 

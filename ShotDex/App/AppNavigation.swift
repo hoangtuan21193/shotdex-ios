@@ -162,11 +162,6 @@ final class AppNavigation {
     /// Bumped with it, so handing over the same photo twice still opens it.
     private(set) var pendingPhotoToken = 0
 
-    /// True when the handover asked for the editor rather than the viewer — the
-    /// share sheet's **Edit in ShotDex**. Read once by the detail screen as it
-    /// appears, then cleared, so a later visit to the same photo is a plain view.
-    private(set) var pendingPhotoOpensEditor = false
-
     /// The token last opened by a Library screen, so a screen built after the
     /// request (the iPad frame builds it per row) opens it once and only once.
     @ObservationIgnored private var takenPhotoToken = 0
@@ -187,21 +182,13 @@ final class AppNavigation {
     }
 
     /// Switch to Library and open this photo's viewer.
-    func openPhoto(assetId: String, opensEditor: Bool = false) {
+    func openPhoto(assetId: String) {
         pendingPhotoAssetId = assetId
-        pendingPhotoOpensEditor = opensEditor
         pendingPhotoToken &+= 1
         selectedTab = .library
         // In the iPad frame a Favorites or source row may not hold the
         // photo, and the grid could never scroll to it: open it on All Photos.
         if sidebarItem != .allPhotos { sidebarItem = .allPhotos }
-    }
-
-    /// The detail screen taking the request: it opens the editor once and the
-    /// flag does not survive to the next photo.
-    func consumePendingEditorRequest() -> Bool {
-        defer { pendingPhotoOpensEditor = false }
-        return pendingPhotoOpensEditor
     }
 
     /// Bumped when the user taps the Library tab while it's already selected;
@@ -319,8 +306,8 @@ final class AppNavigation {
             selectedTab = .utilities
             // The iPad frame has no Utilities stack to push onto: its row.
             sidebarItem = .statistics
-        case .photo(let assetId, let opensEditor):
-            openPhoto(assetId: assetId, opensEditor: opensEditor)
+        case .photo(let assetId):
+            openPhoto(assetId: assetId)
         case .onThisDay(let date):
             openOnThisDay(date: date)
         case .widgetSettings:

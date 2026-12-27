@@ -25,13 +25,13 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
     case exportPhotos, exportUnmodifiedOriginals, exportEXIF, saveToPhotos
     // Edit
     case undo, redo, cut, copy, paste, selectAll, deselectAll
-    case copyEdits, pasteEdits, syncEdits, revertToOriginal, search, advancedSearch
+    case revertToOriginal, search, advancedSearch
     // View
     case asGrid, asList, sortBy, filter, filterAndSort, showFilterBar
     case zoomIn, zoomOut, showInfoOnThumbnails, showFileTypeBadges, groupByDay
-    case showOriginal, toggleSidebar, toggleInspector, playSlideshow
+    case toggleSidebar, toggleInspector, playSlideshow
     // Image
-    case edit, compare, quickLook, getInfo, rotateCounterclockwise, rotateClockwise
+    case compare, quickLook, getInfo, rotateCounterclockwise, rotateClockwise
     case favorite, rating, pick, reject, clearFlag, startCullingPass, captionKeywords
     case adjustDate, adjustLocation, create, combine, resize
     case deleteRejected, duplicate, hide, delete
@@ -91,7 +91,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .about, .undo, .redo, .cut, .copy, .paste, .closeWindow: .system
         case .settings, .newSmartAlbum, .newVideoProject, .connectToServer, .exportMenu, .exportPhotos, .exportEXIF,
              .search, .advancedSearch, .toggleSidebar, .toggleInspector, .getInfo,
-             .edit, .compare, .favorite, .rating, .pick, .reject, .clearFlag, .startCullingPass, .captionKeywords,
+             .compare, .favorite, .rating, .pick, .reject, .clearFlag, .startCullingPass, .captionKeywords,
              .adjustDate, .adjustLocation, .create, .createCollage, .createVideo, .markup, .combine, .resize,
              .duplicate, .hide, .delete,
              // The phone's ⋯ rows (FS-21.01b §5, row 22e, tasks 40–41).
@@ -100,9 +100,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
              .asGrid, .asList,
              .back, .goAllPhotos, .goFavorites, .goVideos, .goRAW, .goRecentlyAdded,
              .goOnThisDay, .goAlbums, .goStatistics, .goDuplicates, .goCollages, .goVideoProjects, .goOnServer,
-             // The editor's rows, answered by the editor while it is up
-             // (`CommandCatalog.editorMenuBar`, row 23b, task 48).
-             .copyEdits, .pasteEdits, .syncEdits, .revertToOriginal, .showOriginal:
+             .revertToOriginal:
             .app
         // The touch lists' own rows are all built.
         case .marks, .share, .compressVideos, .addToCollection, .lightroomEdits, .keepOnDevice,
@@ -136,14 +134,14 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
              .exportMenu, .uploadToServer, .shareMenu, .closeWindow, .print,
              .exportPhotos, .exportUnmodifiedOriginals, .exportEXIF, .saveToPhotos:
             .file
-        case .undo, .redo, .cut, .copy, .paste, .selectAll, .deselectAll, .copyEdits, .pasteEdits, .syncEdits,
+        case .undo, .redo, .cut, .copy, .paste, .selectAll, .deselectAll,
              .revertToOriginal, .search, .advancedSearch:
             .edit
         case .asGrid, .asList, .sortBy, .filter, .filterAndSort, .showFilterBar, .zoomIn, .zoomOut,
-             .showInfoOnThumbnails, .showFileTypeBadges, .groupByDay, .showOriginal, .toggleSidebar,
+             .showInfoOnThumbnails, .showFileTypeBadges, .groupByDay, .toggleSidebar,
              .toggleInspector, .playSlideshow:
             .view
-        case .edit, .compare, .quickLook, .getInfo, .rotateCounterclockwise, .rotateClockwise, .favorite, .rating,
+        case .compare, .quickLook, .getInfo, .rotateCounterclockwise, .rotateClockwise, .favorite, .rating,
              .pick, .reject, .clearFlag, .startCullingPass, .captionKeywords, .adjustDate, .adjustLocation,
              .create, .createCollage, .createVideo, .markup, .combine, .resize, .deleteRejected, .duplicate, .hide, .delete:
             .image
@@ -181,8 +179,6 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .paste: Key(input: .character("v"), modifiers: [.command])
         case .selectAll: Key(input: .character("a"), modifiers: [.command])
         case .deselectAll: Key(input: .character("a"), modifiers: [.shift, .command])
-        case .copyEdits: EditorShortcut.copyEdits.key
-        case .pasteEdits: EditorShortcut.pasteEdits.key
         case .search: Key(input: .character("f"), modifiers: [.command])
         case .asGrid: Key(input: .character("1"), modifiers: [.command])
         case .asList: Key(input: .character("2"), modifiers: [.command])
@@ -190,11 +186,9 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .zoomIn: Key(input: .character("="), modifiers: [.command])
         case .zoomOut: Key(input: .character("-"), modifiers: [.command])
         case .showInfoOnThumbnails: Key(input: .character("m"), modifiers: [.shift, .command])
-        case .showOriginal: EditorShortcut.showOriginal.key
         case .toggleSidebar: EditorShortcut.toggleSidebar.key
         case .toggleInspector: Key(input: .character("i"), modifiers: [.option, .command])
         case .playSlideshow: Key(input: .character("s"), modifiers: [.option, .command])
-        case .edit: Key(input: .character("e"), modifiers: [.command])
         case .compare: Key(input: .character("c"), modifiers: [.option, .command])
         case .quickLook: Key(input: .space)
         case .getInfo: Key(input: .character("i"), modifiers: [.command])
@@ -258,9 +252,6 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .paste: String(localized: "Paste", comment: "Mac menu: Edit › Paste")
         case .selectAll: String(localized: "Select All", comment: "Mac menu: Edit › Select All")
         case .deselectAll: String(localized: "Deselect All", comment: "Mac menu: Edit › Deselect All")
-        case .copyEdits: EditorShortcut.copyEdits.title
-        case .pasteEdits: EditorShortcut.pasteEdits.title
-        case .syncEdits: String(localized: "Sync Edits", comment: "Mac editor filmstrip: Sync N… (⇧⌘S)")
         case .revertToOriginal: String(localized: "Revert to Original…", comment: "Viewer menu and Mac editor toolbar: drop every edit of this photo or video")
         case .search: String(localized: "Search", comment: "Mac menu: Edit › Search")
         case .advancedSearch: String(localized: "Advanced Search…", comment: "Mac menu: Edit › Advanced Search…")
@@ -275,11 +266,9 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .showInfoOnThumbnails: String(localized: "Show Info on Thumbnails", comment: "iPad menu bar: View › Show Info on Thumbnails")
         case .showFileTypeBadges: String(localized: "Show File Type Badges", comment: "iPad menu bar: View › Show File Type Badges")
         case .groupByDay: String(localized: "Group by Day", comment: "iPad menu bar: View › Group by Day")
-        case .showOriginal: EditorShortcut.showOriginal.title
         case .toggleSidebar: String(localized: "Show Sidebar", comment: "iPad menu bar: View › Show Sidebar")
         case .toggleInspector: String(localized: "Show Inspector", comment: "iPad Library toolbar")
         case .playSlideshow: String(localized: "Play Slideshow", comment: "Mac toolbar")
-        case .edit: String(localized: "Edit", comment: "Photo command")
         case .compare: String(localized: "Compare", comment: "iPad menu bar: Image › Compare (the A/B screen)")
         case .quickLook: String(localized: "Quick Look", comment: "Mac menu: Image › Quick Look")
         case .getInfo: String(localized: "Get Info", comment: "Mac menu: Image › Get Info")
@@ -402,7 +391,6 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .shareMenu, .newVideoProject: return .list(.selectionMenu)
         case .saveToPhotos: return .screen("server selection ⋯")
         case .selectAll, .deselectAll: return .list(.selectionMenu)
-        case .copyEdits, .pasteEdits, .syncEdits, .showOriginal: return .screen("editor")
         case .search, .advancedSearch: return .screen("Search tab")
         case .asGrid, .asList: return .screen("Library filter menu")
         case .goToDate: return .screen("Library filter menu")
@@ -412,7 +400,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .playSlideshow: return .list(.viewerMenu)
         case .quickLook: return .screen("tap a tile")
         case .getInfo: return .screen("viewer Info")
-        case .compare, .edit: return .screen("selection toolbar")
+        case .compare: return .screen("selection toolbar")
         case .favorite, .rating, .pick, .reject, .clearFlag: return .list(.selectionMenu)
         case .startCullingPass: return .list(.selectionMenu)
         case .create, .createCollage, .createVideo, .markup, .combine, .resize, .duplicate, .hide: return .list(.selectionMenu)
@@ -454,14 +442,14 @@ enum CommandCatalog {
         switch surface {
         case .selectionMenu:
             [
-                [.pasteEdits, .combine, .startCullingPass, .createCollage, .createVideo, .markup, .resize, .compressVideos, .exportPhotos,
+                [.combine, .startCullingPass, .createCollage, .createVideo, .markup, .resize, .compressVideos, .exportPhotos,
                  .addToCollection, .captionKeywords, .exportEXIF, .lightroomEdits, .uploadToServer, .print, .duplicate, .keepOnDevice],
                 [.selectAll, .favorite, .marks, .adjustDate, .adjustLocation, .copy],
                 [.hide, .removeFromAlbum],
             ]
         case .tileMenu:
             [
-                [.favorite, .marks, .edit, .share, .copy],
+                [.favorite, .marks, .share, .copy],
                 [.addToCollection, .duplicate, .adjustDate, .adjustLocation],
                 [.showInLibrary, .hide, .removeFromAlbum, .delete],
             ]
@@ -492,43 +480,11 @@ enum CommandCatalog {
     /// photo and never on the grid's selection behind it. Every other Image
     /// row is off while it is open.
     static let viewerMenuBar: Set<AppCommand> = [
-        .back, .toggleInspector, .getInfo, .edit,
+        .back, .toggleInspector, .getInfo,
         .rotateCounterclockwise, .rotateClockwise, .revertToOriginal,
         .favorite, .rating, .pick, .reject, .clearFlag,
         .markup, .adjustDate, .adjustLocation, .duplicate, .print, .delete,
     ]
-
-    /// The menu-bar rows the photo editor answers while it is up (FS-21.02
-    /// §4, row 23b): the shell's rows step aside behind it, these act on the
-    /// photo on the canvas. Their keys are `EditorShortcut`'s — ⇧⌘C / ⇧⌘V
-    /// bind here; Show Original's bare `\\` stays on the editor's own layer.
-    static let editorMenuBar: [AppCommand] = [.copyEdits, .pasteEdits, .syncEdits, .revertToOriginal, .showOriginal]
-
-    /// What the editor on screen can do now, as plain facts.
-    struct EditorFacts: Equatable, Sendable {
-        /// The photo carries an edit worth copying.
-        var hasEdit: Bool
-        /// A copied edit is waiting.
-        var hasCopiedEdit: Bool
-        /// More than one photo is open together.
-        var isMultiPhoto: Bool
-        var canRevertToOriginal: Bool
-        /// A text layer is being typed into: bare keys and edits wait.
-        var isTyping: Bool
-        /// Opening, saving: nothing acts.
-        var isBusy: Bool
-    }
-
-    /// The editor's rows that can act now.
-    static func editorEnabled(_ facts: EditorFacts) -> Set<AppCommand> {
-        guard !facts.isBusy, !facts.isTyping else { return [] }
-        var enabled: Set<AppCommand> = [.showOriginal]
-        if facts.hasEdit { enabled.insert(.copyEdits) }
-        if facts.hasCopiedEdit { enabled.insert(.pasteEdits) }
-        if facts.isMultiPhoto { enabled.insert(.syncEdits) }
-        if facts.canRevertToOriginal { enabled.insert(.revertToOriginal) }
-        return enabled
-    }
 
     /// A menu-bar row: a command, or a submenu of commands.
     struct MenuRow: Equatable, Sendable {
@@ -557,7 +513,7 @@ enum CommandCatalog {
             return [
                 rows(.undo, .redo),
                 rows(.cut, .copy, .paste, .selectAll, .deselectAll),
-                rows(.copyEdits, .pasteEdits, .syncEdits, .revertToOriginal),
+                rows(.revertToOriginal),
                 rows(.search, .advancedSearch),
             ]
         case .view:
@@ -565,13 +521,12 @@ enum CommandCatalog {
                 rows(.asGrid, .asList),
                 rows(.sortBy, .filter, .filterAndSort, .showFilterBar),
                 rows(.zoomIn, .zoomOut, .showInfoOnThumbnails, .showFileTypeBadges, .groupByDay),
-                rows(.showOriginal),
                 rows(.toggleSidebar, .toggleInspector),
                 rows(.playSlideshow),
             ]
         case .image:
             return [
-                rows(.edit, .compare, .quickLook, .getInfo),
+                rows(.compare, .quickLook, .getInfo),
                 rows(.rotateCounterclockwise, .rotateClockwise),
                 rows(.favorite, .rating, .pick, .reject, .clearFlag, .startCullingPass, .captionKeywords),
                 rows(.adjustDate, .adjustLocation),

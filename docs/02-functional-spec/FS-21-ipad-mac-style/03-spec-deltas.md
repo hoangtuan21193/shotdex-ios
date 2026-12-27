@@ -21,7 +21,7 @@ Luật gộp: sửa trong cùng lượt với code của AC tương ứng (docs/
 | FS-01.06 §1–§3 | lớp phủ toàn màn, tab bar ẩn, thanh đáy | lệnh trên toolbar, inspector tóm tắt; ⌘/⇧-chạm khi chưa chọn vào chế độ chọn ([01 §5](01-shell.md)) |
 | FS-01.07 | "Tab đang mở" là trạng thái cửa sổ | hàng sidebar đang chọn + inspector mở/đóng; giữ khi đổi bố cục qua mốc 700/1100 |
 | FS-01.08 | Compare tầng D riêng | ~~trỏ sang FS-01.08c~~ — 08c bỏ 2026-10-24; Compare = màn A/B của Duplicates (FS-01.08) |
-| FS-02 README · Chrome | nút X 52 trên-trái (bảng tóm tắt đã bỏ 2026-11-20) | toolbar Back … Edit, inspector 360 ([02 §3](02-screens.md)) |
+| FS-02 README · Chrome | nút X 52 trên-trái (bảng tóm tắt đã bỏ 2026-11-20) | toolbar Back … ⋯, inspector 360 ([02 §3](02-screens.md)) |
 | FS-02 README §8 | chạm ẩn chrome, vuốt xuống đóng, phóng/thu về ô | **giữ** trong khung: chrome = toolbar + filmstrip + inspector; Back và vuốt xuống cùng thu về ô |
 | FS-02.03 §3 section Status | Rating, Flag, Original · In iCloud | khung FS-21: Rating and Flag là section sửa được đầu inspector (như Mac FS-18.02 §6); Status chỉ còn Original · In iCloud |
 | FS-02.03 §3 · FS-02.03b §1–§2 | cột Photo Info 360, tiêu đề + Done, phím I | inspector không tiêu đề, đóng bằng toolbar; I và ⌥⌘I bật/tắt, ⌘I mở inspector tại Get Info (Get Info nằm trong inspector, row 22f2) |

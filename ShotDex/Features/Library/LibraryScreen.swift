@@ -88,8 +88,6 @@ struct LibraryScreen: View {
     /// the title view: as screen state it re-ran this whole body every time
     /// the date changed mid-scroll.
     @State private var visibleDate = VisibleDateModel()
-    @State private var multiEditPresentation: MultiEditPresentation?
-    @State private var pasteEditsPresentation: PasteEditsPresentation?
     @State private var stackPresentation: PhotoStackPresentation?
     @State private var panoramaPresentation: PanoramaMergePresentation?
     @State private var showsInterruptedPanorama = false
@@ -314,8 +312,6 @@ struct LibraryScreen: View {
             }
         }
         .selectionCompare($compareRequest, onDismiss: stopSelecting)
-        .multiEditCover($multiEditPresentation, sourceAlbum: nil, onDismiss: stopSelecting)
-        .pasteEditsSheet($pasteEditsPresentation, onDismiss: stopSelecting)
         .photoStackCover($stackPresentation, onSaved: { assetID in
             stopSelecting()
             openSavedPhoto(assetID)
@@ -470,37 +466,6 @@ struct LibraryScreen: View {
         case .panorama:
             panoramaPresentation = PanoramaMergePresentation(assets: assets)
         }
-    }
-
-    /// Writes the copied look onto every selected photo without opening the
-    /// editor: cull to the keepers, paste, done. The clipboard persists across
-    /// launches, so yesterday's look is still there.
-    private func pasteEditsToSelection(_ model: LibraryModel) {
-        guard let recipe = dependencies.editClipboard.recipe else { return }
-        let selected = Set(selectedIds)
-        let photoIDs = model.items
-            .filter { selected.contains($0.assetId) && $0.mediaType == PHAssetMediaType.image.rawValue }
-            .map(\.assetId)
-        let fetched = PhotoLibraryService.fetchAssets(ids: photoIDs)
-        let byID = Dictionary(uniqueKeysWithValues: fetched.map { ($0.localIdentifier, $0) })
-        let assets: [PHAsset] = photoIDs.compactMap { byID[$0] }
-        guard !assets.isEmpty else { return }
-        pasteEditsPresentation = PasteEditsPresentation(assets: assets, recipe: recipe)
-    }
-
-    /// Opens the editor on every selected photo. Videos are dropped — the photo
-    /// editor cannot open one, and a filmstrip cell that refuses to load is worse
-    /// than a shorter strip.
-    private func presentMultiEdit(_ model: LibraryModel) {
-        let selected = Set(selectedIds)
-        let photoIDs = model.items
-            .filter { selected.contains($0.assetId) && $0.mediaType == PHAssetMediaType.image.rawValue }
-            .map(\.assetId)
-        let fetched = PhotoLibraryService.fetchAssets(ids: photoIDs)
-        let byID = Dictionary(uniqueKeysWithValues: fetched.map { ($0.localIdentifier, $0) })
-        let assets: [PHAsset] = photoIDs.compactMap { byID[$0] }
-        guard let first = assets.first else { return }
-        multiEditPresentation = MultiEditPresentation(assets: assets, first: first)
     }
 
     private func presentCompression(_ model: LibraryModel) {
@@ -867,10 +832,6 @@ struct LibraryScreen: View {
             onCompressVideos: {
                 videoCompressionRequest = VideoCompressionRequest(selection: selectedIds, imageIDs: selectedImageIDs(model))
             },
-            onEdit: { presentMultiEdit(model) },
-            onPasteEdits: dependencies.editClipboard.hasContent
-                ? { pasteEditsToSelection(model) }
-                : nil,
             onCombine: { presentCombine($0, model) },
             onDelete: { deleteSelected(model) },
             onAddToCollection: { addToCollection() },

@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 @testable import ShotDex
 import ShotDexKit
 
-/// FS-17.06 §3–4: Share, Copy, Paste Edits, Resize and Export EXIF on
+/// FS-17.06 §3–4: Share, Copy, Resize and Export EXIF on
 /// server photos.
 @Suite @MainActor struct ServerEditHandoffTests {
     /// A striped JPEG, optionally with a GPS position.
@@ -147,30 +147,6 @@ import ShotDexKit
         #expect(max(image.width, image.height) == ServerPhotoHandoff.copyMaxPixelSize)
         run.discardCopies()
         #expect(!FileManager.default.fileExists(atPath: directory.path))
-    }
-
-    /// AC-72: Paste Edits puts the clipboard's look on every photo and opens
-    /// the export, with nothing written anywhere until Export.
-    @Test func pasteEditsGoesToExportSheet() async throws {
-        let (run, client) = try await fetch([("a.JPG", Self.jpeg(width: 300, height: 200)),
-                                             ("b.JPG", Self.jpeg(width: 300, height: 200))])
-        defer { run.discardCopies() }
-        let defaults = try #require(UserDefaults(suiteName: "ServerEditHandoffTests-\(UUID().uuidString)"))
-        let clipboard = EditClipboard(defaults: defaults)
-        var look = PhotoEditRecipe.identity
-        look.adjustments.exposure = 1
-        clipboard.copy(from: look)
-
-        let recipes = ServerPhotoHandoff.pastedRecipes(for: run.photos, clipboard: clipboard)
-        let context = try #require(run.exportContext)
-        let model = ServerExportModel.make(photos: run.photos, recipes: recipes, context: context,
-                                           dependencies: AppDependencies.preview())
-
-        #expect(recipes.count == 2)
-        #expect(recipes.values.allSatisfy { $0.adjustments.exposure == 1 })
-        #expect(model.photos.count == 2)
-        #expect(model.stage == .choosing)
-        #expect(client.uploadCount == 0)
     }
 
     /// AC-73: Resize to a long side of 300 on a 600×400 photo — the export to

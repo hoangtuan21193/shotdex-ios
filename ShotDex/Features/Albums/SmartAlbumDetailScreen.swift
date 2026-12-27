@@ -59,7 +59,6 @@ struct SmartAlbumDetailScreen: View {
     @State private var videoCompressionRequest: VideoCompressionRequest?
     @State private var stackPresentation: PhotoStackPresentation?
     @State private var panoramaPresentation: PanoramaMergePresentation?
-    @State private var multiEditPresentation: MultiEditPresentation?
     @State private var collagePresentation: CollagePresentation?
     @State private var quickVideoLaunch: QuickVideoLaunch?
     @State private var addToCollectionPresentation: AddToCollectionPresentation?
@@ -184,7 +183,6 @@ struct SmartAlbumDetailScreen: View {
             }
         }
         .selectionCompare($compareRequest, onDismiss: stopSelecting)
-        .multiEditCover($multiEditPresentation, sourceAlbum: nil, onDismiss: stopSelecting)
         .panoramaMergeCover($panoramaPresentation, onSaved: { assetID in
             stopSelecting()
             navigation.openPhoto(assetId: assetID)
@@ -657,18 +655,6 @@ struct SmartAlbumDetailScreen: View {
         }
     }
 
-    /// Opens the editor on the whole selection — a smart album ("Sony A7IV +
-    /// 35mm, last 7 days") is exactly the run a photographer wants to grade as
-    /// one.
-    private func presentMultiEdit(_ model: SmartAlbumDetailModel) {
-        let assets: [PHAsset] = selectedIds.compactMap { id -> PHAsset? in
-            guard let asset = model.asset(for: id), asset.mediaType == .image else { return nil }
-            return asset
-        }
-        guard let first = assets.first else { return }
-        multiEditPresentation = MultiEditPresentation(assets: assets, first: first)
-    }
-
     private func presentCompression(_ model: SmartAlbumDetailModel) {
         let assets: [PHAsset] = selectedIds.compactMap { id -> PHAsset? in
             guard let asset = model.asset(for: id), asset.mediaType == .image else { return nil }
@@ -830,7 +816,6 @@ struct SmartAlbumDetailScreen: View {
             onCompressVideos: {
                 videoCompressionRequest = VideoCompressionRequest(selection: selectedIds, imageIDs: selectedImageIDs(model))
             },
-            onEdit: { presentMultiEdit(model) },
             onCombine: { presentCombine($0, model) },
             onDelete: { deleteSelected(model) },
             onAddToCollection: { addToCollection(model) },

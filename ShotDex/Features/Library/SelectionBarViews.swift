@@ -198,13 +198,13 @@ struct SelectionCountCaption: View {
 struct SelectionToolbarItems: ToolbarContent {
     @Environment(\.theme) private var theme
     let model: SelectionBarModel
-    /// Compare and Edit as icons, for the Duo's inner display: its vertical
+    /// Compare as an icon, for the Duo's inner display: its vertical
     /// toolbar takes icon items only, so words stay behind in a row of their
     /// own while Filter, ⋯ and × stand in the rail.
     var usesIconItems = false
     /// The iPad frame (FS-21.01 §5, board `IP_LibrarySelect`): no floating
     /// bar, so the whole selection rides the toolbar's trailing side —
-    /// Compare · Edit, then `[Share · ⋯ · Delete]` — clear of the title on
+    /// Compare, then `[Share · ⋯ · Delete]` — clear of the title on
     /// the left; Done is the screen's, after the inspector toggle.
     var isInFrame = false
 
@@ -237,13 +237,6 @@ struct SelectionToolbarItems: ToolbarContent {
             }
             if #available(iOS 26.0, *) {
                 ToolbarSpacer(.fixed, placement: .topBarTrailing)
-            }
-        }
-        if let onEdit = model.onEdit {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(action: onEdit) { Text(PhotoCommand.edit.title) }
-                    .tint(.primary)
-                    .disabled(model.imageSelectionCount < 1)
             }
         }
         if #available(iOS 26.0, *) {
@@ -318,28 +311,6 @@ struct SelectionToolbarItems: ToolbarContent {
                 .disabled(model.selectionCount < CompareSession.minimumCount)
             }
         }
-        // Two text labels side by side merge into one glass pill on iOS 26,
-        // so the spacer is what tells the eye where Compare ends and Edit
-        // begins — the same break the filter/⋯/× group gets.
-        if #available(iOS 26.0, *) {
-            ToolbarSpacer(.fixed, placement: .topBarLeading)
-        }
-        // Edit sits beside Compare rather than inside ⋯: those two are what
-        // a selection is usually made *for*, and a menu is a place to look
-        // for the things that are not.
-        ToolbarItem(placement: .topBarLeading) {
-            if let onEdit = model.onEdit {
-                Button(action: onEdit) {
-                    if usesIconItems {
-                        PhotoCommand.edit.label
-                    } else {
-                        Text(PhotoCommand.edit.title)
-                    }
-                }
-                .tint(.primary)
-                .disabled(model.imageSelectionCount < 1)
-            }
-        }
         ToolbarItem(placement: .topBarTrailing) {
             if hasMenu { moreMenu }
         }
@@ -362,7 +333,7 @@ struct SelectionToolbarItems: ToolbarContent {
 
 /// A selecting grid's whole toolbar in the iPad frame (FS-21.01 §5, row
 /// 22i10): the grid's name over "N selected" on the left, then the Library's
-/// selection items — Compare · Edit · `[Share · ⋯ · Delete]` — and Done, which
+/// selection items — Compare · `[Share · ⋯ · Delete]` — and Done, which
 /// Esc presses. The frame lays no floating bar over these grids (their
 /// `SelectionBarModel.isOnToolbar` is set), so album, smart album, On This
 /// Day and On This iPad act on a selection exactly as All Photos does.
@@ -422,7 +393,7 @@ extension SelectionToolbarItems {
     /// to `CommandCatalog.commands(on: .selectionMenu)`, so a row added to
     /// the catalog cannot fall into `default` unseen.
     static let handledCommands: Set<AppCommand> = [
-        .pasteEdits, .combine, .startCullingPass, .createCollage, .createVideo, .markup, .resize, .compressVideos, .exportPhotos,
+        .combine, .startCullingPass, .createCollage, .createVideo, .markup, .resize, .compressVideos, .exportPhotos,
         .addToCollection, .captionKeywords, .exportEXIF, .lightroomEdits, .uploadToServer, .duplicate, .keepOnDevice,
         .selectAll, .favorite, .marks, .adjustDate, .adjustLocation, .copy, .print, .hide, .removeFromAlbum,
     ]
@@ -436,13 +407,6 @@ private extension SelectionToolbarItems {
     func row(_ command: AppCommand) -> some View {
         let ids = model.selectedIds
         switch command {
-        case .pasteEdits:
-            if let onPasteEdits = model.onPasteEdits {
-                Button(action: onPasteEdits) {
-                    PhotoCommand.pasteEdits.label
-                }
-                .disabled(model.imageSelectionCount < 1)
-            }
         case .combine:
             if let onCombine = model.onCombine {
                 // A submenu, not a row per purpose: one entry in ⋯, and the

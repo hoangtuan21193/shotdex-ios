@@ -975,7 +975,7 @@ struct SettingsScreen: View {
                 SettingsSectionHeader(LocalizedStringResource("Sharing", comment: "Settings: section header over Metadata When Sharing"))
             }
         } footer: {
-            Text("What goes with a photo when it leaves ShotDex: Share, Save Copy, Paste Edits, Resize and dragging it into another app. Each of them can choose differently for one time. No Location removes where it was taken; camera, lens, exposure and date still go with it. No Metadata keeps only what the picture needs to look right, and the Artist and Copyright.\n\nVideos always keep their metadata: removing it would mean copying the whole clip.")
+            Text("What goes with a photo when it leaves ShotDex: Share, Save as Copy, Resize and dragging it into another app. Each of them can choose differently for one time. No Location removes where it was taken; camera, lens, exposure and date still go with it. No Metadata keeps only what the picture needs to look right, and the Artist and Copyright.\n\nVideos always keep their metadata: removing it would mean copying the whole clip.")
         }
     }
 

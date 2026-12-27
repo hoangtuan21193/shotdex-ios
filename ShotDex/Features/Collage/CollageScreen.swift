@@ -678,10 +678,10 @@ struct CollageScreen: View {
                 .disabled(!model.canRedo)
             Button("Back") { close(model) }
                 .keyboardShortcut(.cancelAction)
-            // \ shows the bare photos (`AppCommand.showOriginal`), as in the
+            // \ shows the bare photos (`EditorShortcut.showOriginal`), as in the
             // photo editor; the frame's Before and After, from the keyboard.
-            Button(AppCommand.showOriginal.title) { model.isShowingOriginal.toggle() }
-                .keyboardShortcut(AppCommand.showOriginal.key?.keyboardShortcut)
+            Button(EditorShortcut.showOriginal.title) { model.isShowingOriginal.toggle() }
+                .keyboardShortcut(EditorShortcut.showOriginal.key.keyboardShortcut)
                 .disabled(!usesFrame)
         }
         .opacity(0)
