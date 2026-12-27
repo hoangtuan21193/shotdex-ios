@@ -718,13 +718,6 @@
    "x": 122888,
    "y": 560
   },
-  "IP_MusicCredits.dc.html": {
-   "h": 1032,
-   "title": "Settings › Music Credits: sheet 540 — 6 bài CC BY 4.0, câu ghi công + Song Page — FS-12.19 §6",
-   "w": 1376,
-   "x": 134192,
-   "y": 560
-  },
   "IP_WidgetLibrary.dc.html": {
    "h": 1032,
    "title": "iPad · Tiện ích › Widgets (25/12): danh sách widget đã lưu, mỗi dòng có mặt widget thu nhỏ; + tạo mới; hướng dẫn đặt ra Home Screen",
@@ -877,7 +870,6 @@
   "IP_WidgetText.dc.html",
   "IP_WidgetPhoto.dc.html",
   "IP_WidgetPhotoBehind.dc.html",
-  "IP_MusicCredits.dc.html",
   "IP_WidgetLibrary.dc.html",
   "IP_WidgetNew.dc.html",
   "IP_Markup.dc.html",

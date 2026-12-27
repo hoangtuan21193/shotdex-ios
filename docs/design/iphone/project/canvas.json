@@ -750,14 +750,6 @@
    "x": 0,
    "y": 560
   },
-  "PH_MusicCredits.dc.html": {
-   "h": 874,
-   "title": "Settings › Music Credits: 6 bài đi kèm CC BY 4.0, câu ghi công nguyên văn + Song Page; link giấy phép — FS-12.19 §6",
-   "w": 402,
-   "x": 50082,
-   "y": 560,
-   "radius": 44
-  },
   "PH_WidgetLibrary.dc.html": {
    "h": 874,
    "title": "iPhone · Tiện ích › Widgets (25/12): danh sách widget đã lưu, mỗi dòng có mặt widget thu nhỏ; + tạo mới; hướng dẫn đặt ra Home Screen",
@@ -955,7 +947,6 @@
   "PH_EventAlbumsReturn.dc.html",
   "PH_Unlock.dc.html",
   "PH_ExternalDisplay.dc.html",
-  "PH_MusicCredits.dc.html",
   "PH_WidgetLibrary.dc.html",
   "PH_WidgetNew.dc.html",
   "PH_Markup.dc.html",
