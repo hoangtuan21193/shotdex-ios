@@ -1,0 +1,300 @@
+{
+  "title": "ShotDex tập trung quản lý ảnh",
+  "context": "Bỏ trình chỉnh ảnh và Video Studio trên iPhone, iPad, Duo và Mac. Giữ nhóm Create, và tách phần thêm chữ, hình khối, vẽ, chữ ký thành một công cụ riêng.\nBạn đã chốt: video chỉ còn Quick Video; giữ xoay ảnh, Trim và Revert to Original.\nCòn 6 câu dưới đây. Đồng ý với lựa chọn có sẵn thì không cần bấm gì.",
+  "pages": [
+    {
+      "id": "markup",
+      "title": "Công cụ thêm chữ",
+      "intro": "Công cụ mới tách ra từ trình chỉnh ảnh.",
+      "decisions": [
+        {
+          "id": "D1",
+          "title": "Thêm chữ xong, ShotDex lưu thành ảnh mới hay sửa thẳng ảnh đang mở?",
+          "importance": "critical",
+          "image": "save.svg",
+          "why": "Sửa thẳng thì ảnh trong thư viện đổi luôn, và có thể thay mất chỉnh sửa bạn đã làm ở app khác.",
+          "proposal": "Nút chính lưu thành ảnh mới. Sửa thẳng ảnh vẫn có, nhưng là lựa chọn thứ hai. Ảnh trong thư mục hoặc ổ ngoài luôn ra file mới.",
+          "options": [
+            {
+              "id": "copy",
+              "label": "Lưu ảnh mới là chính",
+              "pros": [
+                "Ảnh gốc luôn an toàn",
+                "Giống Collage và ghép ảnh"
+              ],
+              "cons": [
+                "Thư viện có thêm một ảnh"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "inplace",
+              "label": "Sửa thẳng ảnh là chính",
+              "pros": [
+                "Không sinh thêm ảnh",
+                "Vẫn Revert được"
+              ],
+              "cons": [
+                "Dễ đổi ảnh gốc ngoài ý muốn"
+              ],
+              "effort": "M"
+            }
+          ],
+          "tech": "saveCopy là mặc định, saveChanges là phụ; file dùng EditedCopyWriter.",
+          "tasks": [
+            "MarkupModel và MarkupScreen — ShotDex/Features/Markup",
+            "Trang Markup cho Mac — ShotDexMac/Markup"
+          ]
+        },
+        {
+          "id": "D2",
+          "title": "Công cụ này tên gì trên màn hình?",
+          "image": "name.svg",
+          "why": "Tên không rõ thì bạn sẽ không tìm ra chỗ thêm chữ.",
+          "proposal": "Đặt là \"Add Text & Markup\" vì nói rõ có chữ, và không chỉ có chữ.",
+          "options": [
+            {
+              "id": "both",
+              "label": "Add Text & Markup",
+              "pros": [
+                "Nhìn là biết có thêm chữ"
+              ],
+              "cons": [
+                "Tên hơi dài"
+              ],
+              "effort": "S",
+              "recommended": true
+            },
+            {
+              "id": "markup",
+              "label": "Markup",
+              "pros": [
+                "Ngắn, giống tên trong app Photos"
+              ],
+              "cons": [
+                "Không nói rõ là thêm chữ được"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tasks": [
+            "Hàng mới trong nhóm Create — ShotDex/Features/Utilities/UtilitiesScreen.swift",
+            "Lệnh trong menu — ShotDex/Domain/Shell/CommandCatalog.swift"
+          ]
+        },
+        {
+          "id": "D3",
+          "title": "Ảnh đang nằm trên NAS có thêm chữ được không?",
+          "image": "server.svg",
+          "why": "Hôm nay ảnh trên NAS sửa và tạo video được. Bỏ hết thì phải tải ảnh về máy trước rồi mới làm.",
+          "proposal": "Cho thêm chữ ngay trên ảnh NAS. Bỏ Create Video ở đó, vì Quick Video hiện chỉ nhận ảnh trong Photos.",
+          "options": [
+            {
+              "id": "markup",
+              "label": "Có thêm chữ, bỏ tạo video",
+              "pros": [
+                "Không cần tải ảnh về trước",
+                "Tận dụng cách Collage đang làm"
+              ],
+              "cons": [
+                "Muốn làm video phải lưu ảnh vào Photos trước"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "none",
+              "label": "Bỏ cả hai",
+              "pros": [
+                "Ít việc nhất"
+              ],
+              "cons": [
+                "Ảnh NAS mất hai chức năng"
+              ],
+              "effort": "S"
+            },
+            {
+              "id": "all",
+              "label": "Có cả hai",
+              "pros": [
+                "Không mất gì so với hôm nay"
+              ],
+              "cons": [
+                "Phải làm thêm phần nhận ảnh NAS cho Quick Video"
+              ],
+              "effort": "L"
+            }
+          ],
+          "tasks": [
+            "Lệnh cho ảnh server — ShotDex/Features/ServerImport/ServerPhotoCommands.swift"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "title": "Video và cách gỡ bỏ",
+      "intro": "Những gì mất đi, và khi nào xoá hẳn.",
+      "decisions": [
+        {
+          "id": "D4",
+          "title": "Mac tạm thời không tạo được video, có chấp nhận không?",
+          "image": "mac.svg",
+          "why": "Quick Video chỉ có trên iPhone và iPad. Bỏ Video Studio thì Mac không còn cách nào tạo video.",
+          "proposal": "Chấp nhận trước. Làm Quick Video cho Mac sau, thành một việc riêng.",
+          "options": [
+            {
+              "id": "later",
+              "label": "Chấp nhận, làm sau",
+              "pros": [
+                "Xong việc gỡ bỏ sớm hơn",
+                "Không phải làm hai lần"
+              ],
+              "cons": [
+                "Mac chưa tạo được video một thời gian"
+              ],
+              "effort": "S",
+              "recommended": true
+            },
+            {
+              "id": "now",
+              "label": "Làm Quick Video cho Mac luôn",
+              "pros": [
+                "Mac không bị thiếu chức năng"
+              ],
+              "cons": [
+                "Thêm một màn hình mới, đợt này dài hơn"
+              ],
+              "effort": "L"
+            }
+          ],
+          "tasks": [
+            "Ẩn Create Video trên Mac — ShotDexMac/MacLibraryCommands.swift"
+          ]
+        },
+        {
+          "id": "D5",
+          "title": "Các dự án Video Studio cũ thì ẩn đi hay xoá luôn?",
+          "importance": "critical",
+          "image": "drafts.svg",
+          "why": "Bản nháp chưa xuất sẽ không mở lại được. Video đã xuất thì vẫn nằm trong Photos.",
+          "proposal": "Ẩn danh sách, giữ dữ liệu lại. Nháp nào bạn còn cần thì xuất ra trước khi cài bản mới.",
+          "options": [
+            {
+              "id": "hide",
+              "label": "Ẩn, giữ dữ liệu",
+              "pros": [
+                "Không mất gì vĩnh viễn"
+              ],
+              "cons": [
+                "Còn ít dữ liệu cũ trong app"
+              ],
+              "effort": "S",
+              "recommended": true
+            },
+            {
+              "id": "delete",
+              "label": "Xoá luôn",
+              "pros": [
+                "Sạch hẳn"
+              ],
+              "cons": [
+                "Không lấy lại được"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "Giữ bảng creations và Creation.Kind.video; không đổi migration.",
+          "tasks": [
+            "Bỏ nhánh video — ShotDex/Features/Creations/CreationsScreen.swift"
+          ]
+        },
+        {
+          "id": "D6",
+          "title": "Khi nào xoá hẳn code cũ?",
+          "image": "when.svg",
+          "why": "Xoá ngay thì muốn lấy lại một phần sẽ mất công hơn. Chờ lâu thì code cũ vẫn làm nặng app.",
+          "proposal": "Gỡ hết nút và thêm công cụ chữ trước, để bạn dùng thử. Bạn báo ổn thì mới xoá code.",
+          "options": [
+            {
+              "id": "trial",
+              "label": "Dùng thử rồi mới xoá",
+              "pros": [
+                "Thiếu gì bật lại nhanh"
+              ],
+              "cons": [
+                "App chưa nhẹ đi ngay"
+              ],
+              "effort": "S",
+              "recommended": true
+            },
+            {
+              "id": "straight",
+              "label": "Làm liền một mạch",
+              "pros": [
+                "Xong gọn trong một đợt"
+              ],
+              "cons": [
+                "Thấy thiếu thì phải khôi phục từ git"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "Bước 1: việc 1–17. Bước 2: việc 18–27. Gắn tag git trước bước 2."
+        }
+      ]
+    }
+  ],
+  "auto": [
+    {
+      "id": "A1",
+      "title": "Revert to Original",
+      "choice": "Đưa nút này ra màn xem ảnh, dùng được cho cả video đã Trim.",
+      "why": "Trên iPhone nút này hiện chỉ có trong trình chỉnh ảnh, không chuyển thì sẽ mất.",
+      "tech": "PhotoEditorController.swift:1400 là nơi gọi duy nhất."
+    },
+    {
+      "id": "A2",
+      "title": "Xoay ảnh đã có chữ",
+      "choice": "Xoay được, chữ và hình vẽ xoay theo ảnh.",
+      "why": "Hiện app từ chối xoay ảnh có chữ, mà công cụ mới sẽ tạo ra nhiều ảnh như vậy.",
+      "tech": "PhotoRotator.swift:140. Sửa luôn lỗi xoay có thể ghi đè một chỉnh sửa không đọc được."
+    },
+    {
+      "id": "A3",
+      "title": "Xoay ảnh trong thư mục trên iPhone và iPad",
+      "choice": "Sửa để lưới, màn xem và file xuất ra đều hiện đúng chiều đã xoay.",
+      "why": "Đây là lỗi có sẵn; không còn trình chỉnh ảnh thì không còn chỗ nào hiện đúng.",
+      "tech": "iOS không gọi PhotoRotation.displayTurns."
+    },
+    {
+      "id": "A4",
+      "title": "Edit in ShotDex, Add Look và Import Lightroom Edits",
+      "choice": "Bỏ cả ba.",
+      "why": "Chúng chỉ có ý nghĩa khi còn trình chỉnh ảnh.",
+      "tech": "Target ShotDexEditAction, ShotDexAddLook, LookInboxShared."
+    },
+    {
+      "id": "A5",
+      "title": "Ảnh bạn đã chỉnh từ trước",
+      "choice": "Giữ nguyên hình đã chỉnh, vẫn Revert được, nhưng không chỉnh tiếp được.",
+      "why": "Không còn trình chỉnh để mở lại. Tôi sẽ thử trên ảnh thật trước khi xoá phần code này.",
+      "tech": "Tăng PhotoEditRecipe.formatVersion."
+    },
+    {
+      "id": "A6",
+      "title": "Watermark khi xuất trên Mac",
+      "choice": "Tách thành màn xuất ảnh riêng.",
+      "why": "Trên Mac phần này đang nằm trong trình chỉnh ảnh.",
+      "tech": "MacEditorExport.swift:1269-1325."
+    },
+    {
+      "id": "A7",
+      "title": "Lời giới thiệu gói mua một lần",
+      "choice": "Bỏ các câu hứa về chỉnh sửa ảnh, viết theo phạm vi mới.",
+      "why": "Không quảng cáo tính năng đã bỏ. Nội dung trên App Store Connect bạn phải sửa tay.",
+      "tech": "UnlockCopy.swift, ShotDex.storekit, FS-27."
+    }
+  ]
+}

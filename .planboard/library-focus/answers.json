@@ -1,0 +1,15 @@
+{
+  "D2": {
+    "option": "markup"
+  },
+  "D4": {
+    "verdict": "not_ok",
+    "comment": "bỏ luôn quick video\n"
+  },
+  "D5": {
+    "option": "delete"
+  },
+  "D6": {
+    "option": "straight"
+  }
+}

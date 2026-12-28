@@ -296,9 +296,12 @@ struct DatabaseTests {
         try store.saveBatch(records + [makeRecord(assetId: "new", status: .pendingICloud)],
                             unreadAssetIds: ["new"], cursorAssetId: "new")
         try database.reader.read { db in
-            #expect(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM photo_copies WHERE kind = 'photos'") == 502)
-            #expect(try Int.fetchOne(db, sql: "SELECT createdAt FROM photos WHERE id = 'p500' AND orphanedAt IS NULL") == 1)
-            #expect(try Int.fetchOne(db, sql: "SELECT isHidden FROM photo_copies WHERE id = 'photos:p500' AND lastSeenAt > 1") == 1)
+            let copyCount = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM photo_copies WHERE kind = 'photos'")
+            #expect(copyCount == 502)
+            let createdAt = try Int.fetchOne(db, sql: "SELECT createdAt FROM photos WHERE id = 'p500' AND orphanedAt IS NULL")
+            #expect(createdAt == 1)
+            let isHidden = try Int.fetchOne(db, sql: "SELECT isHidden FROM photo_copies WHERE id = 'photos:p500' AND lastSeenAt > 1")
+            #expect(isHidden == 1)
         }
         #expect(try store.indexState().cursorAssetId == "new")
         #expect(try store.pendingICloudReadCount() == 1)
